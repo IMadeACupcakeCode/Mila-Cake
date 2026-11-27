@@ -2,15 +2,17 @@ const fs = require('fs');
 const path = require('path');
 const { criarEmbed, THEME } = require('./theme');
 const { botao } = require('./ui');
-const { ActionRowBuilder, ButtonStyle, StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle } = require('discord.js');
+const { ActionRowBuilder, ButtonStyle, StringSelectMenuBuilder, ModalBuilder, TextInputBuilder, TextInputStyle, PermissionFlagsBits } = require('discord.js');
 const { verificarCanal, obterConfig, salvarConfig, TIPOS_ANUNCIO } = require('./servidorStore');
 const { adicionarLembrete, carregarLembretes, removerLembrete, filtrarLembretes } = require('./lembretesStore');
 const { agendarLembrete } = require('./agendador');
 const { parseTempo, formatarDuracao, formatarDataAbsoluta } = require('./tempo');
 const crypto = require('crypto');
-const { isStaff } = require('./perms');
+const { isStaff, isCriador } = require('./perms');
+const { marcar } = require('./criador');
 const codex = require('../commands/codex');
 const { mostrarDigitando } = require('./milaDecoracao');
+const arcade = require('./arcade');
 const { avaliar: avaliarDados, formatar: formatarDados } = require('./dice');
 const logger = require('./logger');
 const { reivindicarComando } = require('./db');
@@ -66,6 +68,7 @@ const SIGNATURES = {
   aviso: [{ name: 'mensagem', rest: true }],
   cartasecreta: [{ name: 'usuario', user: true, required: true }, { name: 'mensagem', rest: true }],
   '8ball': [{ name: 'pergunta', rest: true }],
+  assistir: [{ name: 'url', rest: true }],
   guerra: [{ name: 'usuario', user: true, optional: true }, { name: 'sub', rest: true, optional: true }],
   lentidao: [{ name: 'segundos', int: true }],
   limpar: [{ name: 'quantidade', int: true }],
@@ -73,15 +76,26 @@ const SIGNATURES = {
   mila: [],
   moeda: [],
   omnitrix: [{ name: 'usuario', user: true, optional: true }],
+  perfil: [{ name: 'usuario', user: true, optional: true }],
   roleta_russa: [],
   seguranca: [],
   securitybreach: [],
   ship: [{ name: 'usuario1', user: true }, { name: 'usuario2', user: true }],
   antiship: [{ name: 'usuario1', user: true }, { name: 'usuario2', user: true }],
   social: [{ name: 'usuario', user: true, optional: true }],
+  retiraracucares: [{ name: 'usuario', user: true, required: true }, { name: 'quantidade', int: true, required: true }],
+  roletacor: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  parouimpar: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  coinflipduelo: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  maiorcarta: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  dadoduelo: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  jokenpo: [{ name: 'oponente', user: true, required: true }, { name: 'aposta', int: true, required: true }],
+  blackjack: [{ name: 'aposta', int: true, required: true }],
+  doar: [{ name: 'usuario', user: true, optional: true }, { name: 'item', token: true, optional: true }, { name: 'quantidade', int: true, optional: true }],
+  comprar: [{ name: 'item', token: true, required: true }],
+  vender: [{ name: 'item', token: true, required: true }, { name: 'quantidade', int: true, optional: true }],
+  presentear: [{ name: 'usuario', user: true, required: true }, { name: 'item', token: true, optional: true }, { name: 'quantidade', int: true, optional: true }],
   status: [],
-  stream: [],
-  tela: [],
   votar: 'especial',
   letra: [{ name: 'busca', rest: true }],
 };
@@ -100,7 +114,8 @@ const USO_PADRAO = {
   aviso: 'Use: `$aviso sua mensagem aqui`',
   cartasecreta: 'Use: `$cartasecreta @usuário sua mensagem`',
   '8ball': 'Use: `$8ball sua pergunta?`',
-  lentidao: 'Use: `$lentidao 5` (segundos, 0–21600)',
+  assistir: 'Use: `$assistir https://youtu.be/ID` (ou `/assistir`)',
+  lentidao: 'Use: `$lentidao 5` (segundos, 0-21600)',
   limpar: 'Use: `$limpar 10` (2–100 mensagens)',
   ship: 'Use: `$ship @usuario1 @usuario2`',
   antiship: 'Use: `$antiship @usuario1 @usuario2`',
@@ -130,12 +145,91 @@ function extrairCanal(mensagem) {
   return match ? match[1] : null;
 }
 
+/**
+ * Envia a resposta com fallback para o canal.
+ * Se a mensagem original foi apagada entre o comando e a resposta, o Discord
+ * devolve "Unknown Message"; nesse caso falamos no canal mesmo assim.
+ */
+async function enviarResposta(mensagem, payload) {
+  try {
+    return await mensagem.reply(payload);
+  } catch (erro) {
+    const canal = mensagem.channel;
+    if (canal && typeof canal.send === 'function') {
+      try {
+        return await canal.send(payload);
+      } catch {}
+    }
+    return null;
+  }
+}
+
+async function paginarEmbeds(mensagem, paginas) {
+  if (!Array.isArray(paginas) || paginas.length === 0) return null;
+  let indice = 0;
+  const msg = await enviarResposta(mensagem, { embeds: [paginas[0]] });
+  if (!msg) return null;
+  if (paginas.length === 1) return msg;
+  try { await msg.react('⬅️'); } catch {}
+  try { await msg.react('➡️'); } catch {}
+  const coletor = msg.createReactionCollector({
+    filter: (reaction, usuario) => ['⬅️', '➡️'].includes(reaction.emoji.name) && usuario.id === mensagem.author.id,
+    time: 180000,
+  });
+  coletor.on('collect', async (reaction) => {
+    if (reaction.emoji.name === '➡️') indice = Math.min(paginas.length - 1, indice + 1);
+    else indice = Math.max(0, indice - 1);
+    try { await msg.edit({ embeds: [paginas[indice]] }); } catch {}
+    try { await reaction.users.remove(mensagem.author.id); } catch {}
+  });
+  coletor.on('end', async () => {
+    try { await msg.reactions.removeAll(); } catch {}
+  });
+  return msg;
+}
+
 function responder(mensagem, embed, ephemeral) {
   // ⋆｡°✩ Mostra "digitando..." antes de responder (só para respostas públicas)
   if (!ephemeral && mensagem.channel) {
     mostrarDigitando(mensagem.channel, 800).catch(() => {});
   }
-  return mensagem.reply({ embeds: [embed], ephemeral: !!ephemeral });
+  // Mensagens de prefixo não suportam resposta efêmera: o parâmetro só controla
+  // o indicador de digitação. Enviar `ephemeral` aqui gera aviso de depreciação.
+  return enviarResposta(mensagem, { embeds: [embed] });
+}
+
+/**
+ * Aplica o mesmo contrato de `meta` usado no caminho slash (utils/slash.js)
+ * também para os comandos disparados por prefixo. Sem isso, `meta.staff` e
+ * `meta.permissions` eram ignorados por `$comando` — uma escalada de privilégio.
+ * @returns {string|null} mensagem de erro, ou null quando autorizado.
+ */
+function autorizarComando(mod, message) {
+  const meta = mod?.meta || {};
+  // O criador da Mila tem passe livre em qualquer servidor.
+  if (isCriador(message.author) || isCriador(message.member)) return null;
+  if (meta.guildOnly && !message.guildId) return '❌ Este comando só pode ser usado dentro de um servidor.';
+  if (meta.staff && !isStaff(message.member)) return '❌ Você não tem permissão para usar este comando.';
+  if (meta.permissions?.length) {
+    const membro = message.member;
+    const permitido = meta.permissions.some((permissao) => {
+      const flag = PermissionFlagsBits[permissao] || permissao;
+      return membro?.permissions?.has?.(flag);
+    });
+    if (!permitido) return '❌ Você não tem permissão para usar este comando.';
+  }
+  return null;
+}
+
+/** Lê o tópico (JSON) de um canal de ticket sem confiar no conteúdo. */
+function lerTopicoTicket(canal) {
+  if (!canal?.topic) return null;
+  try {
+    const dados = JSON.parse(canal.topic);
+    return dados && typeof dados === 'object' ? dados : null;
+  } catch {
+    return null;
+  }
 }
 
 async function resolveUser(token, message, client) {
@@ -187,8 +281,20 @@ async function parseArgs(comando, args, message, client) {
       }
     } else if (s.int) {
       const tok = args[idx];
-      idx++;
-      v[s.name] = tok != null ? parseInt(tok, 10) : null;
+      if (tok === undefined) {
+        v[s.name] = null;
+      } else {
+        v[s.name] = parseInt(tok, 10);
+        idx++;
+      }
+    } else if (s.token) {
+      const tok = args[idx];
+      if (tok === undefined) {
+        v[s.name] = null;
+      } else {
+        v[s.name] = tok;
+        idx++;
+      }
     } else {
       const tok = args[idx];
       idx++;
@@ -259,8 +365,8 @@ function criarInteracao(message, client, valores) {
       return replyMessage;
     },
     // Shim de createMessageComponentCollector: delega para a reply real.
-    // Necessário para comandos interativos por prefixo (ex.: $stream) que usam
-    // collector dentro do execute — igual fazem os comandos slash.
+    // Necessário para comandos interativos por prefixo que usam collector
+    // dentro do execute — igual fazem os comandos slash.
     createMessageComponentCollector(opts) {
       if (!replyMessage) throw new Error('createMessageComponentCollector sem reply');
       return replyMessage.createMessageComponentCollector(opts);
@@ -277,19 +383,37 @@ async function responderCodex(mensagem, termo) {
       const COMANDOS = require('../utils/codexData').COMANDOS;
       pagina = COMANDOS.indexOf(achado) + 1;
     } else {
+      const sugestoes = require('./ajudaComando')
+        .todas()
+        .filter((e) => e.nome.includes(termo.toLowerCase()))
+        .slice(0, 8)
+        .map((e) => `\`${e.nome}\``)
+        .join(' · ');
       return responder(
         mensagem,
-        criarEmbed({ titulo: 'Comando não encontrado', descricao: `Nada parecido com \`${termo}\`. Tente \`$codex\` e use o menu.`, cor: THEME.corErro }),
+        criarEmbed({
+          titulo: 'Comando não encontrado',
+          descricao:
+            `${THEME.div.bolinhas}\n\n` +
+            `Nada parecido com \`${termo}\`.\n\n` +
+            (sugestoes ? `**Talvez você queira:** ${sugestoes}\n\n` : '') +
+            'Use `$ajuda <termo>` para uma busca mais tolerante ou `$codex` para o livro completo.\n\n' +
+            `${THEME.div.coracao}`,
+          cor: THEME.corErro,
+        }),
         true
       );
     }
   }
-  const resposta = await mensagem.reply({
+  const resposta = await enviarResposta(mensagem, {
     embeds: [codex.renderizarPagina(pagina)],
     components: codex.componentes(pagina),
-    fetchReply: true,
   });
-  const coletor = resposta.createMessageComponentCollector({ time: 5 * 60 * 1000, filter: () => true });
+  if (!resposta) return;
+  const coletor = resposta.createMessageComponentCollector({
+    time: 5 * 60 * 1000,
+    filter: (i) => i.user.id === mensagem.author.id,
+  });
   coletor.on('collect', async (i) => {
     const id = i.customId;
     if (id === 'codex_first') pagina = 0;
@@ -297,7 +421,9 @@ async function responderCodex(mensagem, termo) {
     else if (id === 'codex_next') pagina = Math.min(codex.TOTAL, pagina + 1);
     else if (id === 'codex_last') pagina = codex.TOTAL;
     else if (id === 'codex_jump') pagina = parseInt(i.values[0], 10);
-    await i.update({ embeds: [codex.renderizarPagina(pagina)], components: codex.componentes(pagina) });
+    try {
+      await i.update({ embeds: [codex.renderizarPagina(pagina)], components: codex.componentes(pagina) });
+    } catch {}
   });
   coletor.on('end', async () => {
     try {
@@ -306,8 +432,46 @@ async function responderCodex(mensagem, termo) {
   });
 }
 
+async function responderAjuda(mensagem, termo) {
+  const ajuda = require('./ajudaComando');
+  let alvo = String(termo || '').trim();
+  // `$ajuda ?` e `$ajuda ajuda` mostram a visão geral, não uma busca.
+  if (['', '?', 'ajuda', 'help', '--help', '-h'].includes(alvo.toLowerCase())) alvo = '';
+
+  if (alvo) {
+    const entrada = ajuda.buscar(alvo);
+    if (!entrada) {
+      const sugestoes = ajuda
+        .todas()
+        .filter((e) => e.nome.includes(alvo.toLowerCase()))
+        .slice(0, 8)
+        .map((e) => `\`${e.nome}\``)
+        .join(' · ');
+      return responder(
+        mensagem,
+        criarEmbed({
+          titulo: 'Não encontrei esse comando',
+          descricao:
+            `${THEME.div.bolinhas}\n\n` +
+            `Nada parecido com \`${alvo}\`.\n\n` +
+            (sugestoes ? `**Talvez você queira:** ${sugestoes}\n\n` : '') +
+            'Use `$ajuda` para ver as categorias ou `$codex` para o livro completo.\n\n' +
+            `${THEME.div.coracao}`,
+          cor: THEME.corErro,
+        }),
+        true
+      );
+    }
+    return responder(mensagem, ajuda.paginaComando(entrada), true);
+  }
+
+  const paginas = ajuda.paginasAjuda().map((pagina) => pagina.embed);
+  return paginarEmbeds(mensagem, paginas);
+}
+
 async function enviarConfiguracao(mensagem, guildId) {
   const cfg = obterConfig(guildId);
+  const poke = require('./pokemon').obterConfig(guildId);
   const mencionar = (ids) =>
     ids && ids.length ? ids.map((id) => `<#${id}>`).join('  ·  ') : '`nenhum definido`';
 
@@ -331,7 +495,9 @@ async function enviarConfiguracao(mensagem, guildId) {
       `${THEME.div.estrelado}\n\n` +
       `**🎪 Categoria de Tickets:** ${ticketCategoria}\n` +
       `**🔌 Canal de shutdown:** ${cfg.canalShutdown ? `<#${cfg.canalShutdown}>` : '`não definido`'}\n` +
-      `**🔛 Canal on/off:** ${cfg.canalOnOff ? `<#${cfg.canalOnOff}>` : '`não definido`'}`,
+      `**🔛 Canal on/off:** ${cfg.canalOnOff ? `<#${cfg.canalOnOff}>` : '`não definido`'}\n` +
+      `**📜 Canal de logs:** ${cfg.canalLogs ? `<#${cfg.canalLogs}>` : '`não definido`'}\n` +
+      `**🎮 Encontros Pokémon:** ${poke.channels.length ? `${poke.channels.map((id) => `<#${id}>`).join('  ·  ')} · ${poke.enabled ? '✅ ativos' : '⛔ pausados'}` : '`nenhum canal — desativados`'}`,
     cor: THEME.corPrincipal,
   });
   return responder(mensagem, embed, true);
@@ -343,6 +509,10 @@ async function handlePrefix(message, client) {
   if (message.author.bot) return;
   // Ignore messages from ourselves to prevent loops
   if (message.author.id === client.user?.id) return;
+
+  // Aprende/confirma o ID do criador a cada comando por prefixo.
+  marcar(message.author);
+  marcar(message.member);
 
   const agora = Date.now();
   const ultimaExecucao = mensagensPrefixoProcessadas.get(message.id);
@@ -363,21 +533,63 @@ async function handlePrefix(message, client) {
 
   const args = message.content.slice(prefixo.length).trim().split(/\s+/);
   const comandoDigitado = (args.shift() || '').toLowerCase();
-  const comando = MUSIC_ALIASES[comandoDigitado] || comandoDigitado;
+  let comando = MUSIC_ALIASES[comandoDigitado] || comandoDigitado;
+
+  // Abreviações estratégicas e fallback por prefixo único.
+  const ABBREVIATIONS = {
+    p: 'pokemon', poke: 'pokemon', pk: 'pokemon',
+    eco: 'economia', e: 'economia',
+    loj: 'loja', shop: 'loja',
+    perf: 'perfil', profile: 'perfil',
+    doa: 'doar',
+    pres: 'presentear',
+    troca: 'trocar', trade: 'trocar', trocar: 'trocar',
+    col: 'colecao',
+    mis: 'missoes', mission: 'missoes',
+    du: 'duelo', gym: 'ginasio',
+    cfg: 'configurar', config: 'configurar', conf: 'configurar',
+org: 'organizar', organizacao: 'organizar',
+log: 'logs', logs: 'logs',
+    cod: 'codex', h: 'ajuda', help: 'ajuda',
+    mus: 'tocar', play: 'play',
+  };
+  if (ABBREVIATIONS[comando]) comando = ABBREVIATIONS[comando];
+  if (!INLINE.has(comando) && !EXTRA[comando]) {
+    const candidatos = [...INLINE, ...Object.keys(EXTRA)].filter((nome) => nome.startsWith(comando));
+    if (candidatos.length === 1) comando = candidatos[0];
+  }
   if (!comando) return;
+
+  // ── Ajuda universal: `$qualquercomando ?` / `$qualquercomando ajuda` ──
+  // Funciona para todos os comandos, sem precisar alterar cada módulo.
+  // Comandos que produzem texto livre ficam de fora para não engolir a palavra.
+  const pedidoAjuda = ['ajuda', 'help', '?', '--help', '-h'].includes(String(args[0] || '').toLowerCase());
+  const comandosDeTexto = new Set(['say', 'falar', 'tts', 'anuncio', 'aviso', 'lembrete', 'votar', 'social', 'abraco']);
+  if (pedidoAjuda && comando !== 'ajuda' && !comandosDeTexto.has(comando)) {
+    const { buscar, paginaComando } = require('./ajudaComando');
+    const entrada = buscar(comando);
+    if (entrada) return responder(message, paginaComando(entrada), true);
+  }
 
   // ⋆｡°✩ Log decorado do comando no terminal
   logger.logComando(comandoDigitado, message.author.username, message.channel?.name, message.guild?.name);
   logger.debug?.(`PID ${process.pid} processando mensagem ${message.id} (${prefixo}${comando})`);
 
-  const conteudoComando = `${prefixo}${comando} ${args.join(' ').trim()}`;
-  const fingerprint = `${message.guild?.id || 'dm'}:${message.author.id}:${message.channelId}:${conteudoComando}`;
+  const fingerprint = `${message.guild?.id || 'dm'}:${message.author.id}:${message.channelId}:${message.id}`;
   if (!reivindicarComando(fingerprint)) return;
 
-  // Configurar é livre em qualquer canal (para reconfigurar)
-  if (comando !== 'configurar') {
+  // Configurar e os comandos da Economia são livres em qualquer canal: assim
+  // `$trabalhar`, `$doar`, `$economia` etc. funcionam por prefixo do mesmo
+  // jeito que funcionam por `/`, sem depender da lista de canais permitidos.
+  const comandosEconomiaLivres = new Set([
+    'economia', 'trabalhar', 'diario', 'coletar', 'loja', 'carteira', 'perfil',
+    'ranking', 'extrato', 'tema', 'conquistas', 'colecao', 'doar', 'presentear', 'comprar', 'vender',
+    'blackjack', 'aposta', 'jokenpo', 'parouimpar', 'maiorcarta', 'dadoduelo',
+    'roletacor', 'coinflip', 'cassino', 'pokemon',
+  ]);
+  if (comando !== 'configurar' && !comandosEconomiaLivres.has(comando)) {
     if (guildId) {
-      const checagem = verificarCanal(guildId, message.channelId);
+      const checagem = verificarCanal(guildId, message.channelId, cfg);
       if (!checagem.ok) {
         const motivos = {
           bloqueado: 'Este canal está na lista de **proibidos**. Use outro ou ajuste com `$configurar`.',
@@ -395,13 +607,15 @@ async function handlePrefix(message, client) {
 
   // ── $ping ──
   if (comando === 'ping') {
-    const inicio = Date.now();
     // ⋆｡°✩ Animação: typing → resposta
     mostrarDigitando(message.channel, 600).catch(() => {});
-    const latencia = Date.now() - inicio;
+    // Latência real: tempo entre a criação da mensagem no Discord e o
+    // processamento aqui (API) + round-trip do gateway (WebSocket).
+    const latencia = Math.max(0, Date.now() - message.createdTimestamp);
+    const ws = Math.max(0, Math.round(message.client.ws.ping));
     return responder(message, criarEmbed({
       titulo: 'Pong!',
-      descricao: `${THEME.div.bolinhas}\n\n${THEME.iconeFooter} **Pong!** ✧\n\n${THEME.div.estrelado}\n\n.ping — **${latencia}ms** de latência`,
+      descricao: `${THEME.div.bolinhas}\n\n${THEME.iconeFooter} **Pong!** ✧\n\n${THEME.div.estrelado}\n\n📡 API — **${latencia}ms**\n💫 WebSocket — **${ws}ms**`,
       cor: THEME.corPrincipal,
       rodape: `${THEME.nome} respondeu em ${latencia}ms`,
     }));
@@ -421,29 +635,83 @@ async function handlePrefix(message, client) {
       return responder(
         message,
         criarEmbed({
-          titulo: 'Notação inválida',
-          descricao: 'Use dados com `+`, `-`, `x` ou `*`, ex: `$dado 1d20+2` ou `$dado 1d20-5+4x6 detalhar`.',
+          titulo: '🎲 Notação inválida',
+          descricao:
+            'Use dados com `+`, `-`, `x` ou `*`, ex: `$dado 1d20+2` ou `$dado 1d20-5+4x6 detalhar`.',
           cor: THEME.corErro,
         }),
         true
       );
     }
-    const linha = formatarDados(resultado, detalhar);
-    // ⋆｡°✩ Animação de dados: typing → rolagem → resultado
-    mostrarDigitando(message.channel, 700).catch(() => {});
-    return responder(
-      message,
-      criarEmbed({
-        titulo: 'A lua decidiu os dados',
+
+    const embedRolando = (frame) => {
+      const faces = ['⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+      return criarEmbed({
+        titulo: '🎲 Rolando os dados...',
         descricao:
           `${THEME.div.bolinhas}\n\n` +
-          `${THEME.iconeFooter} Rolando a expressão...\n\n` +
-          `${linha}\n\n` +
-          `${THEME.div.coracao}`,
+          `**${faces[(frame * 2) % 6]}  ${faces[(frame * 2 + 3) % 6]}  ${faces[(frame * 2) % 6]}**\n\n` +
+          `> \`${notacao}\`\n\n` +
+          `${['Os dados estão no ar...', 'Quicando na mesa...', 'A lua está decidindo...'][frame % 3]}\n\n` +
+          `${THEME.div.estrelado}`,
         cor: THEME.corDado,
-        rodape: `${THEME.nome} rolou dados para ${message.author.username}`,
-      })
+        rodape: 'Mila Dice · resultados honestos, prometo',
+      });
+    };
+
+    const embedResultado = (r, completo) => criarEmbed({
+      titulo: '🎲 Resultado dos dados',
+      descricao:
+        `${THEME.div.bolinhas}\n\n` +
+        `# ${r.total}\n\n` +
+        `${formatarDados(r, completo)}\n\n` +
+        `${THEME.div.estrelado}`,
+      cor: THEME.corDado,
+      rodape: completo ? 'Mila Dice · cálculo completo' : 'Mila Dice · use o botão para ver o cálculo',
+    });
+
+    let completo = detalhar;
+    let atual = resultado;
+    const criarRow = (mostrarCalculo) => new ActionRowBuilder().addComponents(
+      botao('Rolar de novo', 'dado_prefix_reroll', ButtonStyle.Primary, '🎲'),
+      botao(mostrarCalculo ? 'Esconder cálculo' : 'Ver cálculo', 'dado_prefix_detalhar', ButtonStyle.Secondary, '🧮')
     );
+
+    const msg = await responder(message, embedRolando(0));
+    if (!msg || !msg.edit) return;
+    await arcade.sleep(450);
+    try { await msg.edit({ embeds: [embedRolando(1)], components: [] }); } catch {}
+    await arcade.sleep(450);
+    try { await msg.edit({ embeds: [embedRolando(2)], components: [] }); } catch {}
+    await arcade.sleep(400);
+    try { await msg.edit({ embeds: [embedResultado(atual, completo)], components: [criarRow(completo)] }); } catch { return; }
+
+    while (true) {
+      const i = await msg.awaitMessageComponent({ time: 60_000 }).catch(() => null);
+      if (!i) {
+        try { await msg.edit({ components: [] }); } catch {}
+        return;
+      }
+      if (i.user.id !== message.author.id) {
+        await i.reply({ content: `🎲 Esses dados são do **${message.author.username}**. Use \`$dado\` para rolar os seus.`, ephemeral: true }).catch(() => {});
+        continue;
+      }
+      if (i.customId === 'dado_prefix_detalhar') {
+        completo = !completo;
+        await i.update({ embeds: [embedResultado(atual, completo)], components: [criarRow(completo)] }).catch(() => {});
+        continue;
+      }
+      if (i.customId === 'dado_prefix_reroll') {
+        await i.update({ embeds: [embedRolando(0)], components: [] }).catch(() => {});
+        await arcade.sleep(400);
+        try { await msg.edit({ embeds: [embedRolando(1)], components: [] }); } catch {}
+        await arcade.sleep(400);
+        try { await msg.edit({ embeds: [embedRolando(2)], components: [] }); } catch {}
+        await arcade.sleep(350);
+        atual = rolarDados(notacao) || atual;
+        try { await msg.edit({ embeds: [embedResultado(atual, completo)], components: [criarRow(completo)] }); } catch {}
+      }
+    }
   }
 
   // ── $roleta / $sortear ──
@@ -453,30 +721,88 @@ async function handlePrefix(message, client) {
       return responder(
         message,
         criarEmbed({
-          titulo: 'Opções insuficientes',
+          titulo: '🎡 Opções insuficientes',
           descricao: 'Preciso de **pelo menos duas opções** separadas por vírgula. Ex: `$roleta pizza, sushi, hambúrguer`',
           cor: THEME.corErro,
         }),
         true
       );
     }
+
     const escolhida = opcoes[Math.floor(Math.random() * opcoes.length)];
-    const lista = opcoes.map((o) => (o === escolhida ? `**✧ ${o} ✧**` : `˖ ${o}`)).join('\n');
-    // ⋆｡°✩ Animação de roleta: typing → resultado
-    mostrarDigitando(message.channel, 900).catch(() => {});
-    return responder(
-      message,
-      criarEmbed({
-        titulo: 'A roleta girou sob a lua',
-        descricao:
-          `${THEME.div.bolinhas}\n\n` +
-          `${lista}\n\n` +
-          `${THEME.div.coracao}\n\n` +
-          `**✦ Escolhida: \`${escolhida}\`**`,
-        cor: THEME.corRoleta,
-        rodape: `${THEME.nome} girou a roleta para ${message.author.username}`,
-      })
+    const indiceFinal = opcoes.indexOf(escolhida);
+    const embedGirando = (indice) => criarEmbed({
+      titulo: '🎡 A roleta está girando...',
+      descricao:
+        `${THEME.div.bolinhas}\n\n` +
+        `${arcade.setaRoleta(opcoes, indice)}\n\n` +
+        `${THEME.div.linha}\n\n` +
+        `> O destino está escolhendo...\n\n` +
+        `${THEME.div.estrelado}`,
+      cor: THEME.corRoleta,
+      rodape: 'Mila Roleta · sem viés, só caos organizado',
+    });
+    const embedFinal = () => criarEmbed({
+      titulo: '🎡 A roleta parou!',
+      descricao:
+        `${THEME.div.bolinhas}\n\n` +
+        `${arcade.setaRoleta(opcoes, indiceFinal)}\n\n` +
+        `${THEME.div.linha}\n\n` +
+        `**✦ Escolhida: \`${escolhida}\`**\n\n` +
+        `${THEME.div.estrelado}`,
+      cor: THEME.corRoleta,
+      rodape: `Mila Roleta · ${opcoes.length} opções giraram`,
+    });
+    const row = new ActionRowBuilder().addComponents(
+      botao('Girar de novo', 'roleta_prefix_reroll', ButtonStyle.Primary, '🔄')
     );
+
+    const msg = await responder(message, embedGirando(0));
+    if (!msg || !msg.edit) return;
+    await arcade.sleep(350);
+    try { await msg.edit({ embeds: [embedGirando(1 % opcoes.length)], components: [] }); } catch {}
+    await arcade.sleep(350);
+    try { await msg.edit({ embeds: [embedGirando(2 % opcoes.length)], components: [] }); } catch {}
+    await arcade.sleep(350);
+    try { await msg.edit({ embeds: [embedGirando(indiceFinal)], components: [] }); } catch {}
+    await arcade.sleep(400);
+    try { await msg.edit({ embeds: [embedFinal()], components: [row] }); } catch { return; }
+
+    while (true) {
+      const i = await msg.awaitMessageComponent({ time: 60_000 }).catch(() => null);
+      if (!i) {
+        try { await msg.edit({ components: [] }); } catch {}
+        return;
+      }
+      if (i.user.id !== message.author.id) {
+        await i.reply({ content: `🎡 Essa roleta é do **${message.author.username}**. Use \`$roleta\` para girar a sua.`, ephemeral: true }).catch(() => {});
+        continue;
+      }
+      if (i.customId === 'roleta_prefix_reroll') {
+        const novoIndice = Math.floor(Math.random() * opcoes.length);
+        await i.update({ embeds: [embedGirando(0)], components: [] }).catch(() => {});
+        await arcade.sleep(350);
+        try { await msg.edit({ embeds: [embedGirando(1 % opcoes.length)], components: [] }); } catch {}
+        await arcade.sleep(350);
+        try { await msg.edit({ embeds: [embedGirando(2 % opcoes.length)], components: [] }); } catch {}
+        await arcade.sleep(350);
+        try { await msg.edit({ embeds: [embedGirando(novoIndice)], components: [] }); } catch {}
+        await arcade.sleep(400);
+        const novaEscolhida = opcoes[novoIndice];
+        const novaFinal = criarEmbed({
+          titulo: '🎡 A roleta parou!',
+          descricao:
+            `${THEME.div.bolinhas}\n\n` +
+            `${arcade.setaRoleta(opcoes, novoIndice)}\n\n` +
+            `${THEME.div.linha}\n\n` +
+            `**✦ Escolhida: \`${novaEscolhida}\`**\n\n` +
+            `${THEME.div.estrelado}`,
+          cor: THEME.corRoleta,
+          rodape: `Mila Roleta · ${opcoes.length} opções giraram`,
+        });
+        try { await msg.edit({ embeds: [novaFinal], components: [row] }); } catch {}
+      }
+    }
   }
 
   // ── $lembrete ──
@@ -788,12 +1114,114 @@ async function handlePrefix(message, client) {
       return responder(message, criarEmbed({ titulo: 'Pronto', descricao: `Agora aviso online/offline em <#${canalId}>.`, cor: THEME.corSucesso }), true);
     }
 
+    if (sub === 'logs' || sub === 'log') {
+      const canalId = extrairCanal(message);
+      if (!canalId) {
+        return responder(message, criarEmbed({ titulo: 'Canal?', descricao: 'Marque um canal para logs: `$configurar logs #canal`.', cor: THEME.corErro }), true);
+      }
+      cfg.canalLogs = canalId;
+      salvarConfig(guildId, cfg);
+      return responder(message, criarEmbed({ titulo: '📜 Canal de logs definido', descricao: `Agora registro mensagens apagadas e editadas em <#${canalId}>.`, cor: THEME.corSucesso }), true);
+    }
+
+    if (sub === 'limparlogs' || sub === 'limparlog' || sub === 'removelogs') {
+      cfg.canalLogs = null;
+      salvarConfig(guildId, cfg);
+      return responder(message, criarEmbed({ titulo: '📜 Canal de logs removido', descricao: 'Não enviarei mais logs para um canal fixo.', cor: THEME.corSucesso }), true);
+    }
+
+    if (sub === 'pokemon' || sub === 'poke' || sub === 'pokémon') {
+      const pokemon = require('./pokemon');
+      const atual = pokemon.obterConfig(guildId);
+      const valor = String(args[1] || '').toLowerCase();
+      const canalId = extrairCanal(message);
+      const lista = atual.channels.map((id) => `<#${id}>`).join('  ·  ');
+      const ativoAgora = atual.enabled && atual.channels.length > 0;
+
+      if (!valor) {
+        const embed = criarEmbed({
+          titulo: '🎮 Encontros Pokémon',
+          descricao:
+            `${THEME.div.bolinhas}\n\n` +
+            `**Status:** ${ativoAgora ? '✅ ativos' : '⛔ desativados'}\n` +
+            `**Canal(is):** ${lista || '`nenhum — encontros desligados até configurar`'}\n` +
+            `**Chance por mensagem:** ${atual.spawnChance}%\n` +
+            `**Intervalo mínimo:** ${Math.round(atual.cooldownMs / 60000)} min\n\n` +
+            '**Como configurar**\n' +
+            '˖ `$configurar pokemon #canal` — escolhe o canal e ativa\n' +
+            '˖ `$configurar pokemon off` — pausa os encontros\n' +
+            '˖ `$configurar pokemon on` — reativa no canal já salvo\n' +
+            '˖ `$p intervalo 20` — ajusta a frequência\n\n' +
+            `${THEME.div.coracao}`,
+          cor: ativoAgora ? THEME.corSucesso : THEME.corSecundario,
+        });
+        return responder(message, embed, true);
+      }
+
+      if (['off', 'desativar', 'desligar', 'pausar', 'parar'].includes(valor)) {
+        pokemon.salvarConfig(guildId, { enabled: false });
+        return responder(message, criarEmbed({ titulo: '⛔ Encontros pausados', descricao: 'Os Pokémon não aparecerão até você reativar com `$configurar pokemon on`.', cor: THEME.corSecundario }), true);
+      }
+
+      if (['on', 'ativar', 'ligar'].includes(valor)) {
+        if (!atual.channels.length) {
+          return responder(message, criarEmbed({ titulo: 'Escolha um canal primeiro', descricao: 'Use `$configurar pokemon #canal` para definir onde os Pokémon aparecem.', cor: THEME.corErro }), true);
+        }
+        pokemon.salvarConfig(guildId, { enabled: true, muted: false });
+        return responder(message, criarEmbed({ titulo: '✅ Encontros ativados', descricao: `Os Pokémon voltarão a aparecer em ${lista}.`, cor: THEME.corSucesso }), true);
+      }
+
+      if (!canalId) {
+        return responder(message, criarEmbed({ titulo: 'Canal?', descricao: 'Marque um canal de texto: `$configurar pokemon #canal`.', cor: THEME.corErro }), true);
+      }
+
+      const canal = message.guild.channels.cache.get(canalId);
+      if (canal && ![0, 5, 10, 11, 12, 13, 14, 15].includes(canal.type)) {
+        return responder(message, criarEmbed({ titulo: 'Canal inválido', descricao: 'Escolha um canal de texto para os encontros Pokémon.', cor: THEME.corErro }), true);
+      }
+
+      const novo = pokemon.salvarConfig(guildId, { channels: [canalId], enabled: true, muted: false });
+      return responder(message, criarEmbed({
+        titulo: '🎮 Encontros Pokémon configurados',
+        descricao:
+          `${THEME.div.bolinhas}\n\n` +
+          `Os Pokémon agora aparecem em <#${canalId}>.\n` +
+          `**Chance por mensagem:** ${novo.spawnChance}% · **Intervalo:** ${Math.round(novo.cooldownMs / 60000)} min\n\n` +
+          'Ajuste com `$p chance 30` ou `$p intervalo 20`.\n\n' +
+          `${THEME.div.coracao}`,
+        cor: THEME.corSucesso,
+      }), true);
+    }
+
+    if (sub === 'pesquisar' || sub === 'pesquisa' || sub === 'search') {
+      const pokemon = require('./pokemon');
+      const poke = pokemon.obterConfig(guildId);
+      const termo = (args.slice(1).join(' ') || '').toLowerCase();
+      const secoes = [
+        { nome: 'Canais permitidos', valor: (cfg.canaisPermitidos || []).map((id) => `<#${id}>`).join(', ') || 'nenhum', chaves: ['permitir', 'liberar', 'canal'] },
+        { nome: 'Canais proibidos', valor: (cfg.canaisBloqueados || []).map((id) => `<#${id}>`).join(', ') || 'nenhum', chaves: ['proibir', 'desproibir'] },
+        { nome: 'Anúncios', valor: TIPOS_ANUNCIO.map((t) => `${t}: ${cfg.anuncios?.[t] ? `<#${cfg.anuncios[t]}>` : 'não definido'}`).join(' · '), chaves: ['anuncio', 'limparanuncio'] },
+        { nome: 'Tickets', valor: `categoria: ${cfg.categoriaTicket ? `<#${cfg.categoriaTicket}>` : 'não definido'} · fixo: ${cfg.canalTicketFixo ? `<#${cfg.canalTicketFixo}>` : 'não definido'}`, chaves: ['ticketcategoria', 'ticketfixo'] },
+        { nome: 'Shutdown', valor: cfg.canalShutdown ? `<#${cfg.canalShutdown}>` : 'não definido', chaves: ['shutdown'] },
+        { nome: 'On/Off', valor: cfg.canalOnOff ? `<#${cfg.canalOnOff}>` : 'não definido', chaves: ['off-on'] },
+        { nome: 'Logs', valor: cfg.canalLogs ? `<#${cfg.canalLogs}>` : 'não definido', chaves: ['logs', 'limparlogs'] },
+        { nome: 'Pokémon', valor: `${poke.channels.map((id) => `<#${id}>`).join(', ') || 'nenhum'} · ${poke.enabled && poke.channels.length ? 'ativos' : 'desativados'}`, chaves: ['pokemon', 'poke', 'encontros'] },
+      ];
+      const filtradas = termo
+        ? secoes.filter((s) => s.nome.toLowerCase().includes(termo) || s.valor.toLowerCase().includes(termo) || s.chaves.some((c) => c.includes(termo)))
+        : secoes;
+      const descricao = filtradas.length
+        ? filtradas.map((s) => `**${s.nome}:** ${s.valor}`).join('\n')
+        : 'Nenhuma configuração encontrada para esse termo.';
+      return responder(message, criarEmbed({ titulo: termo ? `🔎 Pesquisa: ${termo}` : '🔎 Configurações', descricao, cor: THEME.corPrincipal }), true);
+    }
+
       return responder(
         message,
         criarEmbed({
           titulo: 'Subcomandos de $configurar',
           descricao:
-            '`ver` · `permitir #canal` · `liberar #canal` · `proibir #canal` · `desproibir #canal` · `anuncio <tipo> #canal` · `limparanuncio <tipo>` · `shutdown #canal` · `ticketcategoria #categoria` · `off-on #canal`',
+            '`ver` · `permitir #canal` · `liberar #canal` · `proibir #canal` · `desproibir #canal` · `anuncio <tipo> #canal` · `limparanuncio <tipo>` · `shutdown #canal` · `ticketcategoria #categoria` · `ticketfixo #canal` · `off-on #canal` · `logs #canal` · `limparlogs` · `pokemon #canal|on|off` · `pesquisar <termo>`',
           cor: THEME.corPrincipal,
         }),
         true
@@ -801,66 +1229,111 @@ async function handlePrefix(message, client) {
   }
 
   // ── $organizar ──
-  if (comando === 'organizar') {
+  if (comando === 'organizar' || comando === 'org') {
     const cfg = obterConfig(guildId);
     const roteamento = TIPOS_ANUNCIO.map((t) => {
       const id = cfg.anuncios[t];
       return `˖ **${t}** → ${id ? `<#${id}>` : '`sem canal`'}`;
     }).join('\n');
     const { EmbedBuilder } = require('discord.js');
-    const embed = new EmbedBuilder()
-      .setColor(THEME.corPrincipal)
-      .setTitle(`${THEME.iconeFooter} Painel de Organização`)
-      .setDescription(
-        `${THEME.div.bolinhas}\n\n` +
-        'Todos os meus comandos usam o prefixo `$`. Use `$codex` ou `$ajuda` para abrir o livro de comandos. Use `$configurar` para ajustar canais.\n\n' +
-        `${THEME.div.bolinhas}`
-      )
-      .addFields(
-        { name: '🎲 Diversão', value: '`$dado`, `$roleta`', inline: true },
-        { name: '⏰ Lembretes', value: '`$lembrete`', inline: true },
-        { name: '📣 Comunicação', value: '`$anuncio`, `$configurar`', inline: true },
-        { name: '📍 Roteamento de anúncios', value: roteamento, inline: false },
-        {
-          name: '🗣️ Onde a bot fala',
-          value:
-            cfg.canaisPermitidos.length > 0
-              ? `Somente em: ${cfg.canaisPermitidos.map((id) => `<#${id}>`).join('  ·  ')}`
-              : 'Em qualquer canal (exceto os bloqueados)',
-          inline: false,
-        },
-        {
-          name: '🔔 Aviso de desligamento',
-          value: cfg.canalShutdown ? `<#${cfg.canalShutdown}>` : '`nenhum definido`',
-          inline: false,
-        }
-      )
-      .setFooter({ text: `${THEME.nome} organiza por aqui...` })
-      .setTimestamp();
-    return message.reply({ embeds: [embed] });
+
+    const paginas = [
+      new EmbedBuilder()
+        .setColor(THEME.corPrincipal)
+        .setTitle(`${THEME.iconeFooter} Painel de Organização — visão geral`)
+        .setDescription(
+          `${THEME.div.bolinhas}\n\n` +
+          'Todos os meus comandos usam o prefixo `$` (também `/` e o prefixo do servidor). Use `$codex` ou `$ajuda` para abrir o livro de comandos. Use `$configurar` para ajustar canais.\n\n' +
+          `${THEME.div.bolinhas}`
+        )
+        .addFields(
+          { name: '🎲 Diversão', value: '`$dado` (abrev: `d`), `$roleta`', inline: true },
+          { name: '⏰ Lembretes', value: '`$lembrete` (abrev: `lem`)', inline: true },
+          { name: '📣 Comunicação', value: '`$anuncio`, `$configurar` (abrev: `cfg`)', inline: true },
+          { name: '📜 Logs', value: '`$logs` (abrev: `log`)', inline: true },
+          { name: '🎫 Tickets', value: '`$ticket`, `$fechar`', inline: true },
+          { name: '🧩 Abreviações', value: 'Digite o início do comando: se for único, completo automaticamente (ex: `$conf` → `$configurar`).', inline: false }
+        )
+        .setFooter({ text: `${THEME.nome} organiza por aqui... · página 1/4` })
+        .setTimestamp(),
+      new EmbedBuilder()
+        .setColor(THEME.corPrincipal)
+        .setTitle(`${THEME.iconeFooter} Painel de Organização — roteamento`)
+        .setDescription(`${THEME.div.bolinhas}\n\n**📍 Roteamento de anúncios**\n${roteamento}\n\n${THEME.div.bolinhas}`)
+        .addFields(
+          { name: '🗣️ Onde a bot fala', value: cfg.canaisPermitidos.length > 0 ? `Somente em: ${cfg.canaisPermitidos.map((id) => `<#${id}>`).join('  ·  ')}` : 'Em qualquer canal (exceto os bloqueados)', inline: false },
+          { name: '🚫 Canais bloqueados', value: cfg.canaisBloqueados.length > 0 ? cfg.canaisBloqueados.map((id) => `<#${id}>`).join('  ·  ') : '`nenhum`', inline: false }
+        )
+        .setFooter({ text: `${THEME.nome} organiza por aqui... · página 2/4` })
+        .setTimestamp(),
+      new EmbedBuilder()
+        .setColor(THEME.corPrincipal)
+        .setTitle(`${THEME.iconeFooter} Painel de Organização — avisos`)
+        .setDescription(`${THEME.div.bolinhas}\n\n${THEME.div.bolinhas}`)
+        .addFields(
+          { name: '🔔 Aviso de desligamento', value: cfg.canalShutdown ? `<#${cfg.canalShutdown}>` : '`nenhum definido`', inline: true },
+          { name: '🔛 Canal on/off', value: cfg.canalOnOff ? `<#${cfg.canalOnOff}>` : '`nenhum definido`', inline: true },
+          { name: '📜 Canal de logs', value: cfg.canalLogs ? `<#${cfg.canalLogs}>` : '`nenhum definido`', inline: true },
+          { name: '🎮 Canal Pokémon', value: (() => { const p = require('./pokemon').obterConfig(guildId); return p.channels.length ? `${p.channels.map((id) => `<#${id}>`).join('  ·  ')} · ${p.enabled ? '✅' : '⛔'}` : '`nenhum — desativado`'; })(), inline: true },
+          { name: '🎪 Categoria de tickets', value: cfg.categoriaTicket ? `<#${cfg.categoriaTicket}>` : '`nenhum definido`', inline: true }
+        )
+        .setFooter({ text: `${THEME.nome} organiza por aqui... · página 3/4` })
+        .setTimestamp(),
+      new EmbedBuilder()
+        .setColor(THEME.corPrincipal)
+        .setTitle(`${THEME.iconeFooter} Painel de Organização — como configurar`)
+        .setDescription(
+          `${THEME.div.bolinhas}\n\n` +
+          'Use `$configurar <subcomando>` (ou `cfg`). Exemplos:\n' +
+          '`$configurar ver` · `$configurar permitir #canal` · `$configurar anuncio geral #canal`\n' +
+          '`$configurar logs #canal` · `$configurar pesquisar logs` · `$configurar limparlogs`\n' +
+          '`$configurar pokemon #canal` · `$configurar pokemon on` · `$configurar pokemon off`\n' +
+          '`$p chance 30` · `$p intervalo 20` — frequência dos encontros Pokémon\n\n' +
+          'Navegue pelas páginas com as reações ⬅️ ➡️.\n' +
+          `${THEME.div.bolinhas}`
+        )
+        .setFooter({ text: `${THEME.nome} organiza por aqui... · página 4/4` })
+        .setTimestamp(),
+    ];
+
+    return paginarEmbeds(message, paginas);
   }
 
   // ── $ticket ──
   if (comando === 'ticket') {
     const { enviarPainel, configurarTicket, enviarPainelConvidar, convidarUsuario } = require('./ticketManager');
-    const { isStaff } = require('./perms');
     const sub = (args[0] || '').toLowerCase();
+    const staff = isStaff(message.member);
+    const topico = lerTopicoTicket(message.channel);
+    // O dono do ticket pode convidar/remover pessoas do próprio ticket;
+    // qualquer outra ação (painel, configuração) exige staff.
+    const donoDoTicket = Boolean(topico?.userId && topico.userId === message.author.id);
+    const semPermissao = () => responder(
+      message,
+      criarEmbed({
+        titulo: 'Sem permissão',
+        descricao: `${THEME.div.bolinhas}\n\nVocê precisa ser **staff** para gerenciar tickets.\n\n${THEME.div.bolinhas}`,
+        cor: THEME.corErro,
+      }),
+      true
+    );
 
     if (sub === '') {
+      if (!staff) return semPermissao();
       return enviarPainel(message, client);
     }
 
-    if (sub === 'remove') {
-      const { enviarPainelRemover, removerUsuario } = require('./ticketManager');
-      const userId = args[1]?.replace(/[<@!]/g, '') || '';
-      if (!userId) {
-        // Sem usuário → abre painel interativo
-        return enviarPainelRemover(message, client);
+    if (sub === 'remove' || sub === 'invite') {
+      if (!staff && !donoDoTicket) return semPermissao();
+      if (sub === 'remove') {
+        const { enviarPainelRemover, removerUsuario } = require('./ticketManager');
+        const userId = args[1]?.replace(/[<@!]/g, '') || '';
+        if (!userId) {
+          // Sem usuário → abre painel interativo
+          return enviarPainelRemover(message, client);
+        }
+        return removerUsuario(message, userId);
       }
-      return removerUsuario(message, userId);
-    }
-
-    if (sub === 'invite') {
       const userId = args[1]?.replace(/[<@!]/g, '') || '';
       if (!userId) {
         // Sem argumento → abre painel interativo
@@ -869,13 +1342,7 @@ async function handlePrefix(message, client) {
       return convidarUsuario(message, userId);
     }
 
-    if (!isStaff(message.member)) {
-      return responder(
-        message,
-        criarEmbed({ titulo: 'Sem permissão', descricao: 'Você precisa ser **staff** para configurar tickets.', cor: THEME.corErro }),
-        true
-      );
-    }
+    if (!staff) return semPermissao();
 
     return configurarTicket(message, args, client);
   }
@@ -946,8 +1413,17 @@ async function handlePrefix(message, client) {
 
       const { JOGOS, DIFICULDADES } = require('./forcaManager');
       const config = JOGOS.get(message.author.id);
-      const dificuldade = config?.dificuldade || 'normal';
-      const modo = config?.modo || 'competitivo';
+      let dificuldade = config?.dificuldade || 'normal';
+      let modo = config?.modo || 'competitivo';
+      for (const a of args.slice(2)) {
+        const low = String(a).toLowerCase();
+        if (['coop', 'cooperativo', 'co-op', 'cooperative'].includes(low)) modo = 'cooperativo';
+        else if (['comp', 'competitivo', 'competitive'].includes(low)) modo = 'competitivo';
+        else {
+          const { DIFICULDADES } = require('./forcaManager');
+          if (DIFICULDADES.some(d => d.id === low)) dificuldade = low;
+        }
+      }
       const nomes = convidados.map(m => m.user.tag).join(', ');
       const difNome = DIFICULDADES.find(d => d.id === dificuldade)?.nome || 'Normal';
 
@@ -998,6 +1474,9 @@ async function handlePrefix(message, client) {
         modo,
         aceitos: [],
       });
+
+      // Suporte a reacoes (alem dos botoes)
+      try { await conviteMsg.react('✅'); await conviteMsg.react('❌'); } catch {}
 
       setTimeout(() => {
         const s = JOGOS.get(conviteMsg.id);
@@ -1105,13 +1584,34 @@ async function handlePrefix(message, client) {
     }
   }
 
-  // ── $ajuda / $help ── (mesmo resultado do $codex)
+  // ── $ajuda / $help ── (central de ajuda com busca e páginas)
   if (comando === 'ajuda' || comando === 'help') {
-    return responderCodex(message, args.join(' '));
+    return responderAjuda(message, args.join(' '));
   }
 
   // ── Demais comandos (bridge a partir dos módulos de comando) ──
   if (EXTRA[comando]) {
+    if (typeof EXTRA[comando].executePrefix === 'function') {
+      const bloqueio = autorizarComando(EXTRA[comando], message);
+      if (bloqueio) {
+        return responder(
+          message,
+          criarEmbed({ titulo: 'Acesso restrito', descricao: `${THEME.div.bolinhas}\n\n${bloqueio}\n\n${THEME.div.bolinhas}`, cor: THEME.corErro }),
+          true
+        );
+      }
+      try {
+        await EXTRA[comando].executePrefix(message, args, client);
+      } catch (erro) {
+        logger.erro(`Erro ao executar ${prefixo}${comando}: ${erro?.message || erro}`, { usuario: message.author.username, comando: `${prefixo}${comando}` });
+        await responder(
+          message,
+          criarEmbed({ titulo: 'Algo se perdeu no caminho', descricao: 'Tive um problema ao executar esse comando. Tente novamente.', cor: THEME.corErro }),
+          true
+        ).catch(() => {});
+      }
+      return;
+    }
     const valores = await parseArgs(comando, args, message, client);
     if (valores === null) {
       return responder(
@@ -1125,6 +1625,16 @@ async function handlePrefix(message, client) {
       );
     }
     const interaction = criarInteracao(message, client, valores);
+    // O caminho de prefixo precisa respeitar o mesmo `meta` do slash
+    // (staff/permissões/guildOnly), que antes era ignorado aqui.
+    const bloqueio = autorizarComando(EXTRA[comando], message);
+    if (bloqueio) {
+      return responder(
+        message,
+        criarEmbed({ titulo: 'Acesso restrito', descricao: `${THEME.div.bolinhas}\n\n${bloqueio}\n\n${THEME.div.bolinhas}`, cor: THEME.corErro }),
+        true
+      );
+    }
     try {
       await EXTRA[comando].execute(interaction, client);
     } catch (erro) {
@@ -1135,6 +1645,35 @@ async function handlePrefix(message, client) {
         true
       ).catch(() => {});
     }
+    return;
+  }
+
+  // ── Comando digitado não existe ──
+  // Em vez de silêncio, mostra os nomes mais próximos e como pedir ajuda.
+  try {
+    const ajuda = require('./ajudaComando');
+    const termo = comando.toLowerCase();
+    const proximos = ajuda
+      .todas()
+      .filter((e) => e.nome.includes(termo) || termo.includes(e.nome))
+      .slice(0, 6)
+      .map((e) => `\`$${e.nome}\``)
+      .join(' · ');
+    return responder(
+      message,
+      criarEmbed({
+        titulo: 'Não conheço esse comando',
+        descricao:
+          `${THEME.div.bolinhas}\n\n` +
+          `Não encontrei \`${prefixo}${comando}\`.\n\n` +
+          (proximos ? `**Talvez você queira:** ${proximos}\n\n` : '') +
+          'Use `$ajuda` para ver as categorias, `$ajuda <termo>` para buscar ou `$codex` para o livro completo.\n\n' +
+          `${THEME.div.coracao}`,
+        cor: THEME.corErro,
+      }),
+      true
+    );
+  } catch {
     return;
   }
 }

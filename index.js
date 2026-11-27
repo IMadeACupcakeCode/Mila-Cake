@@ -4,9 +4,21 @@ const { Client, GatewayIntentBits, ActivityType, Partials } = require('discord.j
 const { THEME } = require('./utils/theme');
 const { reagendarTodosLembretes } = require('./utils/agendador');
 const { handlePrefix } = require('./utils/prefix');
+const pokemon = require('./utils/pokemon');
 const { handleReaction } = require('./utils/guerraManager');
 const logger = require('./utils/logger');
+const db = require('./utils/db');
+const criador = require('./utils/criador');
 const { registrar, tratar } = require('./utils/slash');
+const { isStaff } = require('./utils/perms');
+const { obterConfig } = require('./utils/servidorStore');
+const {
+  enviarLogCanal,
+  completarMensagem,
+  montarEmbedMensagemApagada,
+  montarEmbedMensagensApagadas,
+  montarEmbedMensagemEditada,
+} = require('./utils/logsCanal');
 
 const { DISCORD_TOKEN } = process.env;
 
@@ -143,7 +155,7 @@ const client = new Client({ intents, partials });
 
 // ── Mila Music / Distube ──
 const { inicializarDistube, handlePlayerInteraction } = require('./utils/distubeHandler');
-inicializarDistube(client);
+inicializarDistube(client).catch((erro) => console.error(`[Música] Falha ao iniciar o player: ${erro.message}`));
 
 const { enviarEmbedTicketFixo } = require('./utils/fixedTicketEmbed');
 
@@ -180,6 +192,17 @@ client.once('clientReady', () => {
     status: 'online',
   });
 
+  // Descrição pública da aplicação no Discord (com o site da Mila).
+  (async () => {
+    try {
+      const milaSite = require('./utils/milaSite');
+      const descricao = await milaSite.atualizarDescricaoAplicacao(client);
+      if (descricao) console.log(`🌐 Site na descrição do bot: ${milaSite.url()}`);
+    } catch (erro) {
+      console.warn('Não consegui atualizar a descrição do bot:', erro?.message || erro);
+    }
+  })();
+
   reagendarTodosLembretes(client);
 
   // Embed fixo de ticket — aparece online, some offline
@@ -187,42 +210,168 @@ client.once('clientReady', () => {
 
   // Registro dos comandos slash (guild-scoped quando GUILD_ID existe).
   // Falhas de registro não impedem o bot de continuar online via prefixo.
-  registrar().catch((erro) => console.error('Erro inesperado no registro slash:', erro));
+  registrar(client).catch((erro) => console.error('Erro inesperado no registro slash:', erro));
 
   // Aviso online no canal configurado
   avisarOnline(client);
 
-  // ── Mila Tela (serviço externo g.nemtudo.me) — sem app local nem túnel ──
-  // O comando $tela já usa o endereço fixo https://g.nemtudo.me/w/priv.
-  // Não há monitoramento de endereço local nem túnel para gerenciar.
-  console.log(
-    `${THEME.iconeFooter} Compartilhamento de tela: serviço externo em https://g.nemtudo.me`
-  );
+  // Reconhece o criador em todos os servidores onde a Mila está.
+  criador.associarClient(client);
+  criador.resolverNoCliente(client).then(() => {
+    const resultado = pokemon.garantirArceusDoCriador();
+    if (resultado.ok) console.log(`🌟 Arceus exclusivo sincronizado para o criador (${resultado.userId}).`);
+    else if (resultado.motivo === 'criador_nao_resolvido') {
+      console.warn(`Não consegui resolver o criador (@${criador.NOME_CRIADOR}); Arceus será sincronizado quando ele usar um comando.`);
+    }
+  }).catch((erro) => {
+    console.warn(`Não consegui resolver o criador (@${criador.NOME_CRIADOR}):`, erro?.message || erro);
+  });
+
+  // Site da Mila (Economia + temas). Só sobe com WEB_ATIVO=true.
+  try {
+    const { iniciarServidorWeb } = require('./web/server');
+    iniciarServidorWeb(client);
+  } catch (erro) {
+    console.error('Não consegui iniciar o site da Mila:', erro?.message || erro);
+  }
 });
 
 client.on('messageCreate', async (message) => {
-  const db = require('./utils/db');
   if (!db.reivindicarMensagem(message.id)) {
     console.log(`↩️ Mensagem ${message.id} ignorada: já processada por outra instância (PID ${process.pid}).`);
     return;
   }
 
+  pokemon.processarMensagem(message).catch((erro) => {
+    console.error('[Pokémon] Erro ao processar mensagem:', erro?.message || erro);
+  });
+
+  // Reconhece o criador já na primeira mensagem (aprende o ID pelo @).
+  criador.marcar(message.author);
+
   // Processa sistema de economia/XP primeiro para nao depender de ser ou n comando
   if (!message.author.bot && message.guild) {
-    if (db.podeGanharXp(message.author.id)) {
-      const xpGanho = Math.floor(Math.random() * 11) + 15; // Ganha entre 15 e 25 XP
-      const { subiu, level } = db.addXp(message.author.id, xpGanho);
-      if (subiu) {
-        // Envia parabéns pela subida de nível e paga uma gorgetinha
-        db.addAcucares(message.author.id, level * 50);
-        try {
-          message.channel.send(`🎉 Parabéns ${message.author.toString()}, você alcançou o **Nível ${level}**! (Bônus: ${level * 50} 🍬)`).catch(() => {});
-        } catch {}
-      }
+    const xpGanho = Math.floor(Math.random() * 11) + 15; // Ganha entre 15 e 25 XP
+    const progresso = db.ganharXp(message.author.id, xpGanho);
+    if (progresso.ganhou && progresso.subiu) {
+      const bonus = progresso.level * 50;
+      // Envia parabéns pela subida de nível e paga uma gorgetinha
+      db.addAcucares(message.author.id, bonus);
+      const selo = criador.selo(message.author);
+      try {
+        message.channel.send(`🎉 Parabéns ${message.author.toString()}, você alcançou o **Nível ${progresso.level}**! (Bônus: ${criador.formatarGanho(message.author, bonus)} 🍬)${selo ? ` ${selo}` : ''}`).catch(() => {});
+      } catch {}
     }
   }
 
-  await handlePrefix(message, client);
+  try {
+    await handlePrefix(message, client);
+  } catch (erro) {
+    // Se a mensagem foi apagada entre o comando e a resposta, o Discord
+    // responde "Unknown Message" — não há o que responder, então só ignoramos.
+    if (!/Unknown Message/i.test(String(erro?.message || ''))) {
+      console.error('Erro ao processar comando por prefixo:', erro?.message || erro);
+    }
+  }
+});
+
+// ── Auditoria: mensagens apagadas ──
+// Envia o registro para o canal definido em `$configurar logs`.
+// Mensagens parciais (fora do cache) são buscadas; se já não existirem,
+// registramos o que sabemos sem nunca lançar "Unknown Message".
+client.on('messageDelete', async (message) => {
+  try {
+    const guild = message.guild || client.guilds.cache.get(message.guildId);
+    if (!guild) return;
+
+    const cfg = obterConfig(guild.id);
+    if (!cfg?.canalLogs) return;
+
+    const canalId = message.channelId || message.channel?.id;
+    // Evita registrar a própria limpeza do canal de logs (ruído/loop visual).
+    if (canalId && canalId === cfg.canalLogs) return;
+
+    const completa = await completarMensagem(message);
+    const embed = montarEmbedMensagemApagada(completa || message, { completa: Boolean(completa) });
+    await enviarLogCanal(client, guild, embed);
+
+    logger.aviso(`Mensagem de ${completa?.author?.tag || message.author?.tag || 'desconhecido'} apagada em #${canalId || '?'}`, {
+      usuario: completa?.author?.tag || message.author?.tag || null,
+      userId: completa?.author?.id || message.author?.id || null,
+      canal: message.channel?.name || String(canalId || ''),
+      canalId: canalId || null,
+      guildId: guild.id,
+    });
+  } catch (erro) {
+    console.warn('[logs] Falha ao registrar mensagem apagada:', erro?.message || erro);
+  }
+});
+
+client.on('messageDeleteBulk', async (mensagens, canal) => {
+  try {
+    const guild = canal?.guild || client.guilds.cache.get(canal?.guildId);
+    if (!guild || !mensagens || mensagens.size === 0) return;
+
+    const cfg = obterConfig(guild.id);
+    if (!cfg?.canalLogs) return;
+    if (canal?.id === cfg.canalLogs) return;
+
+    await enviarLogCanal(client, guild, montarEmbedMensagensApagadas(mensagens, canal));
+
+    logger.aviso(`${mensagens.size} mensagens apagadas em #${canal?.name || canal?.id || '?'}`, {
+      canal: canal?.name || null,
+      canalId: canal?.id || null,
+      guildId: guild.id,
+    });
+  } catch (erro) {
+    console.warn('[logs] Falha ao registrar limpeza em massa:', erro?.message || erro);
+  }
+});
+
+// ── Auditoria: mensagens editadas ──
+// Mostra o antes/depois no canal de logs. Ignora bots e atualizações que só
+// trocam embeds (pré-visualização de link, painéis com botões etc.), que
+// gerariam ruído sem nenhuma edição real de texto.
+client.on('messageUpdate', async (antes, depois) => {
+  try {
+    const guild = depois?.guild || client.guilds.cache.get(depois?.guildId);
+    if (!guild) return;
+
+    const cfg = obterConfig(guild.id);
+    if (!cfg?.canalLogs) return;
+
+    const canalId = depois?.channelId || depois?.channel?.id;
+    if (canalId && canalId === cfg.canalLogs) return;
+
+    // Edições de bots (inclusive painéis da própria Mila) não são auditadas.
+    if (depois?.author?.bot || antes?.author?.bot) return;
+
+    const nova = (await completarMensagem(depois)) || depois;
+    const conteudoAntes = antes?.content;
+    const conteudoDepois = nova?.content ?? '';
+
+    // Sem mudança de texto nem de anexos: foi só embed/visualização de link.
+    const anexosAntes = antes?.attachments?.size ?? 0;
+    const anexosDepois = nova?.attachments?.size ?? 0;
+    const temConteudoAntes = typeof conteudoAntes === 'string';
+    if (temConteudoAntes && conteudoAntes === conteudoDepois && anexosAntes === anexosDepois) return;
+
+    const velha = await completarMensagem(antes);
+    const embed = montarEmbedMensagemEditada(velha || antes || null, nova, {
+      completoAntes: Boolean(velha),
+    });
+    await enviarLogCanal(client, guild, embed);
+
+    logger.info(`Mensagem de ${nova?.author?.tag || 'desconhecido'} editada em #${canalId || '?'}`, {
+      usuario: nova?.author?.tag || null,
+      userId: nova?.author?.id || null,
+      canal: depois?.channel?.name || String(canalId || ''),
+      canalId: canalId || null,
+      guildId: guild.id,
+    });
+  } catch (erro) {
+    console.warn('[logs] Falha ao registrar mensagem editada:', erro?.message || erro);
+  }
 });
 
 client.on('messageReactionAdd', async (reaction, user) => {
@@ -230,6 +379,14 @@ client.on('messageReactionAdd', async (reaction, user) => {
     await handleReaction(reaction, user);
   } catch (error) {
     console.error('Erro ao processar reação de guerra:', error);
+  }
+  try {
+    const forca = require('./utils/forcaManager');
+    if (typeof forca.handleReaction === 'function') {
+      await forca.handleReaction(reaction, user);
+    }
+  } catch (error) {
+    console.error('Erro ao processar reação da forca:', error);
   }
 });
 
@@ -247,47 +404,71 @@ client.on('interactionCreate', async (interaction) => {
     return;
   }
 
+  if ((interaction.isButton() || interaction.isStringSelectMenu()) && interaction.customId?.startsWith('pb:')) {
+    try {
+      await require('./commands/pokemon').tratarComponente(interaction);
+    } catch (erro) {
+      console.error('[Pokémon] Erro ao processar componente de batalha:', erro);
+      const payload = {
+        content: 'Não consegui processar essa ação da batalha. Tente novamente ou abra o seletor outra vez.',
+        embeds: [],
+        components: [],
+        allowedMentions: { parse: [] },
+      };
+      try {
+        if (interaction.deferred || interaction.replied) await interaction.followUp({ ...payload, ephemeral: true });
+        else await interaction.reply({ ...payload, ephemeral: true });
+      } catch (erroResposta) {
+        console.error('[Pokémon] Não foi possível informar o erro do componente:', erroResposta);
+      }
+    }
+    return;
+  }
+
   if (interaction.isButton() || interaction.isStringSelectMenu()) {
     const codex = require('./commands/codex');
     if (await codex.tratarComponente(interaction)) return;
   }
+
+  // Botões do painel de Economia (eco:diario, eco:trabalhar, eco:loja, eco:tema:...)
+  if (interaction.isButton() && interaction.customId?.startsWith('eco:')) {
+    const { tratarComponenteEconomia } = require('./utils/economyManager');
+    if (await tratarComponenteEconomia(interaction, client)) return;
+  }
 });
 
 // ── Mila Boas-Vindas — chegada em servidor novo ──
-// 1. Manda um recado de apresentação no canal de boas-vindas nativo (ou no
-//    primeiro canal de texto onde a Mila possa falar).
-// 2. Garante permissão de compartilhar tela (Stream) em todos os canais de voz.
+// Manda um recado de apresentação no canal de boas-vindas nativo (ou no
+// primeiro canal de texto onde a Mila possa falar).
 client.on('guildCreate', async (guild) => {
   try {
-    const { enviarBoasVindas, garantirPermissaoTela } = require('./utils/guildWelcome');
+    const { enviarBoasVindas } = require('./utils/guildWelcome');
 
-    // Garante o self-member e os canais no cache antes de mexer em permissões.
-    await guild.members.fetch(client.user.id).catch(() => {});
     await guild.channels.fetch().catch(() => {});
 
     const boas = await enviarBoasVindas(guild, client);
-    const perms = await garantirPermissaoTela(guild);
     console.log(
       `⋆｡°✩ Entrei no servidor ${guild.name} (${guild.id}) — ` +
-        (boas.ok ? `boas-vindas em #${boas.canal}` : `boas-vindas: ${boas.motivo}`) +
-        ` · permissão de tela: ${perms.aplicados}/${perms.total} canais de voz`
+        (boas.ok ? `boas-vindas em #${boas.canal}` : `boas-vindas: ${boas.motivo}`)
     );
+
+    // O criador também é reconhecido em servidores novos.
+    await criador.resolverGuild(guild);
   } catch (erro) {
     console.error(`⋆｡°✩ Erro na chegada ao servidor ${guild.id}:`, erro?.message || erro);
   }
 });
 
-// ── Mila Stream — limpeza na mudança de canal de voz ──
-client.on('voiceStateUpdate', async (antigo, novo) => {
+// ── Criador entra em um servidor ──
+// Reconhece na hora, mesmo que ele ainda não tenha falado nada.
+client.on('guildMemberAdd', (member) => {
+  const criadorId = criador.marcar(member);
+  if (!criadorId) return;
   try {
-    const { getSessao, pararStream } = require('./utils/milaStream');
-    // Se a Mila saiu do canal de voz (tinha canal, agora não tem), e havia
-    // stream ativo na guild, para (evita "stream órfão").
-    if (novo.id === client.user.id && antigo.channelId && !novo.channelId) {
-      await pararStream(novo.guild.id);
-    }
+    const resultado = pokemon.garantirArceusDoCriador(member);
+    if (resultado.ok) console.log(`🌟 Arceus exclusivo sincronizado após a chegada do criador (${resultado.userId}).`);
   } catch (erro) {
-    console.error('Erro no voiceStateUpdate (Mila Stream):', erro);
+    console.error('Não consegui sincronizar o Arceus exclusivo do criador:', erro?.message || erro);
   }
 });
 
@@ -604,6 +785,12 @@ client.on('interactionCreate', async (interaction) => {
 
   try {
     const forca = require('./utils/forcaManager');
+    const sessaoJogo = forca.JOGOS.get(interaction.channelId);
+    const jogo = sessaoJogo?.game;
+    // Ações destrutivas (revelar/desistir/encerrar/avançar) só podem ser
+    // acionadas por quem criou a partida ou pela staff.
+    const podeControlarJogo = () => !jogo?.criadorId || interaction.user.id === jogo.criadorId || isStaff(interaction.member);
+    const negarControle = () => interaction.reply({ content: '❌ Só quem criou a partida (ou a staff) pode fazer isso.', ephemeral: true }).catch(() => {});
 
     // ── Ranking ──
     if (interaction.isButton() && interaction.customId.startsWith('forca_rank_')) {
@@ -668,10 +855,27 @@ client.on('interactionCreate', async (interaction) => {
       // Remove da mensagem
       forca.JOGOS.delete(interaction.message?.id);
 
-      // Inicia o jogo imediatamente para QUALQUER modo (solo)
-      // Para jogar com amigos, usar $forca vs @user
+      if (modo === 'maquina') {
+        await interaction.deferUpdate();
+        await forca.iniciarJogo(interaction, { dificuldade, modo });
+        return;
+      }
+
+      // Multiplayer: pede para escolher os oponentes (1 ou mais)
       await interaction.deferUpdate();
-      await forca.iniciarJogo(interaction, { dificuldade, modo });
+      const { UserSelectMenuBuilder, ActionRowBuilder } = require('discord.js');
+      const sel = new UserSelectMenuBuilder()
+        .setCustomId('forca_select_oponentes')
+        .setPlaceholder('Selecione 1 ou mais jogadores para disputar')
+        .setMinValues(1)
+        .setMaxValues(10);
+      const selRow = new ActionRowBuilder().addComponents(sel);
+      const selMsg = await interaction.channel.send({
+        content: 'Modo ' + (modo === 'cooperativo' ? 'Cooperativo' : 'Competitivo') + ' selecionado (dificuldade: ' + dificuldade + '). Selecione os jogadores para disputar:',
+        components: [selRow],
+      });
+      forca.JOGOS.set(selMsg.id, { modo, dificuldade, dono: { id: interaction.user.id, tag: interaction.user.tag }, selecionando: true });
+      forca.JOGOS.set(interaction.user.id, { modo, dificuldade });
       return;
     }
 
@@ -693,6 +897,31 @@ client.on('interactionCreate', async (interaction) => {
       dados.dificuldade = dif;
       forca.JOGOS.set(interaction.message?.id || chave, dados);
       return interaction.deferUpdate();
+    }
+
+    // Selecao de oponentes (UserSelectMenu) para multiplayer
+    if (interaction.isUserSelectMenu() && interaction.customId === 'forca_select_oponentes') {
+      const sessao = forca.JOGOS.get(interaction.message?.id) || forca.JOGOS.get(interaction.user.id) || {};
+      const modo = sessao.modo;
+      const dificuldade = sessao.dificuldade;
+      if (!modo || !dificuldade) {
+        return interaction.reply({ content: 'Selecione modo e dificuldade primeiro.', ephemeral: true });
+      }
+      const selecionados = interaction.values || [];
+      const membros = [];
+      for (const uid of selecionados) {
+        try {
+          const m = await interaction.guild.members.fetch(uid);
+          if (m && !m.user.bot) membros.push(m);
+        } catch {}
+      }
+      if (membros.length === 0) {
+        return interaction.reply({ content: 'Selecione ao menos um jogador válido.', ephemeral: true });
+      }
+      await interaction.deferUpdate().catch(() => {});
+      try { await interaction.message.delete(); } catch {}
+      await forca.criarConvite(interaction, dificuldade, modo, membros);
+      return;
     }
 
     // ── Botão Tentar Letra ──
@@ -719,36 +948,42 @@ client.on('interactionCreate', async (interaction) => {
 
     // ── Revelar ──
     if (interaction.isButton() && interaction.customId === 'forca_revelar') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.revelarPalavra(interaction);
       return;
     }
 
     // ── Desistir ──
     if (interaction.isButton() && interaction.customId === 'forca_desistir') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.desistir(interaction);
       return;
     }
 
     // ── Próxima Rodada (competitivo) ──
     if (interaction.isButton() && interaction.customId === 'forca_proxima_rodada') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.proximaRodada(interaction);
       return;
     }
 
     // ── Encerrar Partida (competitivo) ──
     if (interaction.isButton() && interaction.customId === 'forca_encerrar_partida') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.encerrarPartida(interaction);
       return;
     }
 
     // ── Próxima Palavra (cooperativo) ──
     if (interaction.isButton() && interaction.customId === 'forca_proxima_palavra') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.proximaPalavraCoop(interaction);
       return;
     }
 
     // ── Encerrar Coop ──
     if (interaction.isButton() && interaction.customId === 'forca_encerrar_coop') {
+      if (!podeControlarJogo()) return negarControle();
       await forca.encerrarPartida(interaction);
       return;
     }
@@ -857,6 +1092,7 @@ if (intents.includes(GatewayIntentBits.GuildMembers) && intents.includes(Gateway
             if (m.presence) presenceMap.set(m.id, m.presence.status || 'offline');
           }
         }
+        // (removido: referência inválida a "message" no boot)
       }
       console.log(`${THEME.iconeFooter} Cache de membros/presença populado.`);
     } catch (err) {
@@ -885,18 +1121,24 @@ function bannerShutdown() {
 process.on('SIGINT', async () => {
   console.log(bannerShutdown());
   logger.aviso(`${THEME.nome} desligando — avisando servidores...`);
+  require('./utils/somEspera').pararTodas();
+  require('./utils/audioCache').encerrarServidor();
   await avisarShutdown(client);
   await sairDeTodasAsCalls(client);
   logger.sucesso(`Avisos enviados. Volto logo, meu favorito~ ♡`);
+  logger.flush();
   process.exit(0);
 });
 
 process.on('SIGTERM', async () => {
   console.log(bannerShutdown());
   logger.aviso(`${THEME.nome} desligando — avisando servidores...`);
+  require('./utils/somEspera').pararTodas();
+  require('./utils/audioCache').encerrarServidor();
   await avisarShutdown(client);
   await sairDeTodasAsCalls(client);
   logger.sucesso(`Avisos enviados. Volto logo, meu favorito~ ♡`);
+  logger.flush();
   process.exit(0);
 });
 
@@ -910,4 +1152,27 @@ process.on('uncaughtException', (erro) => {
   console.error('⚠️ uncaughtException (Mila continua online):', erro?.message || erro);
 });
 
-client.login(DISCORD_TOKEN);
+// Login com diagnóstico explícito. Token inválido (401) não é falha
+// transitória: sem gateway não existe bot, então o processo encerra com a
+// instrução de correção em vez de fingir que está online.
+client.login(DISCORD_TOKEN).catch((erro) => {
+  const mensagem = String(erro?.message || erro);
+  if (/token/i.test(mensagem)) {
+    const partes = DISCORD_TOKEN.split('.');
+    console.error('');
+    console.error('⋆｡°✩ O Discord recusou o DISCORD_TOKEN — 401 Unauthorized.');
+    console.error(`   Formato lido: ${DISCORD_TOKEN.length} caracteres, ${partes.length} partes.`);
+    console.error('   Um token válido tem 3 partes separadas por ponto (ex.: MTQ... .Gh... .abc...).');
+    console.error('');
+    console.error('   Como corrigir:');
+    console.error('   1. Abra https://discord.com/developers/applications → sua aplicação → Bot.');
+    console.error('   2. Clique em "Reset Token" (o token antigo morre na hora, mesmo que pareça igual).');
+    console.error('   3. Copie o token novo inteiro, sem espaços e sem aspas, em DISCORD_TOKEN no .env.');
+    console.error(`   4. Confira se o CLIENT_ID (${process.env.CLIENT_ID || 'ausente'}) é da MESMA aplicação do token.`);
+    console.error('   5. Rode "npm start" de novo.');
+    console.error('');
+    process.exit(1);
+  }
+  console.error(`⋆｡°✩ Falha ao conectar no Discord: ${mensagem}`);
+  process.exit(1);
+});

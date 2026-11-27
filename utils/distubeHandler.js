@@ -1,63 +1,20 @@
+const { configurarAmbiente, binarioValido, prepararCookies, garantirBinario } = require('./ytdlpSetup');
+// Precisa vir antes do require do plugin, que lê YTDLP_DIR/YTDLP_FILENAME ao carregar.
+configurarAmbiente();
+const { garantirCookies, detectarNavegadorCookies } = require('./cookiesNavegador');
+const { liberarParaMusica, pararEspera, tocarSaudacaoEntrada } = require('./somEspera');
 const { DisTube } = require('distube');
-const { YtDlpPlugin } = require('@distube/yt-dlp');
+const { criarPluginYtDlp, prefetchSong } = require('./ytdlpPlugin');
+const { ATIVO: CACHE_AUDIO_ATIVO, DIR: CACHE_AUDIO_DIR } = require('./audioCache');
 const { SpotifyPlugin } = require('@distube/spotify');
 const { criarEmbed, THEME } = require('./theme');
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle } = require('discord.js');
 const ffmpegPath = require('ffmpeg-static');
-const fs = require('fs');
-const os = require('os');
-const path = require('path');
-const { execFileSync } = require('child_process');
 
-function navegadorAberto(tipo) {
-  if (process.platform !== 'win32') return false;
-  const processos = { brave: 'brave.exe', chrome: 'chrome.exe', edge: 'msedge.exe', chromium: 'chromium.exe', vivaldi: 'vivaldi.exe', opera: 'opera.exe', firefox: 'firefox.exe' };
-  try {
-    const saida = execFileSync('tasklist.exe', ['/FI', `IMAGENAME eq ${processos[tipo]}`], { encoding: 'utf8', windowsHide: true });
-    return new RegExp(`^${processos[tipo].replace('.', '\\.')}`, 'im').test(saida);
-  } catch {
-    return false;
-  }
-}
-
-function navegadorTemCookies(tipo, diretorio) {
-  if (tipo === 'firefox') {
-    try { return fs.readdirSync(diretorio, { withFileTypes: true }).some((entrada) => entrada.isDirectory() && fs.existsSync(path.join(diretorio, entrada.name, 'cookies.sqlite'))); } catch { return false; }
-  }
-  const perfis = ['Default', 'Profile 1', 'Profile 2', 'Profile 3', 'Profile 4'];
-  return perfis.some((perfil) => [
-    path.join(diretorio, perfil, 'Network', 'Cookies'),
-    path.join(diretorio, perfil, 'Cookies'),
-  ].some((arquivo) => fs.existsSync(arquivo)));
-}
-
-function detectarNavegadorCookies() {
-  if (process.env.YTDLP_COOKIES_FILE) return 'arquivo';
-  if (process.platform !== 'win32') return null;
-  const local = process.env.LOCALAPPDATA || '';
-  const roaming = process.env.APPDATA || '';
-  const candidatos = [
-    ['brave', path.join(local, 'BraveSoftware', 'Brave-Browser', 'User Data')],
-    ['chrome', path.join(local, 'Google', 'Chrome', 'User Data')],
-    ['edge', path.join(local, 'Microsoft', 'Edge', 'User Data')],
-    ['chromium', path.join(local, 'Chromium', 'User Data')],
-    ['vivaldi', path.join(local, 'Vivaldi', 'User Data')],
-    ['opera', path.join(roaming, 'Opera Software', 'Opera Stable')],
-    ['firefox', path.join(roaming, 'Mozilla', 'Firefox', 'Profiles')],
-  ];
-  const configurado = String(process.env.YTDLP_COOKIES_FROM_BROWSER || '').split(':')[0].toLowerCase();
-  const ordem = configurado ? candidatos.sort(([tipo]) => tipo === configurado ? -1 : 1) : candidatos;
-  const encontrado = ordem.find(([tipo, diretorio]) => fs.existsSync(diretorio) && navegadorTemCookies(tipo, diretorio) && !navegadorAberto(tipo));
-  if (!encontrado) {
-    delete process.env.YTDLP_COOKIES_FROM_BROWSER;
-    const existentes = ordem.filter(([tipo, diretorio]) => fs.existsSync(diretorio) && navegadorTemCookies(tipo, diretorio)).map(([tipo]) => tipo);
-    if (existentes.length) console.warn(`[Música] Cookies encontrados, mas os navegadores estão abertos: ${existentes.join(', ')}. Feche-os antes de iniciar o bot.`);
-    else console.warn('[Música] Nenhum perfil de navegador com cookies foi encontrado para o yt-dlp.');
-    return null;
-  }
-  process.env.YTDLP_COOKIES_FROM_BROWSER = encontrado[0];
-  return encontrado[0];
-}
+// Detecção/validação de cookies vive em utils/cookiesNavegador.js: lá o
+// yt-dlp é sondado de verdade para cada navegador (Brave, Edge, Zen, ...) em
+// vez de adivinhar por pasta existente, e o resultado é guardado num snapshot
+// que continua válido mesmo com o navegador aberto ou fechado depois.
 
 const IDLE_TIMEOUT = 10 * 60 * 1000;
 const DECORACOES_MUSICA = [
@@ -157,15 +114,28 @@ function responderBotao(interaction, content) {
   return interaction.reply({ content, ephemeral: true });
 }
 
-function inicializarDistube(client) {
-  const origemCookies = detectarNavegadorCookies();
-  if (origemCookies) console.log(`[Música] Cookies do yt-dlp configurados: ${origemCookies}.`);
-  else console.warn('[Música] Reprodução do YouTube pode falhar por bloqueio anti-bot; use uma fonte alternativa.');
+function criarDistube(client) {
+  console.log(
+    `[Música] Cache de áudio local: ${CACHE_AUDIO_ATIVO ? `ATIVO (${CACHE_AUDIO_DIR})` : 'DESATIVADO (AUDIO_CACHE_ATIVO=false)'}`
+  );
   client.distube = new DisTube(client, {
     emitNewSongOnly: true,
     emitAddSongWhenCreatingQueue: false,
     emitAddListWhenCreatingQueue: false,
-    plugins: [new SpotifyPlugin(), new YtDlpPlugin({ update: false, ytdlpOptions: { retries: 3, fragmentRetries: 3, extractorRetries: 2, socketTimeout: 15 } })],
+    plugins: [
+      // Credenciais explícitas evitam que o plugin dependa de tokens anônimos
+      // raspados do site do Spotify (instáveis e sujeitos a bloqueio).
+      new SpotifyPlugin(
+        process.env.SPOTIFY_CLIENT_ID && process.env.SPOTIFY_CLIENT_SECRET
+          ? { api: { clientId: process.env.SPOTIFY_CLIENT_ID, clientSecret: process.env.SPOTIFY_CLIENT_SECRET } }
+          : {}
+      ),
+      // YouTube exige um runtime de JavaScript para resolver as assinaturas dos
+      // formatos (EJS). O plugin padrão não aceita flags extras, por isso o
+      // wrapper em utils/ytdlpPlugin.js injeta --js-runtimes/--remote-components
+      // em todas as chamadas (sem isso: "Requested format is not available").
+      criarPluginYtDlp(),
+    ],
     customFilters: {},
     ffmpeg: { path: ffmpegPath },
   });
@@ -176,6 +146,38 @@ function inicializarDistube(client) {
   client.playerIntervals = new Map();
   client.musicIdleTimers = new Map();
 
+  // Saudação de entrada: sempre que uma conexão NOVA é criada (por /tocar,
+  // /playlist ou qualquer outro caminho), toca um dos dois áudios sorteados
+  // antes de devolver o canal ao fluxo normal. "await" aqui é proposital: a
+  // música só começa depois que a saudação termina.
+  const joinOriginal = client.distube.voices.join.bind(client.distube.voices);
+  client.distube.voices.join = async (channel) => {
+    const guildId = channel?.guild?.id || channel?.guildId;
+    const jaConectado = Boolean(guildId && client.distube.voices.get(guildId)?.connection);
+    const voice = await joinOriginal(channel);
+    if (!jaConectado && voice?.connection) {
+      try {
+        await tocarSaudacaoEntrada(voice);
+      } catch (erro) {
+        console.warn(`[Música] Falha na saudação de entrada: ${erro.message}`);
+      }
+    }
+    return voice;
+  };
+
+  // Som de espera → música: o DisTube chama queues.playSong imediatamente antes
+  // de assumir o canal de voz. É a única janela em que ainda dá para fazer o
+  // fade out do elevador sem cortar o áudio no meio.
+  const playSongOriginal = client.distube.queues.playSong.bind(client.distube.queues);
+  client.distube.queues.playSong = async (queue, ...resto) => {
+    try {
+      await liberarParaMusica(queue.id);
+    } catch (erro) {
+      console.warn(`[Música] Falha ao encerrar o som de espera: ${erro.message}`);
+    }
+    return playSongOriginal(queue, ...resto);
+  };
+
   client.distube.on('debug', (message) => {
     if (/stream|ffmpeg|voice|audio|opus/i.test(String(message))) console.log('[Música]', message);
   });
@@ -183,6 +185,12 @@ function inicializarDistube(client) {
   client.distube.on('ffmpegDebug', (message) => {
     if (/spawn ffmpeg|ffmpeg version/i.test(String(message))) return;
     console.error('[FFmpeg música]', message);
+  });
+
+  client.distube.on('finishSong', (queue, song) => {
+    // O próximo play (repetir/voltar) resolve a URL de novo: se o arquivo do
+    // cache já tiver sido limpo, ele é baixado outra vez em vez de dar 404.
+    try { if (song?.stream) song.stream.url = null; } catch {}
   });
 
   client.distube.on('playSong', async (queue, song) => {
@@ -206,6 +214,9 @@ function inicializarDistube(client) {
   });
 
   client.distube.on('addSong', (queue, song) => {
+    // Vai baixando em segundo plano: quando chegar a vez, o áudio já está no
+    // cache e a troca de faixa não espera o yt-dlp.
+    prefetchSong(song);
     queue.textChannel.send({
       embeds: [criarEmbed({
         descricao: `📋 Adicionado à fila: **${song.name}** (\`${song.formattedDuration}\`) - ${song.user}`,
@@ -227,12 +238,60 @@ function inicializarDistube(client) {
 
   client.distube.on('error', (e, queue) => {
     const mensagem = e?.message || e?.toString?.() || String(e);
+    // Erro típico de cookies (banco travado, DPAPI, sessão não reconhecida):
+    // vale reprocessar a escolha de navegador — pode ser que outro esteja
+    // aberto agora e funcione melhor.
+    const suspeitaDeCookies = /cookies?|dpapi|sign in to confirm|not a bot|login required/i.test(mensagem);
+    if (suspeitaDeCookies) {
+      garantirCookies({ forcar: true, silencioso: true }).catch(() => {});
+    }
+    // A música não chegou a tocar: tira o elevador do ar imediatamente.
+    pararEspera(queue?.id, { fadeMs: 250 }).catch(() => {});
+    // Sem limpar o intervalo/painel, o timer de 10s continuava rodando para
+    // uma fila morta até o processo terminar.
+    const intervalo = queue?.id ? client.playerIntervals.get(queue.id) : null;
+    if (intervalo) clearInterval(intervalo);
+    if (queue?.id) {
+      client.playerIntervals.delete(queue.id);
+      const msg = client.playerMessages.get(queue.id);
+      if (msg) msg.delete().catch(() => {});
+      client.playerMessages.delete(queue.id);
+    }
+    // Detalhes internos ficam no log; o chat recebe uma mensagem acionável.
     const mensagemPublica = /429|YOUTUBE|FFMPEG_EXITED|Premature close/i.test(mensagem)
       ? 'A fonte recusou ou encerrou o áudio. Escolha um resultado do Spotify ou SoundCloud.'
-      : mensagem.slice(0, 180);
+      : 'Não consegui continuar a reprodução. Tente outro resultado.';
     if (queue?.textChannel?.send) queue.textChannel.send(`❌ Ocorreu um erro musical: \`${mensagemPublica}\``).catch(() => {});
     console.error('Erro do DisTube:', e);
   });
+}
+
+// Inicializa o player o quanto antes: a escolha dos cookies é validada com o
+// próprio yt-dlp (rápido, sem rede) e depois o binário é conferido. Com tudo
+// pronto (caso normal) o player nasce na hora; só na primeira execução — ou
+// depois de uma instalação limpa — o download automático adia a criação por
+// alguns segundos, sem exigir nenhum comando manual.
+async function inicializarDistube(client) {
+  prepararCookies();
+  try {
+    await garantirCookies();
+  } catch (erro) {
+    console.warn(`[Música] Falha ao escolher cookies do navegador: ${erro.message}`);
+  }
+  if (binarioValido()) {
+    criarDistube(client);
+    return;
+  }
+  try {
+    console.warn('[Música] yt-dlp não encontrado. Baixando automaticamente (só na primeira execução)...');
+    const dados = await garantirBinario();
+    const detalhe = dados.versao ? ` versão ${dados.versao}` : (dados.reaproveitado ? ' (reaproveitado do npm)' : '');
+    console.log(`[Música] yt-dlp pronto${detalhe}: ${dados.caminho}`);
+  } catch (erro) {
+    console.error(`[Música] Não foi possível preparar o yt-dlp: ${erro.message}`);
+    console.warn('[Música] YouTube ficará indisponível; Spotify, SoundCloud e links diretos continuam funcionando.');
+  }
+  criarDistube(client);
 }
 
 // Exportar um middleware custom pra ouvir cliques dos botoes no index.js ou algum evento
@@ -325,6 +384,7 @@ async function handlePlayerInteraction(interaction, client) {
 module.exports = {
   inicializarDistube,
   detectarNavegadorCookies,
+  garantirCookies,
   handlePlayerInteraction,
   limparTemporizadorOcioso,
 };

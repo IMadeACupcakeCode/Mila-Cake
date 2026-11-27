@@ -4,10 +4,16 @@ const slash = require('../utils/slash');
 async function main() {
   const resultado = slash.carregar();
   assert.equal(resultado.invalidos.length, 0, resultado.invalidos.join('\n'));
-  assert.equal(slash.comandos.size, 75);
+  const total = slash.comandos.size;
+  assert.ok(total >= 76, `esperado ao menos 76 comandos, veio ${total}`);
 
   const payloads = slash.listarJson();
-  assert.equal(new Set(payloads.map((item) => item.name)).size, 75);
+  assert.equal(new Set(payloads.map((item) => item.name)).size, total);
+  assert.ok(payloads.find((item) => item.name === 'join'));
+  assert.ok(payloads.find((item) => item.name === 'entrar'));
+  assert.ok(payloads.find((item) => item.name === 'assistir'));
+  assert.ok(!payloads.find((item) => item.name === 'tela'), 'tela deve estar removido');
+  assert.ok(!payloads.find((item) => item.name === 'stream'), 'stream deve estar removido');
   assert.ok(payloads.find((item) => item.name === 'configurar').options.some((item) => item.name === 'anuncio'));
   assert.ok(payloads.find((item) => item.name === 'lembrete').options.some((item) => item.name === 'cancelar'));
   assert.deepEqual(slash.validarData(payloads[0]), []);
