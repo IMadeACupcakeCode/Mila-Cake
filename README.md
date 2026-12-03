@@ -274,8 +274,8 @@ visual do servidor com `/tema` (ou pelos botões do painel):
 | --- | --- |
 | `win98` | Windows 98 (área de trabalho) |
 | `google-1999` | Google 1999 (busca) |
-| `facebook` | Facebook 2012 (página da Mila) |
-| `twitter-2012` | Twitter 2012 (timeline da Mila) |
+| `facebook` | Facebook 2012 |
+| `twitter-2012` | Twitter 2012 |
 
 O tema fica salvo por servidor em `data/servidores.json` (`temaEconomia`), então
 todos os comandos da economia, os botões e o site usam o mesmo visual.
