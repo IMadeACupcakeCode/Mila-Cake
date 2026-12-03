@@ -112,7 +112,8 @@ html[data-theme="cn-2000s"] .rodape,
 html[data-theme="animaljam"] .rodape,
 html[data-theme="facebook"] .rodape,
 html[data-theme="mediafire"] .rodape,
-html[data-theme="fourshared"] .rodape {
+html[data-theme="fourshared"] .rodape,
+html[data-theme="twitter-2012"] .rodape {
   position: static;
   display: block !important;
   height: auto;
