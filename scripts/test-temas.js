@@ -10,14 +10,6 @@ const TEMAS = {
     abas: { comandos: 'Manual', ranking: 'Destaques', loja: 'Loja', carteira: 'Perfil', pokemon: 'Pokémon', divulgar: 'Divulgar', criadora: 'Criador', referencias: 'Sobre' },
     rodape: 'Mila · Windows 98', tituloRanking: 'Destaques do Sistema', tituloLoja: 'Painel de Controle', tituloPerfil: 'Meu Computador'
   },
-  win7: {
-    nome: 'Windows 7', emoji: '🪟', cores: ['#0078d7', '#1a9fff', '#e8f2fe', '#ffffff'],
-    desc: 'Aero Glass, transparência, taskbar.',
-    marca: 'Windows 7', subtitulo: 'Mila · Iniciar', titulo: 'Mila | Windows 7',
-    corNavegador: '#0078d7',
-    abas: { comandos: 'Manual', ranking: 'Destaques', loja: 'Loja', carteira: 'Perfil', pokemon: 'Pokémon', divulgar: 'Divulgar', criadora: 'Criador', referencias: 'Sobre' },
-    rodape: 'Mila · Windows 7', tituloRanking: 'Destaques do Sistema', tituloLoja: 'Painel de Controle', tituloPerfil: 'Meu Computador'
-  },
   facebook: {
     nome: 'Facebook', emoji: '📘', cores: ['#3b5998', '#4e69a2', '#e9ebee', '#ffffff'],
     desc: 'Feed, páginas e comunidade.',

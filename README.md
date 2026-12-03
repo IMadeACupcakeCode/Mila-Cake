@@ -272,11 +272,10 @@ visual do servidor com `/tema` (ou pelos botões do painel):
 
 | id | Tema |
 | --- | --- |
-| `win7` | Windows 7 Aero |
-| `hangouts` | Google Hangouts |
-| `gplus` | Google+ 2012 |
-| `skype` | Skype 2012 |
-| `facebook` | Facebook 2012 |
+| `win98` | Windows 98 (área de trabalho) |
+| `google-1999` | Google 1999 (busca) |
+| `facebook` | Facebook 2012 (página da Mila) |
+| `twitter-2012` | Twitter 2012 (timeline da Mila) |
 
 O tema fica salvo por servidor em `data/servidores.json` (`temaEconomia`), então
 todos os comandos da economia, os botões e o site usam o mesmo visual.
@@ -307,6 +306,7 @@ toda vez que a Mila fica online.
 
 - `http://localhost:3000` – site com Manual, ranking, loja, perfis, painel Pokémon, Criador e referências
 - O visual inicial é **Windows 98**. O seletor de visual fica no botão **Visual** da barra de tarefas e lista apenas as eras já aprovadas; as demais skins continuam no código e podem ser abertas por `?theme=<id>` durante a revisão
+- As eras aprovadas hoje estão no seletor: **Windows 98**, **Google 1999**, **Facebook 2012** e **Twitter 2012** (liberadas com o site completo das redes; Windows 7 e Vista foram removidas do projeto)
 - API JSON: `/api/status`, `/api/temas`, `/api/comandos`, `/api/loja`, `/api/ranking`,
   `/api/perfil?username=...`, `/api/servidor/:id`, `/api/conquistas`,
   `/api/pokemon/servidores`, `/api/pokemon/loja`, `/api/pokemon/info`,
@@ -316,13 +316,22 @@ toda vez que a Mila fica online.
 
 #### 🖼️ O site hoje
 
-| Windows 98 | Google 1999 |
-| --- | --- |
-| ![Área de trabalho do Windows 98 com o Manual de comandos aberto](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) |
+| Windows 98 | Google 1999 | Facebook 2012 | Twitter 2012 |
+| --- | --- | --- | --- |
+| ![Área de trabalho do Windows 98 com o Manual de comandos aberto](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) | ![Página da Mila no Facebook 2012 com o mural de comandos](./assets/site/facebook-2012.png) | ![Timeline da Mila no Twitter 2012](./assets/site/twitter-2012.png) |
 
-As duas eras aprovadas até agora são **Windows 98** e **Google 1999**. A troca
-acontece no botão **Visual** da barra de tarefas; no Google 1999, o botão
-**Win98** faz o mesmo caminho. As capturas foram feitas em 1440×900.
+As eras aprovadas são **Windows 98**, **Google 1999**, **Facebook 2012** e
+**Twitter 2012**. A troca acontece no botão **Visual** da barra de tarefas; no
+Google 1999, o botão **Win98** faz o mesmo caminho. As capturas foram feitas em
+1440×900.
+
+No Facebook 2012 e no Twitter 2012 o site vira a **página da Mila**: o topo com
+busca era trocado pelo perfil (capa, bio, ações, números) e o feed passou a
+exibir os comandos como publicações, com memes de época intercalados. Clicar em
+uma publicação abre o **permalink** da era com o uso, o exemplo, a imagem e os
+comentários/respostas. As abas (Linha do tempo / Comandos / Fotos / Sobre) e os
+trends filtram o que aparece no feed. Windows 7 e Vista saíram do seletor; as
+demais skins continuam no código como backlog.
 
 O painel Pokémon mostra a Pokédex, rankings, catálogo, perfil, coleção,
 inventário, favoritos e missões sem alterar contas. Para fazer capturas,

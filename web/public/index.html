@@ -6,32 +6,32 @@
  <meta name="theme-color" content="#000080" id="theme-color">
  <meta name="color-scheme" content="light dark">
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' http://localhost:8400 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://raw.githubusercontent.com blob:; media-src 'self'; connect-src 'self' http://localhost:8400; object-src 'none'; base-uri 'none'; form-action 'self'">
- <meta name="description" content="Conheça a Mila, consulte o manual de comandos, veja o ranking e explore sua comunidade.">
+ <meta name="description" content="ConheÃ§a a Mila, consulte o manual de comandos, veja o ranking e explore sua comunidade.">
  <title>Mila | Windows 98</title>
  <link rel="icon" href="./assets/mila-icone.png" type="image/png">
  <link rel="stylesheet" href="./styles.css?v=20">
  <link rel="stylesheet" href="./v2.css?v=16">
-  <link rel="stylesheet" href="./era.css?v=20">
-  <link rel="stylesheet" href="./mobile.css?v=4">
+  <link rel="stylesheet" href="./era.css?v=22">
+  <link rel="stylesheet" href="./mobile.css?v=5">
  <script src="./snd.js?v=29"></script>
  <script src="./boot-sound.js?v=3"></script>
 </head>
 <body>
- <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+ <a class="skip-link" href="#conteudo">Pular para o conteÃºdo</a>
  <header class="topo">
  <div class="topo-marca">
- <img class="logo" src="./assets/mila-icone.png" alt="Ícone da Mila" width="48" height="48">
+ <img class="logo" src="./assets/mila-icone.png" alt="Ãcone da Mila" width="48" height="48">
  <div>
  <strong id="marca-nome">Mila</strong>
- <span class="topo-sub" id="marca-sub">Área de trabalho</span>
+ <span class="topo-sub" id="marca-sub">Ãrea de trabalho</span>
  </div>
  </div>
- <nav class="abas" aria-label="Navegação principal">
+ <nav class="abas" aria-label="NavegaÃ§Ã£o principal">
  <a class="aba ativa" href="/" data-pagina="comandos" aria-current="page">Manual</a>
  <a class="aba" href="/ranking" data-pagina="ranking">Destaques</a>
  <a class="aba" href="/loja" data-pagina="loja">Loja</a>
  <a class="aba" href="/perfil" data-pagina="carteira">Perfil</a>
- <a class="aba" href="/pokemon" data-pagina="pokemon">Pokémon</a>
+ <a class="aba" href="/pokemon" data-pagina="pokemon">PokÃ©mon</a>
  <a class="aba" href="/divulgar" data-pagina="divulgar" hidden>Divulgar</a>
  <a class="aba" href="/criadora" data-pagina="criadora">Criador</a>
  <a class="aba" href="/referencias" data-pagina="referencias">Sobre</a>
@@ -54,7 +54,7 @@
  <span class="icone-atalho" data-icone="computador"><i class="glyph-icone"></i><small>Meu computador</small></span>
  <span class="icone-atalho" data-icone="mila"><i class="glyph-icone"></i><small>Mila-Cake</small></span>
 <span class="icone-atalho skin-icone" data-icone="visual"><i class="glyph-icone"></i><small>Visual</small></span>
- <span class="icone-atalho" data-icone="musica"><i class="glyph-icone"></i><small>Música</small></span>
+ <span class="icone-atalho" data-icone="musica"><i class="glyph-icone"></i><small>MÃºsica</small></span>
  <span class="icone-atalho" data-icone="documentos"><i class="glyph-icone"></i><small>Documentos</small></span>
  <span class="icone-atalho" data-icone="lixeira"><i class="glyph-icone"></i><small>Lixeira</small></span>
  </div>
@@ -66,18 +66,18 @@
  </div>
  <span class="falha-marca" id="falha-marca" aria-hidden="true"></span>
  <div class="falha-conteudo">
- <p class="falha-codigo"><span id="falha-codigo-pt">CONEXÃO INTERROMPIDA</span> <span class="falha-en" id="falha-codigo-en" lang="en">CONNECTION LOST</span> <span id="falha-codigo-num">ERR_0x4D49</span></p>
- <h1 id="falha-titulo"><span id="falha-titulo-pt">Mila indisponível</span> <span class="falha-en" id="falha-titulo-en" lang="en">Mila unavailable</span></h1>
- <p class="falha-descricao"><span id="falha-descricao">O sinal da Mila foi interrompido. A página está tentando encontrá-la novamente.</span> <span class="falha-en" id="falha-descricao-en" lang="en">Mila's signal was interrupted. The page is looking for her again.</span></p>
+ <p class="falha-codigo"><span id="falha-codigo-pt">CONEXÃƒO INTERROMPIDA</span> <span class="falha-en" id="falha-codigo-en" lang="en">CONNECTION LOST</span> <span id="falha-codigo-num">ERR_0x4D49</span></p>
+ <h1 id="falha-titulo"><span id="falha-titulo-pt">Mila indisponÃ­vel</span> <span class="falha-en" id="falha-titulo-en" lang="en">Mila unavailable</span></h1>
+ <p class="falha-descricao"><span id="falha-descricao">O sinal da Mila foi interrompido. A pÃ¡gina estÃ¡ tentando encontrÃ¡-la novamente.</span> <span class="falha-en" id="falha-descricao-en" lang="en">Mila's signal was interrupted. The page is looking for her again.</span></p>
  <div class="falha-status"><span id="falha-status-pt">AGUARDANDO RESPOSTA DO SERVIDOR</span> <span class="falha-en" id="falha-status-en" lang="en">WAITING FOR SERVER</span></div>
- <button class="falha-reconectar" id="tentar-reconectar" type="button"><span id="falha-botao-pt">Verificar conexão</span> <span class="falha-en" id="falha-botao-en" lang="en">Check connection</span></button>
- <p class="falha-rodape"><span id="falha-rodape">Se a conexão voltar, esta tela desaparecerá sozinha.</span> <span class="falha-en" id="falha-rodape-en" lang="en">This screen closes when the connection returns.</span></p>
+ <button class="falha-reconectar" id="tentar-reconectar" type="button"><span id="falha-botao-pt">Verificar conexÃ£o</span> <span class="falha-en" id="falha-botao-en" lang="en">Check connection</span></button>
+ <p class="falha-rodape"><span id="falha-rodape">Se a conexÃ£o voltar, esta tela desaparecerÃ¡ sozinha.</span> <span class="falha-en" id="falha-rodape-en" lang="en">This screen closes when the connection returns.</span></p>
  </div>
  </div>
  </section>
 
  <main class="area-trabalho" id="conteudo">
- <!-- ── Manual ── -->
+ <!-- â”€â”€ Manual â”€â”€ -->
  <section class="pagina" id="pagina-comandos">
  <div class="janela">
  <div class="barra-janela"><span class="janela-titulo"> Manual de comandos</span></div>
@@ -85,34 +85,34 @@
  <div class="pagina-cabecalho">
  <p class="selo">CENTRAL DE AJUDA</p>
  <h1>Como posso ajudar?</h1>
- <p>Encontre um comando, confira exemplos e abra o Discord para executá-lo.</p>
+ <p>Encontre um comando, confira exemplos e abra o Discord para executÃ¡-lo.</p>
  </div>
  <div class="filtros-comandos">
  <label class="sr-only" for="busca-comandos">Pesquisar comandos</label>
- <input id="busca-comandos" type="search" placeholder="Buscar por nome, categoria ou função…">
+ <input id="busca-comandos" type="search" placeholder="Buscar por nome, categoria ou funÃ§Ã£oâ€¦">
  <label class="sr-only" for="filtro-categoria">Filtrar categoria</label>
- <select id="filtro-categoria"><option value="">Carregando categorias…</option></select>
+ <select id="filtro-categoria"><option value="">Carregando categoriasâ€¦</option></select>
  <span id="contagem-comandos" aria-live="polite"></span>
  </div>
- <p class="ajuda">Os exemplos com <code>$</code> usam o prefixo padrão, que pode mudar por servidor. No Discord, digite <code>/</code> e siga as opções exibidas para executar comandos slash. Para a lista interativa, use <code>/codex</code> ou <code>$codex</code>.</p>
+ <p class="ajuda">Os exemplos com <code>$</code> usam o prefixo padrÃ£o, que pode mudar por servidor. No Discord, digite <code>/</code> e siga as opÃ§Ãµes exibidas para executar comandos slash. Para a lista interativa, use <code>/codex</code> ou <code>$codex</code>.</p>
  <p class="erro" id="aviso-comandos" role="status" hidden></p>
- <div class="grade-comandos" id="lista-comandos" aria-live="polite"><p class="carregando">Carregando comandos…</p></div>
+ <div class="grade-comandos" id="lista-comandos" aria-live="polite"><p class="carregando">Carregando comandosâ€¦</p></div>
  </div>
  </div>
  </section>
 
- <!-- ── Ranking ── -->
+ <!-- â”€â”€ Ranking â”€â”€ -->
  <section class="pagina" id="pagina-ranking">
  <div class="janela">
  <div class="barra-janela">
  <span class="janela-titulo" id="titulo-ranking"> Ranking da doceria</span>
- <span class="janela-controles" aria-hidden="true">▣ ▢ ✕</span>
+ <span class="janela-controles" aria-hidden="true">â–£ â–¢ âœ•</span>
  </div>
  <div class="janela-corpo">
  <div class="linha-controles">
  <div class="segmentado" role="group" aria-label="Categoria do ranking">
- <button class="seg ativo" data-ranking="money"> Açúcares</button>
- <button class="seg" data-ranking="xp"> Nível</button>
+ <button class="seg ativo" data-ranking="money"> AÃ§Ãºcares</button>
+ <button class="seg" data-ranking="xp"> NÃ­vel</button>
  </div>
  <span class="ajuda" id="ranking-info">top 10 do servidor</span>
  <span class="sr-only" id="hack-audio-status" role="status" aria-live="polite"></span>
@@ -124,15 +124,15 @@
  </div>
  </section>
 
- <!-- ── Loja ── -->
+ <!-- â”€â”€ Loja â”€â”€ -->
  <section class="pagina" id="pagina-loja">
  <div class="janela">
  <div class="barra-janela">
  <span class="janela-titulo" id="titulo-loja"> Loja da Mila</span>
- <span class="janela-controles" aria-hidden="true">▣ ▢ ✕</span>
+ <span class="janela-controles" aria-hidden="true">â–£ â–¢ âœ•</span>
  </div>
  <div class="janela-corpo">
- <p class="ajuda">Preços iguais aos do <code>/loja</code>. Compre dentro do Discord para aplicar o efeito na conta.</p>
+ <p class="ajuda">PreÃ§os iguais aos do <code>/loja</code>. Compre dentro do Discord para aplicar o efeito na conta.</p>
  <div id="lista-loja" class="loja">
  <p class="carregando">Abrindo as prateleiras...</p>
  </div>
@@ -140,12 +140,12 @@
  </div>
  </section>
 
- <!-- ── Carteira ── -->
+ <!-- â”€â”€ Carteira â”€â”€ -->
  <section class="pagina" id="pagina-carteira">
  <div class="janela">
  <div class="barra-janela">
  <span class="janela-titulo" id="titulo-perfil"> Carteira</span>
- <span class="janela-controles" aria-hidden="true">▣ ▢ ✕</span>
+ <span class="janela-controles" aria-hidden="true">â–£ â–¢ âœ•</span>
  </div>
  <div class="janela-corpo">
  <form class="busca" id="form-perfil" aria-describedby="ajuda-username">
@@ -154,25 +154,25 @@
  <input id="campo-username" name="username" placeholder="Ex.: acupcakecatsocial" autocomplete="off" minlength="2" maxlength="32" required>
  <button class="botao primario" type="submit">Consultar</button>
  </div>
- <p class="ajuda" id="ajuda-username">Digite o username, com ou sem @. A busca ignora maiúsculas e minúsculas e não usa apelidos do servidor. A conta precisa estar no cache de pessoas conhecidas pela Mila; nenhum login é necessário.</p>
+ <p class="ajuda" id="ajuda-username">Digite o username, com ou sem @. A busca ignora maiÃºsculas e minÃºsculas e nÃ£o usa apelidos do servidor. A conta precisa estar no cache de pessoas conhecidas pela Mila; nenhum login Ã© necessÃ¡rio.</p>
  </form>
 
  <div id="perfil-resultado" class="perfil oculto">
  <div class="perfil-topo">
- <img id="perfil-avatar" src="./assets/mila-icone.png" alt="Avatar do usuário" width="72" height="72">
+ <img id="perfil-avatar" src="./assets/mila-icone.png" alt="Avatar do usuÃ¡rio" width="72" height="72">
  <div>
- <h2 id="perfil-nome">—</h2>
- <p id="perfil-titulo">—</p>
+ <h2 id="perfil-nome">â€”</h2>
+ <p id="perfil-titulo">â€”</p>
  </div>
- <span class="perfil-saldo" id="perfil-saldo">—</span>
+ <span class="perfil-saldo" id="perfil-saldo">â€”</span>
  </div>
  <div class="perfil-grade">
- <div><small>Nível</small><strong id="perfil-nivel">—</strong></div>
- <div><small>XP</small><strong id="perfil-xp">—</strong></div>
- <div><small>Sequência</small><strong id="perfil-streak">—</strong></div>
- <div><small>Posição</small><strong id="perfil-posicao">—</strong></div>
- <div><small>Diários</small><strong id="perfil-diarios">—</strong></div>
- <div><small>Trabalhos</small><strong id="perfil-trabalhos">—</strong></div>
+ <div><small>NÃ­vel</small><strong id="perfil-nivel">â€”</strong></div>
+ <div><small>XP</small><strong id="perfil-xp">â€”</strong></div>
+ <div><small>SequÃªncia</small><strong id="perfil-streak">â€”</strong></div>
+ <div><small>PosiÃ§Ã£o</small><strong id="perfil-posicao">â€”</strong></div>
+ <div><small>DiÃ¡rios</small><strong id="perfil-diarios">â€”</strong></div>
+ <div><small>Trabalhos</small><strong id="perfil-trabalhos">â€”</strong></div>
  </div>
  <h3> Conquistas</h3>
  <div class="conquistas" id="perfil-conquistas"></div>
@@ -184,19 +184,19 @@
  </div>
  </section>
 
- <!-- ── Mila Pokémon ── -->
+ <!-- â”€â”€ Mila PokÃ©mon â”€â”€ -->
  <section class="pagina" id="pagina-pokemon">
  <div class="janela">
- <div class="barra-janela"><span class="janela-titulo"> Mila Pokémon</span></div>
+ <div class="barra-janela"><span class="janela-titulo"> Mila PokÃ©mon</span></div>
  <div class="janela-corpo">
  <div class="pagina-cabecalho">
- <p class="selo">SUA AVENTURA COMEÇA AQUI</p>
- <h1>Um mundo de Pokémon</h1>
- <p>Consulte a Pokédex, acompanhe treinadores e explore a loja. Para capturar, comprar ou resgatar itens, use os comandos no Discord.</p>
+ <p class="selo">SUA AVENTURA COMEÃ‡A AQUI</p>
+ <h1>Um mundo de PokÃ©mon</h1>
+ <p>Consulte a PokÃ©dex, acompanhe treinadores e explore a loja. Para capturar, comprar ou resgatar itens, use os comandos no Discord.</p>
  </div>
- <div class="pokemon-tabs" role="tablist" aria-label="Seções de Pokémon">
+ <div class="pokemon-tabs" role="tablist" aria-label="SeÃ§Ãµes de PokÃ©mon">
  <button class="pokemon-tab ativo" type="button" role="tab" id="pokemon-tab-manual" aria-controls="pokemon-painel-manual" aria-selected="true" data-pokemon-view="manual">Guia</button>
- <button class="pokemon-tab" type="button" role="tab" id="pokemon-tab-pokedex" aria-controls="pokemon-painel-pokedex" aria-selected="false" data-pokemon-view="pokedex">Pokédex</button>
+ <button class="pokemon-tab" type="button" role="tab" id="pokemon-tab-pokedex" aria-controls="pokemon-painel-pokedex" aria-selected="false" data-pokemon-view="pokedex">PokÃ©dex</button>
  <button class="pokemon-tab" type="button" role="tab" id="pokemon-tab-ranking" aria-controls="pokemon-painel-ranking" aria-selected="false" data-pokemon-view="ranking">Rankings</button>
  <button class="pokemon-tab" type="button" role="tab" id="pokemon-tab-loja" aria-controls="pokemon-painel-loja" aria-selected="false" data-pokemon-view="loja">Loja</button>
  <button class="pokemon-tab" type="button" role="tab" id="pokemon-tab-treinador" aria-controls="pokemon-painel-treinador" aria-selected="false" data-pokemon-view="treinador">Treinadores</button>
@@ -206,39 +206,39 @@
  <div class="pokemon-guia">
  <article class="cartao">
  <h2> Encontros e capturas</h2>
- <p>A equipe ativa os encontros com <code>/pokemon configurar</code>. Quando um Pokémon aparecer, tente o nome no mesmo canal ou use <code>/pokemon capturar</code>. Palpites errados não encerram o encontro; ele dura até 10 minutos.</p>
+ <p>A equipe ativa os encontros com <code>/pokemon configurar</code>. Quando um PokÃ©mon aparecer, tente o nome no mesmo canal ou use <code>/pokemon capturar</code>. Palpites errados nÃ£o encerram o encontro; ele dura atÃ© 10 minutos.</p>
  </article>
  <article class="cartao">
- <h2> Itens e evolução</h2>
- <p>Use <code>/pokemon loja</code> para comprar bolas, incenso e cosméticos; <code>/pokemon inventario</code> para conferir a mochila; e <code>/pokemon equipar</code> para escolher seu equipamento.</p>
+ <h2> Itens e evoluÃ§Ã£o</h2>
+ <p>Use <code>/pokemon loja</code> para comprar bolas, incenso e cosmÃ©ticos; <code>/pokemon inventario</code> para conferir a mochila; e <code>/pokemon equipar</code> para escolher seu equipamento.</p>
  </article>
  <article class="cartao">
  <h2> Favoritos e avisos</h2>
- <p>Marque espécies com <code>/pokemon favorito</code>. Os avisos começam desligados: ative as opções em <code>/pokemon avisos</code> para receber alertas de favoritos e permitir menções.</p>
+ <p>Marque espÃ©cies com <code>/pokemon favorito</code>. Os avisos comeÃ§am desligados: ative as opÃ§Ãµes em <code>/pokemon avisos</code> para receber alertas de favoritos e permitir menÃ§Ãµes.</p>
  </article>
  <article class="cartao">
- <h2> Missões e rankings</h2>
- <p>Complete objetivos em <code>/pokemon missoes</code>, resgate as recompensas no Discord e compare sua coleção no ranking global ou no servidor.</p>
+ <h2> MissÃµes e rankings</h2>
+ <p>Complete objetivos em <code>/pokemon missoes</code>, resgate as recompensas no Discord e compare sua coleÃ§Ã£o no ranking global ou no servidor.</p>
  </article>
  <article class="cartao">
  <h2> Vida, status e cura</h2>
- <p>Cada Pokémon tem HP fixo pelo nível e pela natureza. Batalhas e rinhas gastam vida; queimadura, veneno, paralisia, sono e congelamento aparecem na coleção. Abra o Centro de Cura com <code>/pokemon curar</code> ou <code>$p curar</code> e compre poções na categoria <strong>Cura</strong> da loja.</p>
+ <p>Cada PokÃ©mon tem HP fixo pelo nÃ­vel e pela natureza. Batalhas e rinhas gastam vida; queimadura, veneno, paralisia, sono e congelamento aparecem na coleÃ§Ã£o. Abra o Centro de Cura com <code>/pokemon curar</code> ou <code>$p curar</code> e compre poÃ§Ãµes na categoria <strong>Cura</strong> da loja.</p>
  </article>
  <article class="cartao">
  <h2> Trocas e rinha</h2>
- <p>Troque com <code>$p troca @pessoa &lt;seu pokémon&gt;</code> ou <code>/trocar</code>: os dois escolhem, os dois confirmam e só então os Pokémon mudam de dono. A rinha aceita 1 ou 7 Pokémon com <code>$p rinha bot 1</code>, <code>$p rinha bot 7</code> ou <code>$p rinha @pessoa 7</code>; derrotas podem custar o Pokémon, e contra o bot nada é transferido.</p>
+ <p>Troque com <code>$p troca @pessoa &lt;seu pokÃ©mon&gt;</code> ou <code>/trocar</code>: os dois escolhem, os dois confirmam e sÃ³ entÃ£o os PokÃ©mon mudam de dono. A rinha aceita 1 ou 7 PokÃ©mon com <code>$p rinha bot 1</code>, <code>$p rinha bot 7</code> ou <code>$p rinha @pessoa 7</code>; derrotas podem custar o PokÃ©mon, e contra o bot nada Ã© transferido.</p>
  </article>
  <article class="cartao">
  <h2> Equipe e resets</h2>
- <p>Administradores configuram encontros com <code>/pokemon configurar</code> (intervalo aceita <code>1min 20sec</code> ou apenas segundos com <code>intervalo_segundos</code>). Para resetar dados: <code>/reset-economia</code> (loja/saldo, sem Pokémon) ou <code>/reset-pokemon</code> (seleção interativa por botões: coleções, itens, preferências, economia). Trocas entre treinadores são feitas com <code>/trocar</code> (ambos confirmam).</p>
+ <p>Administradores configuram encontros com <code>/pokemon configurar</code> (intervalo aceita <code>1min 20sec</code> ou apenas segundos com <code>intervalo_segundos</code>). Para resetar dados: <code>/reset-economia</code> (loja/saldo, sem PokÃ©mon) ou <code>/reset-pokemon</code> (seleÃ§Ã£o interativa por botÃµes: coleÃ§Ãµes, itens, preferÃªncias, economia). Trocas entre treinadores sÃ£o feitas com <code>/trocar</code> (ambos confirmam).</p>
  </article>
  </div>
- <p class="ajuda pokemon-nota">O site é um painel de consulta. Capturas, compras, favoritos, configurações e resgates continuam protegidos pelos comandos do Discord.</p>
+ <p class="ajuda pokemon-nota">O site Ã© um painel de consulta. Capturas, compras, favoritos, configuraÃ§Ãµes e resgates continuam protegidos pelos comandos do Discord.</p>
  </section>
 
  <section class="pokemon-painel" id="pokemon-painel-pokedex" role="tabpanel" aria-labelledby="pokemon-tab-pokedex" data-pokemon-panel="pokedex" hidden>
  <form class="busca" id="form-pokedex">
- <label for="campo-pokedex">Nome ou número na Pokédex</label>
+ <label for="campo-pokedex">Nome ou nÃºmero na PokÃ©dex</label>
  <div class="busca-linha">
  <input id="campo-pokedex" name="pokemon" placeholder="Ex.: Pikachu ou 25" maxlength="50" autocomplete="off" required>
  <button class="botao primario" type="submit">Pesquisar</button>
@@ -250,7 +250,7 @@
 
  <section class="pokemon-painel" id="pokemon-painel-ranking" role="tabpanel" aria-labelledby="pokemon-tab-ranking" data-pokemon-panel="ranking" hidden>
  <div class="linha-controles">
- <div class="segmentado" role="group" aria-label="Escopo do ranking Pokémon">
+ <div class="segmentado" role="group" aria-label="Escopo do ranking PokÃ©mon">
  <button class="seg ativo" type="button" data-pokemon-ranking="global"> Global</button>
  <button class="seg" type="button" data-pokemon-ranking="servidor"> Servidor</button>
  </div>
@@ -259,13 +259,13 @@
  </div>
  <p class="ajuda" id="pokemon-ranking-info">Treinadores com mais capturas em todos os servidores da Mila.</p>
  <ol class="ranking pokemon-ranking" id="pokemon-ranking-lista" aria-live="polite">
- <li class="carregando">Carregando ranking Pokémon...</li>
+ <li class="carregando">Carregando ranking PokÃ©mon...</li>
  </ol>
  </section>
 
  <section class="pokemon-painel" id="pokemon-painel-loja" role="tabpanel" aria-labelledby="pokemon-tab-loja" data-pokemon-panel="loja" hidden>
- <p class="ajuda pokemon-nota">Veja o catálogo e os preços atuais. Para comprar, abra <code>/pokemon loja</code> no Discord; os itens são entregues à sua conta de jogo.</p>
- <div id="pokemon-loja-lista" class="loja"><p class="carregando">Abrindo a loja Pokémon...</p></div>
+ <p class="ajuda pokemon-nota">Veja o catÃ¡logo e os preÃ§os atuais. Para comprar, abra <code>/pokemon loja</code> no Discord; os itens sÃ£o entregues Ã  sua conta de jogo.</p>
+ <div id="pokemon-loja-lista" class="loja"><p class="carregando">Abrindo a loja PokÃ©mon...</p></div>
  </section>
 
  <section class="pokemon-painel" id="pokemon-painel-treinador" role="tabpanel" aria-labelledby="pokemon-tab-treinador" data-pokemon-panel="treinador" hidden>
@@ -275,12 +275,12 @@
  <input id="campo-pokemon-username" name="username" placeholder="Ex.: acupcakecatsocial" autocomplete="off" minlength="2" maxlength="32" required>
  <button class="botao primario" type="submit">Ver treinador</button>
  </div>
- <p class="ajuda" id="pokemon-ajuda-username">Use o username, não o apelido do servidor nem o ID. A pessoa precisa estar no cache da Mila.</p>
+ <p class="ajuda" id="pokemon-ajuda-username">Use o username, nÃ£o o apelido do servidor nem o ID. A pessoa precisa estar no cache da Mila.</p>
  </form>
  <div class="pokemon-servidor-controle">
  <label for="pokemon-servidor-perfil">Dados deste servidor</label>
  <select id="pokemon-servidor-perfil" class="pokemon-select" disabled></select>
- <span class="ajuda">A coleção global aparece sempre; escolha um servidor para ver estatísticas e favoritos locais.</span>
+ <span class="ajuda">A coleÃ§Ã£o global aparece sempre; escolha um servidor para ver estatÃ­sticas e favoritos locais.</span>
  </div>
  <p class="erro oculto" id="pokemon-perfil-erro" role="alert"></p>
  <div id="pokemon-perfil-resultado" aria-live="polite"></div>
@@ -289,7 +289,7 @@
  </div>
  </section>
 
- <!-- ── Criador ── -->
+ <!-- â”€â”€ Criador â”€â”€ -->
 
 <!-- Era-specific HUD -->
 <aside class="era-hud oculto" id="era-hud" hidden></aside>
@@ -300,30 +300,30 @@
  <div class="janela-corpo">
  <div class="pagina-cabecalho">
  <p class="selo">FEITA POR UMA PESSOA, PARA COMUNIDADES</p>
- <h1>Por trás da Mila</h1>
- <p>A Mila é um projeto independente criado por <strong>ACupcakeCat</strong>, conhecido no Discord como <strong>acupcakecatsocial</strong>.</p>
+ <h1>Por trÃ¡s da Mila</h1>
+ <p>A Mila Ã© um projeto independente criado por <strong>ACupcakeCat</strong>, conhecido no Discord como <strong>acupcakecatsocial</strong>.</p>
  </div>
  <div class="perfil-criadora">
  <div class="criadora-avatar" aria-hidden="true"><img src="./assets/mila-icone.png" alt="" width="64" height="64"></div>
  <div>
  <h2>ACupcakeCat</h2>
- <p>Criador da Mila · Desenvolvimento de sistemas · HTML, CSS, JavaScript, TypeScript, Svelte, Python e C++.</p>
+ <p>Criador da Mila Â· Desenvolvimento de sistemas Â· HTML, CSS, JavaScript, TypeScript, Svelte, Python e C++.</p>
  <div class="acoes-criadora">
  <a class="botao primario" href="https://github.com/IMadeACupcakeCode" target="_blank" rel="noopener noreferrer">Abrir GitHub </a>
- <a class="botao" href="https://github.com/IMadeACupcakeCode/Mila-Cake" target="_blank" rel="noopener noreferrer">Repositório da Mila </a>
+ <a class="botao" href="https://github.com/IMadeACupcakeCode/Mila-Cake" target="_blank" rel="noopener noreferrer">RepositÃ³rio da Mila </a>
  </div>
  </div>
  </div>
- <h2 class="subtitulo-secao">Projetos públicos</h2>
+ <h2 class="subtitulo-secao">Projetos pÃºblicos</h2>
  <div class="grade-cartoes">
  <a class="cartao projeto-github" href="https://github.com/IMadeACupcakeCode/Mila-Cake" target="_blank" rel="noopener noreferrer">
  <h3> Mila-Cake</h3>
- <p>O código-fonte público da Mila Cake Bot e dos seus sistemas para Discord.</p>
+ <p>O cÃ³digo-fonte pÃºblico da Mila Cake Bot e dos seus sistemas para Discord.</p>
  <span>Ver projeto no GitHub </span>
  </a>
  <a class="cartao projeto-github" href="https://github.com/IMadeACupcakeCode/Dellusion-Falta-Lua" target="_blank" rel="noopener noreferrer">
  <h3> Dellusion-Falta-Lua</h3>
- <p>Outro projeto público de bot para comunidades Discord.</p>
+ <p>Outro projeto pÃºblico de bot para comunidades Discord.</p>
  <span>Ver projeto no GitHub </span>
  </a>
  </div>
@@ -331,21 +331,21 @@
  </div>
  </section>
 
- <!-- ── Divulgar Canais ── -->
+ <!-- â”€â”€ Divulgar Canais â”€â”€ -->
  <section class="pagina" id="pagina-divulgar">
  <div class="janela">
  <div class="barra-janela">
  <span class="janela-titulo"> Divulgar Canais</span>
- <span class="janela-controles" aria-hidden="true">▣ ▢ ✕</span>
+ <span class="janela-controles" aria-hidden="true">â–£ â–¢ âœ•</span>
  </div>
  <div class="janela-corpo">
  <div class="pagina-cabecalho">
- <p class="selo">SISTEMA DE DIVULGAÇÃO</p>
+ <p class="selo">SISTEMA DE DIVULGAÃ‡ÃƒO</p>
  <h1>Divulgue seu canal YouTube, Twitch ou Twitter</h1>
- <p>Configure notificações automáticas quando sair novo vídeo, live ou tweet. Inspirado no sistema da Loritta — sem limitações.</p>
+ <p>Configure notificaÃ§Ãµes automÃ¡ticas quando sair novo vÃ­deo, live ou tweet. Inspirado no sistema da Loritta â€” sem limitaÃ§Ãµes.</p>
  </div>
 
- <div class="divulgar-tabs" role="tablist" aria-label="Plataformas de divulgação">
+ <div class="divulgar-tabs" role="tablist" aria-label="Plataformas de divulgaÃ§Ã£o">
  <button class="divulgar-tab ativo" type="button" role="tab" data-divulgar="youtube" aria-selected="true" aria-controls="divulgar-youtube"> YouTube</button>
  <button class="divulgar-tab" type="button" role="tab" data-divulgar="twitch" aria-selected="false" aria-controls="divulgar-twitch"> Twitch</button>
  <button class="divulgar-tab" type="button" role="tab" data-divulgar="twitter" aria-selected="false" aria-controls="divulgar-twitter"> Twitter/X</button>
@@ -356,7 +356,7 @@
  <section class="divulgar-painel" id="divulgar-youtube" role="tabpanel" data-divulgar-panel="youtube" hidden>
  <div class="cartao divulgacao-form">
  <h2> Canal YouTube</h2>
- <p class="ajuda">Adicione um canal do YouTube para receber notificações automáticas. Funciona com ID do canal, URL ou @handle. Configure avisos diferentes para <strong>Vídeos</strong>, <strong>Lives</strong> e <strong>Shorts</strong>.</p>
+ <p class="ajuda">Adicione um canal do YouTube para receber notificaÃ§Ãµes automÃ¡ticas. Funciona com ID do canal, URL ou @handle. Configure avisos diferentes para <strong>VÃ­deos</strong>, <strong>Lives</strong> e <strong>Shorts</strong>.</p>
  <form id="form-youtube" class="divulgacao-form-inner">
  <div class="campo-grupo">
  <label for="youtube-canal">Canal (ID, URL ou @handle)</label>
@@ -369,17 +369,17 @@
  </select>
  </div>
 
- <!-- Tipo: Vídeos -->
+ <!-- Tipo: VÃ­deos -->
  <fieldset class="tipo-config" data-tipo="video">
- <legend> Vídeos normais</legend>
+ <legend> VÃ­deos normais</legend>
  <div class="campo-grupo checkbox-grupo">
- <label><input type="checkbox" name="video_ativado" value="1" checked> Ativar avisos de vídeos</label>
+ <label><input type="checkbox" name="video_ativado" value="1" checked> Ativar avisos de vÃ­deos</label>
  <label><input type="checkbox" name="video_mencionar" value="1"> Mencionar @everyone/@here</label>
  <label><input type="checkbox" name="video_embed" value="1" checked> Usar embed rico</label>
  </div>
  <div class="campo-grupo">
  <label for="video-mensagem">Mensagem personalizada</label>
- <textarea id="video-mensagem" name="video_mensagem" rows="2" placeholder="{titulo} — {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}"></textarea>
+ <textarea id="video-mensagem" name="video_mensagem" rows="2" placeholder="{titulo} â€” {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}"></textarea>
  </div>
  <div class="campo-grupo">
  <label for="video-cor">Cor do embed (hex)</label>
@@ -397,7 +397,7 @@
  </div>
  <div class="campo-grupo">
  <label for="live-mensagem">Mensagem personalizada</label>
- <textarea id="live-mensagem" name="live_mensagem" rows="2" placeholder=" AO VIVO: {titulo} — {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}, {viewers}"></textarea>
+ <textarea id="live-mensagem" name="live_mensagem" rows="2" placeholder=" AO VIVO: {titulo} â€” {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}, {viewers}"></textarea>
  </div>
  <div class="campo-grupo">
  <label for="live-cor">Cor do embed (hex)</label>
@@ -415,7 +415,7 @@
  </div>
  <div class="campo-grupo">
  <label for="shorts-mensagem">Mensagem personalizada</label>
- <textarea id="shorts-mensagem" name="shorts_mensagem" rows="2" placeholder=" NOVO SHORT: {titulo} — {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}"></textarea>
+ <textarea id="shorts-mensagem" name="shorts_mensagem" rows="2" placeholder=" NOVO SHORT: {titulo} â€” {url}&#10;Placeholders: {titulo}, {url}, {canal}, {data}, {thumbnail}"></textarea>
  </div>
  <div class="campo-grupo">
  <label for="shorts-cor">Cor do embed (hex)</label>
@@ -424,12 +424,12 @@
  </fieldset>
 
  <div class="divulgacao-preview" id="preview-youtube" hidden>
- <h3>Prévia da notificação</h3>
+ <h3>PrÃ©via da notificaÃ§Ã£o</h3>
  <div class="embed-preview"></div>
  </div>
  <div class="acoes-form">
- <button class="botao primario" type="submit"> Salvar configuração</button>
- <button class="botao" type="button" id="testar-youtube"> Testar notificação</button>
+ <button class="botao primario" type="submit"> Salvar configuraÃ§Ã£o</button>
+ <button class="botao" type="button" id="testar-youtube"> Testar notificaÃ§Ã£o</button>
  </div>
  </form>
  </div>
@@ -443,7 +443,7 @@
  <section class="divulgar-painel" id="divulgar-twitch" role="tabpanel" data-divulgar-panel="twitch" hidden>
  <div class="cartao divulgacao-form">
  <h2> Canal Twitch</h2>
- <p class="ajuda">Configure avisos automáticos quando seu streamer favorito entrar ao vivo. Suporta nome de usuário da Twitch. Configure avisos diferentes para <strong>Lives</strong>, <strong>VODs</strong> e <strong>Clipes</strong>.</p>
+ <p class="ajuda">Configure avisos automÃ¡ticos quando seu streamer favorito entrar ao vivo. Suporta nome de usuÃ¡rio da Twitch. Configure avisos diferentes para <strong>Lives</strong>, <strong>VODs</strong> e <strong>Clipes</strong>.</p>
  <form id="form-twitch" class="divulgacao-form-inner">
  <div class="campo-grupo">
  <label for="twitch-canal">Nome do canal Twitch</label>
@@ -466,7 +466,7 @@
  </div>
  <div class="campo-grupo">
  <label for="twitch-live-mensagem">Mensagem personalizada</label>
- <textarea id="twitch-live-mensagem" name="live_mensagem" rows="2" placeholder=" {canal} ESTÁ AO VIVO: {titulo}&#10;Placeholders: {titulo}, {url}, {canal}, {viewers}, {categoria}, {data}, {thumbnail}"></textarea>
+ <textarea id="twitch-live-mensagem" name="live_mensagem" rows="2" placeholder=" {canal} ESTÃ AO VIVO: {titulo}&#10;Placeholders: {titulo}, {url}, {canal}, {viewers}, {categoria}, {data}, {thumbnail}"></textarea>
  </div>
  <div class="campo-grupo">
  <label for="twitch-live-cor">Cor do embed (hex)</label>
@@ -515,12 +515,12 @@
  </div>
 
  <div class="divulgacao-preview" id="preview-twitch" hidden>
- <h3>Prévia da notificação</h3>
+ <h3>PrÃ©via da notificaÃ§Ã£o</h3>
  <div class="embed-preview"></div>
  </div>
  <div class="acoes-form">
- <button class="botao primario" type="submit"> Salvar configuração</button>
- <button class="botao" type="button" id="testar-twitch"> Testar notificação</button>
+ <button class="botao primario" type="submit"> Salvar configuraÃ§Ã£o</button>
+ <button class="botao" type="button" id="testar-twitch"> Testar notificaÃ§Ã£o</button>
  </div>
  </form>
  </div>
@@ -553,12 +553,12 @@
  <label><input type="checkbox" name="embed" value="1" checked> Usar embed rico</label>
  </div>
  <div class="divulgacao-preview" id="preview-twitter" hidden>
- <h3>Prévia da notificação</h3>
+ <h3>PrÃ©via da notificaÃ§Ã£o</h3>
  <div class="embed-preview"></div>
  </div>
  <div class="acoes-form">
- <button class="botao primario" type="submit"> Salvar configuração</button>
- <button class="botao" type="button" id="testar-twitter"> Testar notificação</button>
+ <button class="botao primario" type="submit"> Salvar configuraÃ§Ã£o</button>
+ <button class="botao" type="button" id="testar-twitter"> Testar notificaÃ§Ã£o</button>
  </div>
  </form>
  </div>
@@ -575,7 +575,7 @@
  <p class="ajuda">Cadastre seu servidor para aparecer na lista de comunidades. Sem limite de servidores, sem cooldown abusivo.</p>
  <form id="form-discord" class="divulgacao-form-inner">
  <div class="campo-grupo">
- <label for="discord-invite">Convite do servidor (código ou URL)</label>
+ <label for="discord-invite">Convite do servidor (cÃ³digo ou URL)</label>
  <input id="discord-invite" name="invite" type="text" placeholder="discord.gg/seucodigo ou seucodigo" required autocomplete="off">
  </div>
  <div class="campo-grupo">
@@ -583,11 +583,11 @@
  <input id="discord-nome" name="nome" type="text" placeholder="Nome do seu servidor" required autocomplete="off" maxlength="100">
  </div>
  <div class="campo-grupo">
- <label for="discord-desc">Descrição curta</label>
- <textarea id="discord-desc" name="descricao" placeholder="O que tem no seu servidor? (máx. 300 chars)" maxlength="300" rows="3"></textarea>
+ <label for="discord-desc">DescriÃ§Ã£o curta</label>
+ <textarea id="discord-desc" name="descricao" placeholder="O que tem no seu servidor? (mÃ¡x. 300 chars)" maxlength="300" rows="3"></textarea>
  </div>
  <div class="campo-grupo">
- <label for="discord-tags">Tags (separadas por vírgula)</label>
+ <label for="discord-tags">Tags (separadas por vÃ­rgula)</label>
  <input id="discord-tags" name="tags" type="text" placeholder="gaming, anime, musica, comunidade, bot" autocomplete="off">
  </div>
  <div class="campo-grupo checkbox-grupo">
@@ -609,58 +609,59 @@
  </div>
  </section>
 
- <!-- ── Referências ── -->
+ <!-- â”€â”€ ReferÃªncias â”€â”€ -->
  <section class="pagina" id="pagina-referencias">
  <div class="janela">
- <div class="barra-janela"><span class="janela-titulo"> Sobre e referências</span></div>
+ <div class="barra-janela"><span class="janela-titulo"> Sobre e referÃªncias</span></div>
  <div class="janela-corpo">
  <div class="pagina-cabecalho">
  <p class="selo">SOBRE A MILA</p>
  <h1>Uma bot de comunidade</h1>
- <p>A Mila reúne utilidades, jogos, música, moderação e economia em um só bot para Discord. Os visuais deste site homenageiam interfaces web clássicas; não são serviços oficiais dessas plataformas.</p>
+ <p>A Mila reÃºne utilidades, jogos, mÃºsica, moderaÃ§Ã£o e economia em um sÃ³ bot para Discord. Os visuais deste site homenageiam interfaces web clÃ¡ssicas; nÃ£o sÃ£o serviÃ§os oficiais dessas plataformas.</p>
  </div>
- <h2 class="subtitulo-secao">Referências de bots</h2>
+ <h2 class="subtitulo-secao">ReferÃªncias de bots</h2>
  <div class="grade-cartoes">
  <a class="cartao referencia-card" href="https://github.com/LorittaBot/Loritta" target="_blank" rel="noopener noreferrer">
  <h3> Loritta</h3>
- <p>Projeto open source de bot Discord; referência para utilidades, personalização e comunidade.</p>
+ <p>Projeto open source de bot Discord; referÃªncia para utilidades, personalizaÃ§Ã£o e comunidade.</p>
  <span>GitHub da Loritta </span>
  </a>
  <a class="cartao referencia-card" href="https://github.com/poketwo/poketwo" target="_blank" rel="noopener noreferrer">
- <h3> Pokétwo</h3>
- <p>Referência de colecionismo e progressão Pokémon em servidores Discord.</p>
- <span>Repositório Pokétwo </span>
+ <h3> PokÃ©two</h3>
+ <p>ReferÃªncia de colecionismo e progressÃ£o PokÃ©mon em servidores Discord.</p>
+ <span>RepositÃ³rio PokÃ©two </span>
  </a>
  <a class="cartao referencia-card" href="https://discord.js.org/" target="_blank" rel="noopener noreferrer">
  <h3> discord.js</h3>
- <p>Biblioteca JavaScript usada para integrar bots e aplicações com a API do Discord.</p>
- <span>Documentação oficial </span>
+ <p>Biblioteca JavaScript usada para integrar bots e aplicaÃ§Ãµes com a API do Discord.</p>
+ <span>DocumentaÃ§Ã£o oficial </span>
  </a>
  <a class="cartao referencia-card" href="https://discord.com/developers/docs/intro" target="_blank" rel="noopener noreferrer">
  <h3> Discord Developer Docs</h3>
- <p>Documentação oficial para aplicações, permissões, interações e comandos slash.</p>
- <span>Abrir documentação </span>
+ <p>DocumentaÃ§Ã£o oficial para aplicaÃ§Ãµes, permissÃµes, interaÃ§Ãµes e comandos slash.</p>
+ <span>Abrir documentaÃ§Ã£o </span>
  </a>
  </div>
- <h2 class="subtitulo-secao">Referências visuais</h2>
+ <h2 class="subtitulo-secao">ReferÃªncias visuais</h2>
  <div class="lista-referencias">
- <p><strong>Windows 98:</strong> visual inspirado na interface clássica do Windows. Este é um projeto independente, sem afiliação ou integração oficial.</p>
+ <p><strong>Windows 98:</strong> visual inspirado na interface clÃ¡ssica do Windows. Este Ã© um projeto independente, sem afiliaÃ§Ã£o ou integraÃ§Ã£o oficial.</p>
  </div>
  </div>
  </div>
  </section>
  </main>
- <footer class="rodape">
- <span class="tarefas"><button class="iniciar" type="button" aria-expanded="false" aria-controls="menu-iniciar">Iniciar</button><span class="tarefa-ativa" aria-hidden="true">Mila OS — Área de trabalho</span></span>
- <span class="rodape-meio">Mila · economia de <strong>açúcares</strong></span>
-  <span class="rodape-direita"><span class="bandeja" aria-hidden="true">v2.0 · 2026</span><span id="rodape-contexto">Mila · conectando</span><button class="botao-secreto" id="botao-secreto" aria-label="Escolher o visual da Mila" title="Escolher visual">🎨 Visual</button></span>
+
+ <footer class="rodape">
+ <span class="tarefas"><button class="iniciar" type="button" aria-expanded="false" aria-controls="menu-iniciar">Iniciar</button><span class="tarefa-ativa" aria-hidden="true">Mila OS â€” Ãrea de trabalho</span></span>
+ <span class="rodape-meio">Mila Â· economia de <strong>aÃ§Ãºcares</strong></span>
+  <span class="rodape-direita"><span class="bandeja" aria-hidden="true">v2.0 Â· 2026</span><span id="rodape-contexto">Mila Â· conectando</span><button class="botao-secreto" id="botao-secreto" aria-label="Escolher o visual da Mila" title="Escolher visual">ðŸŽ¨ Visual</button></span>
  </footer>
   <!-- Popup de troca de visual -->
   <div class="popup-visual oculto" id="popup-visual" role="dialog" aria-modal="true" aria-labelledby="popup-titulo" aria-hidden="true">
   <div class="popup-fundo" id="popup-fundo"></div>
   <div class="popup-caixa" tabindex="-1">
   <h2 class="popup-titulo" id="popup-titulo">Escolha o visual da Mila.</h2>
-  <p class="popup-sub" id="popup-sub">Cada era mantém os próprios sons.</p>
+  <p class="popup-sub" id="popup-sub">Cada era mantÃ©m os prÃ³prios sons.</p>
   <div class="popup-grade" id="popup-grade"></div>
   <div class="popup-acoes">
   <button class="botao" id="popup-fechar" type="button">Fechar</button>
@@ -668,8 +669,8 @@
   </div>
   </div>
 
- <!-- Carregamento da época -->
-  <div class="era-loader" id="era-loader" role="status" aria-live="polite" aria-label="Carregando a época" hidden>
+ <!-- Carregamento da Ã©poca -->
+  <div class="era-loader" id="era-loader" role="status" aria-live="polite" aria-label="Carregando a Ã©poca" hidden>
   <div class="era-loader-painel" aria-hidden="true">
   <span class="era-loader-marca"></span>
   <span class="era-loader-status"></span>
@@ -688,6 +689,6 @@
  <span class="sr-only" id="abertura-legenda">Abrindo o visual.</span>
  </div>
 
- <script src="./app.js?v=33"></script>
+ <script src="./app.js?v=35"></script>
 </body>
 </html>

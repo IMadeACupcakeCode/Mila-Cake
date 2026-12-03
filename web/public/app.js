@@ -55,24 +55,6 @@
       abas: { ...ABAS_BASE, comandos: 'Manual', ranking: 'Destaques', loja: 'Loja', carteira: 'Perfil' },
       tituloPaginas: { ...TITULOS_BASE, comandos: 'Manual de comandos', ranking: 'Destaques do Sistema', loja: 'Painel de Controle', carteira: 'Meu Computador', criadora: 'Criador do Sistema', referencias: 'Sobre o Sistema' },
     },
-    win7: {
-      ...TEMA_BASE, tipo: 'sistema', epoca: '2009',
-      nome: 'Windows 7', cores: ['#0078d7', '#1a9fff', '#e8f2fe', '#ffffff'],
-      desc: 'Aero Glass, transparência e taskbar.',
-      marca: 'Windows 7', subtitulo: 'Mila · Iniciar', titulo: 'Mila | Windows 7', corNavegador: '#0078d7',
-      rodape: 'Mila · Windows 7',
-      tituloRanking: 'Destaques do Sistema', tituloLoja: 'Painel de Controle', tituloPerfil: 'Meu Computador',
-      tituloPaginas: { ...TITULOS_BASE, ranking: 'Destaques do Sistema', loja: 'Painel de Controle', carteira: 'Meu Computador', criadora: 'Criador do Sistema', referencias: 'Sobre o Sistema' },
-    },
-    vista: {
-      ...TEMA_BASE, tipo: 'sistema', epoca: '2007',
-      nome: 'Windows Vista', cores: ['#4a9bd8', '#cfe8ff', '#eaf6ff', '#ffffff'],
-      desc: 'Aero frio, UAC e gadgets na lateral.',
-      marca: 'Windows Vista', subtitulo: 'Mila · Iniciar', titulo: 'Mila | Windows Vista', corNavegador: '#4a9bd8',
-      rodape: 'Mila · Windows Vista',
-      tituloRanking: 'Destaques do Sistema', tituloLoja: 'Painel de Controle', tituloPerfil: 'Meu Computador',
-      tituloPaginas: { ...TITULOS_BASE, ranking: 'Destaques do Sistema', loja: 'Painel de Controle', carteira: 'Meu Computador', criadora: 'Criador do Sistema', referencias: 'Sobre o Sistema' },
-    },
     'google-1999': {
       ...TEMA_BASE, tipo: 'site', epoca: '1999', pronta: true,
       nome: 'Google 1999', cores: ['#ffffff', '#0000cc', '#008000', '#dddddd'],
@@ -92,7 +74,7 @@
       tituloPaginas: { ...TITULOS_BASE, comandos: 'Vídeos da Mila', ranking: 'Most Viewed', criadora: 'Canal da Mila', referencias: 'Sobre o canal' },
     },
     'twitter-2012': {
-      ...TEMA_BASE, tipo: 'site', epoca: '2012',
+      ...TEMA_BASE, tipo: 'site', epoca: '2012', pronta: true,
       nome: 'Twitter 2012', cores: ['#4099ff', '#ffffff', '#8899a6', '#e1e8ed'],
       desc: 'Topo azul, timeline branca e 140 caracteres.',
       marca: 'Twitter', subtitulo: 'O que está acontecendo?', titulo: 'Twitter', corNavegador: '#4099ff',
@@ -128,7 +110,7 @@
       tituloPaginas: { ...TITULOS_BASE, comandos: 'Dashboard da Mila', ranking: 'Destaques do dashboard', loja: 'Loja', carteira: 'Perfil', criadora: 'Sobre o blog', referencias: 'Sobre o blog' },
     },
     facebook: {
-      ...TEMA_BASE, tipo: 'site', epoca: '2012',
+      ...TEMA_BASE, tipo: 'site', epoca: '2012', pronta: true,
       nome: 'Facebook', cores: ['#3b5998', '#4e69a2', '#e9ebee', '#ffffff'],
       desc: 'Topo azul, mural e páginas da comunidade.',
       marca: 'facebook', subtitulo: 'Mila · Amigos', titulo: 'Facebook', corNavegador: '#3b5998',
@@ -175,24 +157,6 @@
       statusPt: 'REDE INDISPONÍVEL', statusEn: 'NETWORK UNAVAILABLE',
       botaoPt: 'Tentar novamente', botaoEn: 'Try again',
       rodapePt: 'A janela fecha quando a conexão volta.', rodapeEn: 'The window closes when the connection returns.',
-    },
-    win7: {
-      barra: 'Rede', tituloPt: 'Mila está offline', tituloEn: 'Mila is offline',
-      codigoPt: 'SERVIÇO INDISPONÍVEL', codigoEn: 'SERVICE UNAVAILABLE', codigoNum: 'ERR_0x4D49',
-      descPt: 'O sistema não conseguiu alcançar o serviço da Mila.',
-      descEn: "The system could not reach Mila's service.",
-      statusPt: 'CONECTANDO', statusEn: 'CONNECTING',
-      botaoPt: 'Tentar novamente', botaoEn: 'Try again',
-      rodapePt: 'A conexão é verificada a cada 30 segundos.', rodapeEn: 'The connection is checked every 30 seconds.',
-    },
-    vista: {
-      barra: 'Rede', tituloPt: 'Mila está offline', tituloEn: 'Mila is offline',
-      codigoPt: 'SERVIÇO INDISPONÍVEL', codigoEn: 'SERVICE UNAVAILABLE', codigoNum: 'ERR_0x4D49',
-      descPt: 'O sistema não conseguiu alcançar o serviço da Mila.',
-      descEn: "The system could not reach Mila's service.",
-      statusPt: 'CONECTANDO', statusEn: 'CONNECTING',
-      botaoPt: 'Tentar novamente', botaoEn: 'Try again',
-      rodapePt: 'A conexão é verificada a cada 30 segundos.', rodapeEn: 'The connection is checked every 30 seconds.',
     },
     'google-1999': {
       barra: 'Google', tituloPt: 'Não foi possível encontrar a Mila', tituloEn: 'Mila could not be found',
@@ -286,14 +250,6 @@
       { rotulo: 'Área de trabalho desenhada', marca: 'Windows 98', sub: 'Área de trabalho', linhas: ['Meu Computador', 'Mila-Cake', 'Lixeira'], estilo: 'desktop' },
       { rotulo: 'Janela cinza abrindo', marca: 'Manual de comandos', sub: 'Windows 98', linhas: ['Arquivo  Editar  Exibir', '▣  ▢  ✕', 'Pronto'], estilo: 'janela' },
     ],
-    win7: [
-      { rotulo: 'Aero deslizando', marca: 'Windows 7', sub: 'Área de trabalho', linhas: ['Iniciar', 'Buscar', 'Aero'], estilo: 'aero' },
-      { rotulo: 'Taskbar subindo', marca: 'Windows 7', sub: 'Barra de tarefas', linhas: ['Iniciar', 'Manual de comandos', 'Relógio'], estilo: 'taskbar' },
-    ],
-    vista: [
-      { rotulo: 'Painel UAC', marca: 'Windows Vista', sub: 'Permissão', linhas: ['Windows precisa da sua permissão', 'Continuar', 'Cancelar'], estilo: 'uac' },
-      { rotulo: 'Sidebar Aero', marca: 'Windows Vista', sub: 'Sidebar', linhas: ['Clima', 'Relógio', 'Notas'], estilo: 'sidebar' },
-    ],
     'google-1999': [
       { rotulo: 'Logo e busca', marca: 'Google', sub: 'Pesquisa a web', linhas: ['Pesquisa Google', 'Estou com sorte'], estilo: 'busca' },
       { rotulo: 'Resultados em linhas', marca: 'Resultados da pesquisa', sub: 'google', linhas: ['1. Manual de comandos', '2. Ranking da doceria', '3. Loja da Mila'], estilo: 'resultados' },
@@ -339,6 +295,79 @@
     Object.entries(ABERTURAS).map(([id, pares]) => [id, pares.map((par) => par.rotulo)])
   );
 
+  // ── Conteúdo das páginas sociais (Facebook 2012 / Twitter 2012) ────
+  // Memes da época entram como publicações da conta, sem ficha técnica.
+  const SOCIAL_MEMES = [
+    {
+      id: 'keyboard-cat', img: './assets/img/memes/keyboard-cat.jpg',
+      legenda: 'quando o gato pisa no teclado e acerta o comando de música de primeira',
+      quando: '2 horas atrás', curtidas: 1284,
+      comentarios: [
+        { autor: 'ACupcakeCat', texto: 'Ele acertou mais rápido que eu.' },
+        { autor: 'Loritta fan', texto: 'coloca ele no comando do servidor' },
+      ],
+    },
+    {
+      id: 'sneezing-panda', img: './assets/img/memes/sneezing-panda.jpg',
+      legenda: 'eu tentando lembrar se o prefixo era $ ou /',
+      quando: '4 horas atrás', curtidas: 962,
+      comentarios: [
+        { autor: 'Mila Cake', texto: 'Os dois funcionam. O difícil é lembrar o resto.' },
+        { autor: 'doceria', texto: 'eu digitando $manual dez vezes' },
+      ],
+    },
+    {
+      id: 'trololo', img: './assets/img/memes/trololo.jpg',
+      legenda: 'aula de como usar o /codex',
+      quando: '6 horas atrás', curtidas: 748,
+      comentarios: [
+        { autor: 'ACupcakeCat', texto: 'A melhor forma de ver a lista inteira.' },
+      ],
+    },
+    {
+      id: 'rickroll', img: './assets/img/memes/rickroll.jpg',
+      legenda: 'link do tutorial de música que o Criador mandou no chat',
+      quando: '8 horas atrás', curtidas: 1502,
+      comentarios: [
+        { autor: 'Loritta fan', texto: 'eu clicando sem ler de novo' },
+        { autor: 'doceria', texto: 'never gonna give you up' },
+      ],
+    },
+    {
+      id: 'chocolate-rain', img: './assets/img/memes/chocolate-rain.jpg',
+      legenda: 'quando a chuva de açúcares finalmente chega',
+      quando: '10 horas atrás', curtidas: 2011,
+      comentarios: [
+        { autor: 'doceria', texto: 'chove açúcar na minha conta' },
+      ],
+    },
+    {
+      id: 'charlie', img: './assets/img/memes/charlie.jpg',
+      legenda: 'eu voltando no site depois de três meses',
+      quando: '12 horas atrás', curtidas: 654,
+      comentarios: [
+        { autor: 'Mila Cake', texto: 'Bem-vindo de volta. O manual continua aqui.' },
+      ],
+    },
+    {
+      id: 'dancing-baby', img: './assets/img/memes/dancing-baby.gif',
+      legenda: 'quando alguém sobe no ranking de açúcares',
+      quando: '1 dia atrás', curtidas: 1733,
+      comentarios: [
+        { autor: 'doceria', texto: 'dançando igual' },
+        { autor: 'ACupcakeCat', texto: 'o ranking não mente' },
+      ],
+    },
+    {
+      id: 'evolution-of-dance', img: './assets/img/memes/evolution-of-dance.jpg',
+      legenda: 'a evolução do comando de dança',
+      quando: '1 dia atrás', curtidas: 899,
+      comentarios: [
+        { autor: 'Loritta fan', texto: 'falta o passo do /codex' },
+      ],
+    },
+  ];
+
   // Tema padrão: Windows 98
   const TEMA_PADRAO = 'win98';
 
@@ -377,6 +406,7 @@
     janelasAbertas: new Set(['comandos']),
     tarefaMinimizada: null,
     paginaComandos: 0,
+    socialFiltro: 'tudo',
   };
 
   // ── Sons do tema ───────────────────────────────────
@@ -666,7 +696,7 @@
   }
 
   const GRUPOS_VISUAIS = [
-    { rotulo: 'Área de trabalho', ids: ['win98', 'win7', 'vista'] },
+    { rotulo: 'Área de trabalho', ids: ['win98'] },
     { rotulo: 'Web clássica', ids: ['google-1999', 'youtube-2008', 'twitter-2012', 'pinterest-2012'] },
     { rotulo: 'Portais e comunidades', ids: ['cn-2000s', 'tumblr', 'facebook', 'friv'] },
     { rotulo: 'Arquivos', ids: ['mediafire', 'fourshared'] },
@@ -886,7 +916,7 @@
   function atualizarHudEra(tema) {
     const hud = $('#era-hud');
     if (!hud) return;
-    const temasSistema = ['win98', 'win7', 'vista'];
+    const temasSistema = ['win98'];
     hud.hidden = temasSistema.includes(tema);
     if (hud.hidden) return;
     const html = {
@@ -1211,9 +1241,12 @@
     const inicio = estado.paginaComandos * porPagina;
     const visiveis = porPagina === filtrados.length ? filtrados : filtrados.slice(inicio, inicio + porPagina);
 
+    const temaAtual = estado.tema;
+    const social = socialTemaAtivo(temaAtual);
     grade.innerHTML = visiveis.length
       ? visiveis.map((comando) => {
         const categoria = categoriasComandos[comando.categoria];
+        if (social) return templatePostSocial(comando, categoria, temaAtual);
         return `
           <article class="comando-card">
             <header><span>${escapar(comando.emoji || '')}</span><div><h2>$${escapar(comando.nome)}</h2><small>${escapar(categoria?.nome || 'Mila')}</small></div></header>
@@ -1223,13 +1256,22 @@
           </article>`;
       }).join('')
       : '<p class="ajuda vazio-comandos">Nenhum comando corresponde à busca. Tente outro termo ou categoria.</p>';
-    grade.querySelectorAll('.comando-card').forEach((cartao, indice) => {
-      const nome = visiveis[indice]?.nome || '';
-      cartao.dataset.slug = String(nome).toLowerCase()
-        .replace(/[àáâãäåçèéêëìíîïñòóôõöùúûüýÿ]/g, '')
-        .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      cartao.dataset.dur = String(1 + (indice % 9)) + ':' + String((indice * 7) % 60).padStart(2, '0');
-    });
+    if (!social) {
+      grade.querySelectorAll('.comando-card').forEach((cartao, indice) => {
+        const nome = visiveis[indice]?.nome || '';
+        cartao.dataset.slug = String(nome).toLowerCase()
+          .replace(/[àáâãäåçèéêëìíîïñòóôõöùúûüýÿ]/g, '')
+          .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        cartao.dataset.dur = String(1 + (indice % 9)) + ':' + String((indice * 7) % 60).padStart(2, '0');
+      });
+    } else if (visiveis.length && !termo && !categoriaEscolhida) {
+      inserirMemesNoFeed(grade, temaAtual);
+    }
+    if (social) {
+      const total = $('[data-social-numero]');
+      if (total) total.textContent = numero(catalogoComandos.length);
+      aplicarFiltroSocial();
+    }
     const anterior = $('#era-google-paginacao');
     if (anterior) anterior.remove();
     if (estado.tema === 'google-1999' && totalPaginas > 1) {
@@ -1283,6 +1325,13 @@
           Object.entries(categoriasComandos).map(([id, categoria]) =>
             `<option value="${escapar(id)}">${escapar(categoria.nome)}</option>`
           ).join('');
+        const socialFiltro = $('#social-categoria');
+        if (socialFiltro) {
+          socialFiltro.innerHTML = '<option value="">Tudo</option>' +
+            Object.entries(categoriasComandos).map(([id, categoria]) =>
+              `<option value="${escapar(id)}">${escapar(categoria.nome)}</option>`
+            ).join('');
+        }
       }
       renderizarComandos();
       atualizarHudEra(estado.tema);
@@ -2164,56 +2213,12 @@
   }
 
   // ── Cromo das skins de sistema ─────────────────────────────────────
-  const TEMAS_SISTEMA = ['win98', 'win7', 'vista'];
+  const TEMAS_SISTEMA = ['win98'];
   let menuIniciarLigado = false;
   const ICONES_PAGINA = {
     computador: 'carteira', mila: 'comandos', musica: 'ranking',
     documentos: 'loja', lixeira: 'referencias',
   };
-
-  function pedirUacVista(continuar) {
-    if ($('#uac-vista')) return;
-    const tela = document.createElement('div');
-    tela.className = 'uac-tela';
-    tela.id = 'uac-vista';
-    tela.setAttribute('role', 'dialog');
-    tela.setAttribute('aria-modal', 'true');
-    tela.setAttribute('aria-labelledby', 'uac-titulo');
-    tela.innerHTML = '<div class="uac-caixa">'
-      + '<h2 id="uac-titulo">Controle de Conta de Usuário</h2>'
-      + '<p>Windows precisa da sua permissão para abrir este painel.</p>'
-      + '<div class="uac-botoes">'
-      + '<button type="button" data-uac="cancelar">Cancelar</button>'
-      + '<button type="button" data-uac="permitir">Permitir</button>'
-      + '</div></div>';
-    document.body.appendChild(tela);
-    tela.querySelector('[data-uac="permitir"]')?.focus();
-
-    const encerrar = () => {
-      document.removeEventListener('keydown', aoTeclado, true);
-      tela.remove();
-    };
-    const aoTeclado = (evento) => {
-      if (evento.key !== 'Escape') return;
-      evento.preventDefault();
-      encerrar();
-      Som.tocar('erro');
-    };
-
-    tela.addEventListener('click', (evento) => {
-      const alvo = evento.target.closest('[data-uac]');
-      if (!alvo) return;
-      if (alvo.dataset.uac === 'permitir') {
-        encerrar();
-        Som.tocar('uac');
-        continuar();
-      } else {
-        encerrar();
-        Som.tocar('erro');
-      }
-    });
-    document.addEventListener('keydown', aoTeclado, true);
-  }
 
   function prepararChromeSistema(tema) {
     const ehSistema = TEMAS_SISTEMA.includes(tema);
@@ -2403,8 +2408,9 @@
   }
 
   function limparWidgetsEra() {
-    $$('[data-era-widget]').forEach((no) => no.remove());
     const grade = $('#lista-comandos');
+    $$('[data-era-widget]').forEach((no) => no.remove());
+    document.body.classList.remove('social-detalhe-aberto');
     const corpo = $('#pagina-comandos .janela-corpo');
     if (grade && corpo && !corpo.contains(grade)) corpo.appendChild(grade);
   }
@@ -2414,7 +2420,519 @@
     if (!campo) return;
     campo.value = valor;
     estado.paginaComandos = 0;
+    estado.socialFiltro = 'tudo';
     renderizarComandos();
+    Som.tocar('click');
+  }
+
+  // ── Páginas sociais: Facebook 2012 e Twitter 2012 ─────────────────
+  function socialTemaAtivo(tema = estado.tema) {
+    return tema === 'facebook' || tema === 'twitter-2012';
+  }
+
+  function slugSocial(texto) {
+    return String(texto || 'mila').toLowerCase()
+      .replace(/[àáâãäåçèéêëìíîïñòóôõöùúûüýÿ]/g, '')
+      .replace(/[^a-z0-9]+/g, '').slice(0, 20) || 'mila';
+  }
+
+  function templatePostSocial(comando, categoria, tema) {
+    const twitter = tema === 'twitter-2012';
+    const nome = escapar(comando.nome);
+    const cat = escapar(categoria?.nome || 'Mila');
+    return `
+      <article class="social-post social-post-comando" data-tipo="comando" data-comando="${nome}" tabindex="0" aria-label="Ver detalhes do comando ${nome}">
+        <header class="social-post-autor">
+          <img class="social-post-avatar" src="./assets/mila-icone.png" alt="" width="40" height="40">
+          <div class="social-post-quem">
+            <strong>Mila Cake</strong>
+            <small>${twitter ? '@milacake · ' : ''}há 2 horas${twitter ? '' : ' · 🌐'}</small>
+          </div>
+        </header>
+        <p class="social-post-texto"><b>$${nome}</b> ${escapar(comando.descricao)}</p>
+        <p class="social-post-tag">${cat}${twitter ? ' · #' + slugSocial(categoria?.nome) : ''}</p>
+        <footer class="social-post-acoes">
+          <button type="button" data-social-acao="curtir">Curtir</button>
+          <button type="button" data-social-acao="comentar">Comentar</button>
+          <button type="button" data-social-acao="compartilhar">Compartilhar</button>
+        </footer>
+      </article>`;
+  }
+
+  function inserirMemesNoFeed(grade, tema) {
+    const twitter = tema === 'twitter-2012';
+    const escolhidos = twitter ? SOCIAL_MEMES.slice(0, 2) : SOCIAL_MEMES.slice(0, 3);
+    const alvos = escolhidos.map((_, indice) => grade.children[2 + indice * 3] || null);
+    escolhidos.forEach((meme, indice) => {
+      const no = document.createElement('article');
+      no.className = 'social-post social-post-meme';
+      no.dataset.tipo = 'foto';
+      no.dataset.meme = meme.id;
+      no.tabIndex = 0;
+      no.setAttribute('role', 'button');
+      no.setAttribute('aria-label', 'Abrir publicação');
+      no.innerHTML = `
+        <header class="social-post-autor">
+          <img class="social-post-avatar" src="./assets/mila-icone.png" alt="" width="40" height="40">
+          <div class="social-post-quem">
+            <strong>Mila Cake</strong>
+            <small>${twitter ? '@milacake · ' : ''}${escapar(meme.quando)}${twitter ? '' : ' · 🌐'}</small>
+          </div>
+        </header>
+        <p class="social-post-texto">${escapar(meme.legenda)}</p>
+        <div class="social-post-imagem"><img src="${meme.img}" alt="" loading="lazy"></div>
+        <footer class="social-post-acoes">
+          <button type="button" data-social-acao="curtir">Curtir</button>
+          <button type="button" data-social-acao="comentar">Comentar</button>
+          <button type="button" data-social-acao="compartilhar">Compartilhar</button>
+          <span class="social-post-contagem">${numero(meme.curtidas)} curtidas</span>
+        </footer>`;
+      const alvo = alvos[indice];
+      if (alvo && alvo.parentNode === grade) grade.insertBefore(no, alvo);
+      else grade.appendChild(no);
+    });
+  }
+
+  function filtrarCategoriaSocial(id) {
+    const categoria = id || '';
+    const campo = $('#filtro-categoria');
+    if (campo) campo.value = categoria;
+    const select = $('#social-categoria');
+    if (select) select.value = categoria;
+    estado.paginaComandos = 0;
+    estado.socialFiltro = 'tudo';
+    renderizarComandos();
+    const feed = $('#lista-comandos');
+    if (feed) {
+      feed.scrollIntoView({
+        behavior: movimentoReduzido() ? 'auto' : 'smooth', block: 'start',
+      });
+    }
+    Som.tocar('click');
+  }
+
+  function aplicarFiltroSocial() {
+    const filtro = estado.socialFiltro || 'tudo';
+    $$('.social-pagina .social-post').forEach((post) => {
+      post.hidden = filtro !== 'tudo' && post.dataset.tipo !== filtro;
+    });
+    $$('.social-pagina [data-social-filtro]').forEach((botao) => {
+      botao.classList.toggle('ativo', botao.dataset.socialFiltro === filtro);
+    });
+  }
+
+  function montarSocial(tema, topo) {
+    const twitter = tema === 'twitter-2012';
+    const corpo = $('#pagina-comandos .janela-corpo');
+    if (!corpo) return;
+    estado.socialFiltro = 'tudo';
+
+    const pessoas = [
+      { nome: 'ACupcakeCat', inicial: 'AC' },
+      { nome: 'Loritta', inicial: 'Lo' },
+      { nome: 'Pokétwo', inicial: 'Pk' },
+      { nome: 'Doceria', inicial: 'Do' },
+    ];
+    const fotos = SOCIAL_MEMES.slice(0, 6).map((meme) =>
+      `<button type="button" class="social-foto" data-meme="${meme.id}" aria-label="Abrir foto"><img src="${meme.img}" alt="" loading="lazy"></button>`
+    ).join('');
+    const amigos = pessoas.map((pessoa) =>
+      `<span class="social-amigo"><i>${pessoa.inicial}</i><small>${pessoa.nome}</small></span>`
+    ).join('');
+    const trends = [
+      { tag: 'economia', cat: 'economia' },
+      { tag: 'pokemon', cat: 'pokemon' },
+      { tag: 'musica', cat: 'musica' },
+      { tag: 'diversao', cat: 'diversao' },
+    ].map((item, indice) =>
+      `<li><button type="button" data-social-categoria="${item.cat}">#${item.tag}</button><small>${numero(1284 - indice * 187)} tweets</small></li>`
+    ).join('');
+    const capaIds = twitter
+      ? ['trololo', 'chocolate-rain', 'evolution-of-dance']
+      : ['keyboard-cat', 'sneezing-panda', 'rickroll', 'dancing-baby'];
+    const capa = capaIds
+      .map((id) => SOCIAL_MEMES.find((meme) => meme.id === id))
+      .filter(Boolean)
+      .map((meme) => `<img src="${meme.img}" alt="">`)
+      .join('');
+
+    const pagina = marcarWidget(document.createElement('div'));
+    pagina.className = 'social-pagina';
+    pagina.dataset.rede = twitter ? 'twitter' : 'facebook';
+    pagina.innerHTML = `
+      <div class="social-capa">${capa}</div>
+      <header class="social-identidade">
+        <img class="social-avatar" src="./assets/mila-icone.png" alt="Foto da Mila" width="160" height="160">
+        <div class="social-quem">
+          <h1>Mila Cake</h1>
+          <p class="social-handle">${twitter ? '@milacake' : 'Página · Bot de Discord'}</p>
+          <p class="social-bio">${twitter
+            ? 'Manual, economia de açúcares e Pokémon. O que está acontecendo na doceria.'
+            : 'Manual da Mila, economia de açúcares e Pokémon. Uma página para acompanhar os comandos e as novidades da doceria.'}</p>
+          <p class="social-meta">${twitter ? '🌐 mila.cake · Desde 2024' : '💬 discord.gg/mila · Desde 2024'}</p>
+        </div>
+        <div class="social-acoes">
+          <button type="button" class="social-seguir" data-social-acao="seguir" aria-pressed="false">${twitter ? 'Seguir' : 'Curtir'}</button>
+          <button type="button" class="social-secundario" data-social-acao="mensagem">${twitter ? 'Tweetar' : 'Mensagem'}</button>
+        </div>
+        <dl class="social-numeros">
+          <div><dt>${twitter ? 'Tweets' : 'Publicações'}</dt><dd data-social-numero>0</dd></div>
+          <div><dt>${twitter ? 'Seguindo' : 'Curtidas'}</dt><dd>${twitter ? '128' : '1,2 mil'}</dd></div>
+          <div><dt>${twitter ? 'Seguidores' : 'Pessoas falando'}</dt><dd>${twitter ? '2.048' : '84'}</dd></div>
+        </dl>
+      </header>
+      <nav class="social-abas" aria-label="Seções da página">
+        <button type="button" class="ativo" data-social-filtro="tudo">${twitter ? 'Tweets' : 'Linha do tempo'}</button>
+        <button type="button" data-social-filtro="comando">Comandos</button>
+        <button type="button" data-social-filtro="foto">Fotos</button>
+        <button type="button" data-social-filtro="sobre">Sobre</button>
+      </nav>
+      <div class="social-colunas">
+        <section class="social-feed">
+          <div class="social-feed-topo">
+            <h2>${twitter ? 'Tweets' : 'Publicações'}</h2>
+            <label class="social-filtro"><span class="sr-only">Categoria</span>
+              <select id="social-categoria"><option value="">Tudo</option></select>
+            </label>
+          </div>
+          <div class="social-posts"></div>
+          <p class="social-fim">${twitter ? 'Você chegou ao fim da timeline.' : 'Você chegou ao fim das publicações.'}</p>
+        </section>
+        <aside class="social-lateral">
+          <section class="social-cartao" id="social-sobre">
+            <h2>Sobre</h2>
+            <p>${twitter ? 'A conta da Mila no Twitter. Comandos, açúcares e Pokémon em 140 caracteres.' : 'Manual da Mila em forma de página. Comandos, economia de açúcares e Pokémon em um só lugar.'}</p>
+            <ul class="social-lista">
+              <li><span>📘</span> Manual de comandos</li>
+              <li><span>🍰</span> Economia de açúcares</li>
+              <li><span>🎮</span> Pokémon e música</li>
+            </ul>
+            <p class="social-link">discord.gg/mila</p>
+          </section>
+          <section class="social-cartao" id="social-fotos">
+            <h2>Fotos</h2>
+            <div class="social-fotos">${fotos}</div>
+          </section>
+          ${twitter
+            ? `<section class="social-cartao"><h2>Trends</h2><ul class="social-trends">${trends}</ul></section>`
+            : `<section class="social-cartao"><h2>Curtidas</h2><div class="social-amigos">${amigos}</div></section>`}
+          ${twitter ? `<section class="social-cartao"><h2>Quem seguir</h2><div class="social-amigos">${amigos}</div></section>` : ''}
+        </aside>
+      </div>`;
+    corpo.prepend(pagina);
+
+    const busca = marcarWidget(document.createElement('form'));
+    busca.className = 'era-social-busca';
+    busca.setAttribute('role', 'search');
+    busca.innerHTML = '<label class="sr-only" for="era-social-q">Pesquisar no manual</label>'
+      + '<input id="era-social-q" type="text" placeholder="' + (twitter ? 'Pesquisar' : 'Pesquisar na página') + '" autocomplete="off">'
+      + '<button type="submit">' + (twitter ? 'Buscar' : 'Q') + '</button>';
+    topo.appendChild(busca);
+    busca.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      filtrarPelaEra(busca.querySelector('input').value);
+    });
+
+    const grade = $('#lista-comandos');
+    const feed = pagina.querySelector('.social-posts');
+    if (grade && feed) feed.appendChild(grade);
+
+    const selectCategoria = pagina.querySelector('#social-categoria');
+    if (selectCategoria && Object.keys(categoriasComandos).length) {
+      selectCategoria.innerHTML = '<option value="">Tudo</option>' +
+        Object.entries(categoriasComandos).map(([id, categoria]) =>
+          `<option value="${escapar(id)}">${escapar(categoria.nome)}</option>`
+        ).join('');
+    }
+
+    pagina.addEventListener('click', (evento) => {
+      const acao = evento.target.closest('[data-social-acao]');
+      if (acao) { tratarAcaoSocial(acao); return; }
+      const tendencia = evento.target.closest('[data-social-categoria]');
+      if (tendencia) {
+        filtrarCategoriaSocial(tendencia.dataset.socialCategoria);
+        return;
+      }
+      const meme = evento.target.closest('[data-meme]');
+      if (meme) { abrirMemeSocial(meme.dataset.meme); return; }
+      const post = evento.target.closest('.social-post');
+      if (post) abrirPostSocial(post);
+    });
+    pagina.addEventListener('keydown', (evento) => {
+      if (evento.key !== 'Enter' && evento.key !== ' ') return;
+      if (evento.target.closest('[data-social-acao]')) return;
+      const post = evento.target.closest('.social-post, .social-foto');
+      if (!post) return;
+      evento.preventDefault();
+      if (post.classList.contains('social-foto')) abrirMemeSocial(post.dataset.meme);
+      else abrirPostSocial(post);
+    });
+    pagina.addEventListener('change', (evento) => {
+      if (evento.target.id !== 'social-categoria') return;
+      filtrarCategoriaSocial(evento.target.value);
+    });
+    pagina.querySelectorAll('.social-abas [data-social-filtro]').forEach((botao) => {
+      botao.addEventListener('click', () => {
+        const valor = botao.dataset.socialFiltro;
+        if (valor === 'sobre') {
+          pagina.querySelector('#social-sobre')?.scrollIntoView({
+            behavior: movimentoReduzido() ? 'auto' : 'smooth', block: 'center',
+          });
+          Som.tocar('click');
+          return;
+        }
+        estado.socialFiltro = valor;
+        aplicarFiltroSocial();
+        Som.tocar('click');
+      });
+    });
+    aplicarFiltroSocial();
+  }
+
+  function tratarAcaoSocial(botao) {
+    const tipo = botao.dataset.socialAcao;
+    const post = botao.closest('.social-post');
+    if (tipo === 'curtir') {
+      const ativo = botao.getAttribute('aria-pressed') !== 'true';
+      botao.setAttribute('aria-pressed', String(ativo));
+      botao.classList.toggle('curtido', ativo);
+      botao.textContent = ativo ? 'Curtido' : 'Curtir';
+      const contagem = post?.querySelector('.social-post-contagem');
+      if (contagem && post?.dataset.meme) {
+        const meme = SOCIAL_MEMES.find((m) => m.id === post.dataset.meme);
+        if (meme) contagem.textContent = numero(meme.curtidas + (ativo ? 1 : 0)) + ' curtidas';
+      }
+      Som.tocar('click');
+      return;
+    }
+    if (tipo === 'comentar' || tipo === 'compartilhar') {
+      if (post) abrirPostSocial(post);
+      else Som.tocar('click');
+      return;
+    }
+    if (tipo === 'mensagem') {
+      abrirCompositorSocial();
+      Som.tocar('click');
+      return;
+    }
+    if (tipo === 'seguir') {
+      const ativo = botao.getAttribute('aria-pressed') !== 'true';
+      botao.setAttribute('aria-pressed', String(ativo));
+      botao.textContent = ativo
+        ? (estado.tema === 'twitter-2012' ? 'Seguindo' : 'Curtindo')
+        : (estado.tema === 'twitter-2012' ? 'Seguir' : 'Curtir');
+      Som.tocar('click');
+      return;
+    }
+    Som.tocar('click');
+  }
+
+  function abrirPostSocial(post) {
+    if (!post) return;
+    if (post.dataset.comando) {
+      const comando = catalogoComandos.find((c) => c.nome === post.dataset.comando);
+      if (comando) abrirDetalheSocial({ tipo: 'comando', comando, categoria: categoriasComandos[comando.categoria] });
+      return;
+    }
+    if (post.dataset.meme) { abrirMemeSocial(post.dataset.meme); return; }
+    const texto = post.querySelector('.social-post-texto')?.textContent?.trim();
+    if (texto) abrirDetalheSocial({ tipo: 'texto', texto });
+  }
+
+  function abrirMemeSocial(id) {
+    const meme = SOCIAL_MEMES.find((m) => m.id === id);
+    if (meme) abrirDetalheSocial({ tipo: 'meme', meme });
+  }
+
+  let focoSocialAnterior = null;
+
+  function abrirDetalheSocial(info) {
+    $('#social-detalhe')?.remove();
+    focoSocialAnterior = document.activeElement;
+    const twitter = estado.tema === 'twitter-2012';
+    const comando = info.comando;
+    const meme = info.meme;
+    const comentarios = comando
+      ? [
+        { autor: 'ACupcakeCat', texto: 'Esse é um dos meus favoritos. Funciona melhor no canal de comandos.' },
+        { autor: 'Loritta fan', texto: 'Testei o exemplo e bateu certinho.' },
+      ]
+      : (meme?.comentarios || []);
+    const texto = comando
+      ? `<b>$${escapar(comando.nome)}</b> ${escapar(comando.descricao)}`
+      : escapar(info.texto || meme?.legenda || '');
+    const extra = comando
+      ? `<div class="social-detalhe-bloco"><strong>Como usar</strong><code>${escapar(comando.uso)}</code></div>
+         <div class="social-detalhe-bloco"><strong>Exemplo</strong><span>${escapar(comando.exemplo)}</span></div>
+         <p class="social-post-tag">${escapar(info.categoria?.nome || 'Mila')}</p>`
+      : (meme ? `<div class="social-post-imagem"><img src="${meme.img}" alt=""></div>` : '');
+    const lista = comentarios.map((comentario) =>
+      `<li><strong>${escapar(comentario.autor)}</strong> ${escapar(comentario.texto)}</li>`
+    ).join('');
+
+    const overlay = document.createElement('div');
+    overlay.id = 'social-detalhe';
+    overlay.className = 'social-detalhe';
+    overlay.dataset.eraWidget = '1';
+    overlay.innerHTML = `
+      <div class="social-detalhe-fundo" data-social-fechar></div>
+      <div class="social-detalhe-caixa social-post" role="dialog" aria-modal="true" aria-labelledby="social-detalhe-titulo">
+        <button class="social-detalhe-x" type="button" data-social-fechar aria-label="Fechar">×</button>
+        <header class="social-post-autor">
+          <img class="social-post-avatar" src="./assets/mila-icone.png" alt="" width="48" height="48">
+          <div class="social-post-quem">
+            <strong id="social-detalhe-titulo">Mila Cake</strong>
+            <small>${twitter ? '@milacake · ' : ''}há 2 horas${twitter ? '' : ' · 🌐'}</small>
+          </div>
+        </header>
+        <p class="social-post-texto">${texto}</p>
+        ${extra}
+        <footer class="social-post-acoes">
+          <button type="button" data-social-acao="curtir">Curtir</button>
+          <button type="button" data-social-acao="comentar">Comentar</button>
+          <button type="button" data-social-acao="compartilhar">Compartilhar</button>
+        </footer>
+        <section class="social-comentarios">
+          <h3>${twitter ? 'Respostas' : 'Comentários'}</h3>
+          <ul class="social-comentarios-lista">${lista || '<li>Seja o primeiro a comentar.</li>'}</ul>
+          <form class="social-comentario-form" data-social-comentario>
+            <label class="sr-only" for="social-comentario">Escrever ${twitter ? 'resposta' : 'comentário'}</label>
+            <input id="social-comentario" type="text" placeholder="${twitter ? 'Responder...' : 'Escrever comentário...'}" autocomplete="off">
+            <button type="submit">${twitter ? 'Responder' : 'Comentar'}</button>
+          </form>
+        </section>
+      </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('social-detalhe-aberto');
+
+    const aoTeclado = (evento) => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      fecharDetalheSocial();
+    };
+    overlay._aoTeclado = aoTeclado;
+    document.addEventListener('keydown', aoTeclado, true);
+    overlay.querySelector('.social-detalhe-x')?.focus();
+
+    overlay.addEventListener('click', (evento) => {
+      if (evento.target.closest('[data-social-fechar]')) { fecharDetalheSocial(); return; }
+      const acao = evento.target.closest('[data-social-acao]');
+      if (acao) tratarAcaoSocial(acao);
+    });
+    overlay.querySelector('[data-social-comentario]')?.addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const campo = evento.target.querySelector('input');
+      const valor = campo.value.trim();
+      if (!valor) return;
+      const item = document.createElement('li');
+      const autor = document.createElement('strong');
+      autor.textContent = 'Você';
+      item.append(autor, document.createTextNode(' ' + valor));
+      overlay.querySelector('.social-comentarios-lista')?.appendChild(item);
+      campo.value = '';
+      Som.tocar('click');
+    });
+  }
+
+  function fecharDetalheSocial() {
+    const overlay = $('#social-detalhe');
+    if (!overlay) return;
+    if (overlay._aoTeclado) document.removeEventListener('keydown', overlay._aoTeclado, true);
+    overlay.remove();
+    document.body.classList.remove('social-detalhe-aberto');
+    if (focoSocialAnterior?.isConnected) focoSocialAnterior.focus({ preventScroll: true });
+  }
+
+  function abrirCompositorSocial() {
+    $('#social-compositor')?.remove();
+    const twitter = estado.tema === 'twitter-2012';
+    focoSocialAnterior = document.activeElement;
+    const overlay = document.createElement('div');
+    overlay.id = 'social-compositor';
+    overlay.className = 'social-detalhe social-compositor';
+    overlay.dataset.eraWidget = '1';
+    overlay.innerHTML = `
+      <div class="social-detalhe-fundo" data-social-fechar></div>
+      <div class="social-detalhe-caixa" role="dialog" aria-modal="true" aria-labelledby="social-compositor-titulo">
+        <button class="social-detalhe-x" type="button" data-social-fechar aria-label="Fechar">×</button>
+        <header class="social-post-autor">
+          <img class="social-post-avatar" src="./assets/mila-icone.png" alt="" width="48" height="48">
+          <div class="social-post-quem"><strong id="social-compositor-titulo">Mila Cake</strong><small>${twitter ? '@milacake' : 'Publicar na página'}</small></div>
+        </header>
+        <form class="social-compositor-form">
+          <label class="sr-only" for="social-compositor-texto">Escrever publicação</label>
+          <textarea id="social-compositor-texto" rows="4" maxlength="280" placeholder="${twitter ? 'O que está acontecendo?' : 'No que você está pensando?'}"></textarea>
+          <div class="social-compositor-acoes">
+            <span class="social-compositor-contagem">0/280</span>
+            <button type="submit" ${twitter ? '' : 'class="social-publicar-fb"'}>${twitter ? 'Tweetar' : 'Publicar'}</button>
+          </div>
+        </form>
+      </div>`;
+    document.body.appendChild(overlay);
+    document.body.classList.add('social-detalhe-aberto');
+    const campo = overlay.querySelector('textarea');
+    const contagem = overlay.querySelector('.social-compositor-contagem');
+    campo.addEventListener('input', () => {
+      contagem.textContent = campo.value.length + '/280';
+    });
+    overlay.addEventListener('click', (evento) => {
+      if (evento.target.closest('[data-social-fechar]')) fecharCompositorSocial();
+    });
+    const aoTeclado = (evento) => {
+      if (evento.key !== 'Escape') return;
+      evento.preventDefault();
+      fecharCompositorSocial();
+    };
+    overlay._aoTeclado = aoTeclado;
+    document.addEventListener('keydown', aoTeclado, true);
+    overlay.querySelector('form').addEventListener('submit', (evento) => {
+      evento.preventDefault();
+      const texto = campo.value.trim();
+      if (!texto) { campo.focus(); return; }
+      publicarNoFeedSocial(texto);
+      fecharCompositorSocial();
+    });
+    campo.focus();
+  }
+
+  function fecharCompositorSocial() {
+    const overlay = $('#social-compositor');
+    if (!overlay) return;
+    if (overlay._aoTeclado) document.removeEventListener('keydown', overlay._aoTeclado, true);
+    overlay.remove();
+    document.body.classList.remove('social-detalhe-aberto');
+    if (focoSocialAnterior?.isConnected) focoSocialAnterior.focus({ preventScroll: true });
+  }
+
+  function publicarNoFeedSocial(texto) {
+    const twitter = estado.tema === 'twitter-2012';
+    const grade = $('#lista-comandos');
+    if (!grade) return;
+    const post = document.createElement('article');
+    post.className = 'social-post social-post-usuario';
+    post.dataset.tipo = 'texto';
+    post.tabIndex = 0;
+    post.innerHTML = `
+      <header class="social-post-autor">
+        <img class="social-post-avatar" src="./assets/mila-icone.png" alt="" width="40" height="40">
+        <div class="social-post-quem">
+          <strong>Mila Cake</strong>
+          <small>${twitter ? '@milacake · ' : ''}agora${twitter ? '' : ' · 🌐'}</small>
+        </div>
+      </header>
+      <p class="social-post-texto">${escapar(texto)}</p>
+      <footer class="social-post-acoes">
+        <button type="button" data-social-acao="curtir">Curtir</button>
+        <button type="button" data-social-acao="comentar">Comentar</button>
+        <button type="button" data-social-acao="compartilhar">Compartilhar</button>
+      </footer>`;
+    grade.prepend(post);
+    estado.socialFiltro = 'tudo';
+    aplicarFiltroSocial();
+    const total = $('[data-social-numero]');
+    if (total) total.textContent = numero(Number(String(total.textContent).replace(/\D/g, '')) + 1);
+    post.scrollIntoView({ behavior: movimentoReduzido() ? 'auto' : 'smooth', block: 'center' });
+    post.focus({ preventScroll: true });
     Som.tocar('click');
   }
 
@@ -2423,6 +2941,11 @@
     const topo = $('.topo');
     if (!topo || !TEMAS_SITE.includes(tema)) return;
     topo.dataset.eraChrome = tema;
+
+    if (socialTemaAtivo(tema)) {
+      montarSocial(tema, topo);
+      return;
+    }
 
     if (tema === 'google-1999') {
       const filtros = $('#pagina-comandos .filtros-comandos');
@@ -2517,15 +3040,12 @@
       });
     }
 
-    if (tema === 'twitter-2012' || tema === 'pinterest-2012') {
-      const twitter = tema === 'twitter-2012';
+    if (tema === 'pinterest-2012') {
       const busca = marcarWidget(document.createElement('form'));
-      busca.className = twitter ? 'era-tw-busca' : 'era-pi-busca';
-      const id = twitter ? 'era-tw-q' : 'era-pi-q';
-      const rotulo = twitter ? 'Pesquisar tweets' : 'Pesquisar pins';
-      busca.innerHTML = '<label class="sr-only" for="' + id + '">' + rotulo + '</label>'
-        + '<input id="' + id + '" type="text" placeholder="' + (twitter ? 'Pesquisar' : 'Buscar pins') + '">'
-        + '<button type="submit">' + (twitter ? 'Buscar' : 'Pesquisar') + '</button>';
+      busca.className = 'era-pi-busca';
+      busca.innerHTML = '<label class="sr-only" for="era-pi-q">Pesquisar pins</label>'
+        + '<input id="era-pi-q" type="text" placeholder="Buscar pins">'
+        + '<button type="submit">Pesquisar</button>';
       topo.appendChild(busca);
       busca.addEventListener('submit', (evento) => {
         evento.preventDefault();

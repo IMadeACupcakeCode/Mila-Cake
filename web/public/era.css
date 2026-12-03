@@ -2579,3 +2579,483 @@ body.detalhe-google #pagina-comandos .janela-corpo > :not(.era-detalhe) { displa
   .era-detalhe { padding: 12px 14px 18px; font-size: 15px; }
   .era-detalhe h1 { font-size: 22px; }
 }
+
+/* -------------------------------------------------------------------
+   12. PÁGINAS SOCIAIS — FACEBOOK 2012 / TWITTER 2012
+   A página do manual vira perfil + feed. Cada post abre um permalink
+   com uso, exemplo, imagem e comentários.
+   ------------------------------------------------------------------- */
+html[data-theme="facebook"] #pagina-comandos .janela-corpo > .pagina-cabecalho,
+html[data-theme="facebook"] #pagina-comandos .janela-corpo > .filtros-comandos,
+html[data-theme="facebook"] #pagina-comandos .janela-corpo > .ajuda,
+html[data-theme="facebook"] #pagina-comandos .janela-corpo > #aviso-comandos,
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo > .pagina-cabecalho,
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo > .filtros-comandos,
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo > .ajuda,
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo > #aviso-comandos { display: none !important; }
+
+html[data-theme="facebook"] #pagina-comandos .janela-corpo,
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo {
+  width: 940px !important;
+  max-width: calc(100% - 16px) !important;
+  margin: 0 auto !important;
+  padding: 0 0 34px !important;
+}
+html[data-theme="facebook"] #pagina-comandos .barra-janela,
+html[data-theme="twitter-2012"] #pagina-comandos .barra-janela { display: none !important; }
+
+.social-pagina { width: 100%; }
+.social-pagina[hidden] { display: none !important; }
+.social-capa {
+  position: relative;
+  display: flex;
+  gap: 2px;
+  height: 200px;
+  overflow: hidden;
+  background: #c9d3e0;
+  border: 1px solid #b9c4d2;
+  border-bottom: 0;
+}
+.social-capa::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(59, 89, 152, .08), rgba(59, 89, 152, .32));
+  pointer-events: none;
+}
+.social-capa img { display: block; flex: 1 1 0; width: 0; min-width: 0; height: 100%; object-fit: cover; }
+.social-identidade {
+  position: relative;
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: start;
+  padding: 0 18px 12px;
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  border-top: 0;
+}
+.social-avatar {
+  width: 160px;
+  height: 160px;
+  margin-top: -84px;
+  border: 4px solid #fff;
+  background: #fff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, .3);
+  object-fit: cover;
+  display: block;
+}
+.social-quem { min-width: 0; padding-top: 10px; }
+.social-quem h1 { margin: 0; font-size: 24px; line-height: 1.1; color: #1d2129; }
+.social-handle { margin: 2px 0 6px; font-size: 12px; color: #8899a6; }
+.social-bio { margin: 0 0 6px; font-size: 12px; line-height: 1.45; color: #1d2129; max-width: 52ch; }
+.social-meta { margin: 0; font-size: 11px; color: #8899a6; }
+.social-acoes { display: flex; gap: 6px; padding-top: 12px; }
+.social-acoes button {
+  border: 1px solid #ccd0d5;
+  background: #f6f7f9;
+  color: #1d2129;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border-radius: 2px;
+}
+.social-acoes .social-seguir { background: #3b5998; border-color: #29447e; color: #fff; }
+.social-acoes .social-seguir[aria-pressed="true"] { background: #e9ebee; border-color: #ccd0d5; color: #1d2129; }
+.social-numeros {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 26px;
+  margin: 0;
+  padding: 10px 0 0;
+  border-top: 1px solid #e5e5e5;
+}
+.social-numeros div { display: flex; flex-direction: column; }
+.social-numeros dt { order: 2; font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #8899a6; }
+.social-numeros dd { order: 1; margin: 0; font-size: 15px; font-weight: 700; color: #1d2129; }
+
+.social-abas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  border-top: 0;
+  padding: 0 18px;
+}
+.social-abas button {
+  border: 0;
+  border-right: 1px solid #e5e5e5;
+  background: none;
+  padding: 9px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #3b5998;
+  cursor: pointer;
+}
+.social-abas button:hover { background: #f2f2f2; }
+.social-abas button.ativo { background: #f2f2f2; color: #1d2129; box-shadow: inset 0 -2px 0 #3b5998; }
+
+.social-colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 14px;
+  align-items: start;
+  margin-top: 12px;
+}
+.social-feed { min-width: 0; }
+.social-feed-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+}
+.social-feed-topo h2 { margin: 0; font-size: 13px; color: #3b5998; }
+.social-filtro select {
+  height: 26px;
+  border: 1px solid #ccd0d5;
+  background: #f6f7f9;
+  font-size: 11px;
+  padding: 0 4px;
+}
+.social-posts .grade-comandos,
+.social-posts #lista-comandos {
+  display: block !important;
+  width: auto !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  grid-template-columns: none !important;
+  gap: 0 !important;
+}
+.social-post {
+  position: relative;
+  display: block;
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  margin: 0 0 10px;
+  padding: 10px 14px;
+  font-size: 12px;
+  color: #1d2129;
+  cursor: pointer;
+}
+.social-post[hidden] { display: none !important; }
+.social-post:focus-visible { outline: 2px solid #3b5998; outline-offset: 2px; }
+.social-post-autor { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.social-post-avatar { width: 40px; height: 40px; object-fit: cover; border: 1px solid #d3d8e0; background: #fff; }
+.social-post-quem { display: flex; flex-direction: column; min-width: 0; }
+.social-post-quem strong { font-size: 12px; color: #3b5998; line-height: 1.2; }
+.social-post-quem small { font-size: 10px; color: #8899a6; }
+.social-post-texto { margin: 0 0 8px; font-size: 13px; line-height: 1.45; color: #1d2129; }
+.social-post-texto b { color: #3b5998; }
+.social-post-tag { margin: 0 0 8px; font-size: 11px; color: #8899a6; }
+.social-post-imagem {
+  margin: 0 -14px 8px;
+  background: #f2f2f2;
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+  overflow: hidden;
+}
+.social-post-imagem img { display: block; width: 100%; max-height: 460px; object-fit: contain; background: #f2f2f2; }
+.social-post-acoes {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid #e5e5e5;
+  padding-top: 7px;
+  margin-top: 4px;
+}
+.social-post-acoes button {
+  border: 0;
+  background: none;
+  padding: 2px 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: #3b5998;
+  cursor: pointer;
+}
+.social-post-acoes button:hover { text-decoration: underline; }
+.social-post-acoes button[aria-pressed="true"],
+.social-post-acoes button.curtido { color: #1d2129; }
+.social-post-contagem { margin-left: auto; font-size: 10px; color: #8899a6; }
+.social-fim { text-align: center; color: #8899a6; font-size: 11px; padding: 8px 0 4px; }
+
+.social-lateral { min-width: 0; }
+.social-cartao {
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: #1d2129;
+}
+.social-cartao h2 { margin: 0 0 8px; font-size: 12px; color: #3b5998; }
+.social-cartao p { margin: 0 0 8px; line-height: 1.45; }
+.social-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
+.social-lista li { display: flex; align-items: center; gap: 6px; }
+.social-link { color: #3b5998; font-weight: 700; margin-bottom: 0 !important; }
+.social-fotos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.social-foto {
+  padding: 0;
+  border: 0;
+  background: #e9ebee;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  cursor: pointer;
+}
+.social-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.social-amigos { display: flex; flex-wrap: wrap; gap: 8px; }
+.social-amigo { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; font-size: 10px; text-align: center; }
+.social-amigo i {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #3b5998;
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+  border-radius: 2px;
+}
+.social-trends { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.social-trends li { display: flex; flex-direction: column; }
+.social-trends button { border: 0; background: none; padding: 0; text-align: left; color: #3b5998; font-weight: 700; cursor: pointer; }
+.social-trends small { color: #8899a6; font-size: 10px; }
+
+.era-social-busca { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.era-social-busca input {
+  width: 190px;
+  max-width: 34vw;
+  border: 1px solid #29447e;
+  background: #fff;
+  padding: 4px 7px;
+  font-size: 11px;
+}
+.era-social-busca button {
+  border: 1px solid #29447e;
+  background: #e9ebee;
+  color: #1d2129;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* -- Permalink (ver mais) ------------------------------------------- */
+body.social-detalhe-aberto { overflow: hidden; }
+.social-detalhe {
+  position: fixed;
+  inset: 0;
+  z-index: 99998;
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  overflow: auto;
+  padding: 46px 14px 30px;
+}
+.social-detalhe-fundo { position: fixed; inset: 0; background: rgba(0, 0, 0, .68); }
+.social-detalhe-caixa {
+  position: relative;
+  z-index: 1;
+  width: min(560px, 100%);
+  margin: 0;
+  cursor: auto;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .45);
+  padding: 16px 18px 18px;
+}
+.social-detalhe-x {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  width: 26px;
+  height: 26px;
+  border: 0;
+  background: none;
+  color: #8899a6;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.social-detalhe-x:hover { color: #1d2129; }
+.social-detalhe-bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin: 10px 0;
+  padding: 7px 10px;
+  background: #f6f7f9;
+  border-left: 3px solid #3b5998;
+}
+.social-detalhe-bloco strong { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; color: #8899a6; }
+.social-detalhe-bloco code {
+  background: #fff;
+  border: 1px solid #d3d8e0;
+  padding: 4px 6px;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.social-detalhe-bloco span { font-size: 12px; }
+.social-detalhe-caixa .social-post-imagem { margin: 10px -18px; }
+.social-comentarios { margin-top: 14px; border-top: 1px solid #e5e5e5; padding-top: 10px; }
+.social-comentarios h3 { margin: 0 0 8px; font-size: 12px; color: #3b5998; }
+.social-comentarios-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.social-comentarios-lista li { background: #f6f7f9; padding: 6px 8px; font-size: 12px; line-height: 1.4; }
+.social-comentarios-lista strong { color: #3b5998; }
+.social-comentario-form { display: flex; gap: 6px; margin-top: 9px; }
+.social-comentario-form input { flex: 1; min-width: 0; border: 1px solid #ccd0d5; padding: 6px; font-size: 12px; }
+.social-comentario-form button { border: 0; background: #3b5998; color: #fff; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+
+/* -- Twitter 2012: perfil, timeline e permalink --------------------- */
+html[data-theme="twitter-2012"] .social-capa { border-color: #e1e8ed; }
+html[data-theme="twitter-2012"] .social-identidade {
+  border-color: #e1e8ed;
+  border-top: 0;
+  padding-bottom: 10px;
+}
+html[data-theme="twitter-2012"] .social-avatar { border-radius: 50%; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+html[data-theme="twitter-2012"] .social-quem h1 { font-size: 22px; color: #333; }
+html[data-theme="twitter-2012"] .social-handle { color: #999; }
+html[data-theme="twitter-2012"] .social-bio { color: #333; }
+html[data-theme="twitter-2012"] .social-acoes .social-seguir {
+  background: linear-gradient(#33bcef, #019ad2);
+  border: 1px solid #019ad2;
+  border-radius: 4px;
+  color: #fff;
+  text-shadow: 0 -1px 0 rgba(0, 0, 0, .2);
+}
+html[data-theme="twitter-2012"] .social-acoes .social-seguir[aria-pressed="true"] {
+  background: #fff;
+  color: #0084b4;
+  border-color: #0084b4;
+  text-shadow: none;
+}
+html[data-theme="twitter-2012"] .social-acoes button { border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-numeros { border-top-color: #e1e8ed; }
+html[data-theme="twitter-2012"] .social-numeros dt { color: #999; text-transform: none; letter-spacing: 0; font-size: 10px; }
+html[data-theme="twitter-2012"] .social-numeros dd { color: #0084b4; }
+html[data-theme="twitter-2012"] .social-abas { border-color: #e1e8ed; border-top: 0; }
+html[data-theme="twitter-2012"] .social-abas button { color: #0084b4; border-right-color: #e1e8ed; }
+html[data-theme="twitter-2012"] .social-abas button.ativo { background: #fff; color: #333; box-shadow: inset 0 -3px 0 #0084b4; }
+html[data-theme="twitter-2012"] .social-feed-topo {
+  border-color: #e1e8ed;
+  border-radius: 4px 4px 0 0;
+  margin-bottom: 0;
+}
+html[data-theme="twitter-2012"] .social-feed-topo h2 { color: #333; }
+html[data-theme="twitter-2012"] .social-posts .grade-comandos,
+html[data-theme="twitter-2012"] .social-posts #lista-comandos {
+  border: 1px solid #e1e8ed !important;
+  border-top: 0 !important;
+  background: #fff !important;
+  border-radius: 0 0 4px 4px;
+}
+html[data-theme="twitter-2012"] .social-post {
+  border: 0;
+  border-bottom: 1px solid #e1e8ed;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 0;
+}
+html[data-theme="twitter-2012"] .social-post:last-child { border-bottom: 0; }
+html[data-theme="twitter-2012"] .social-post-autor { align-items: flex-start; }
+html[data-theme="twitter-2012"] .social-post-avatar { width: 48px; height: 48px; border: 0; border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-post-quem { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px; }
+html[data-theme="twitter-2012"] .social-post-quem strong { color: #333; font-size: 13px; }
+html[data-theme="twitter-2012"] .social-post-quem small { color: #999; }
+html[data-theme="twitter-2012"] .social-post-texto { font-size: 14px; line-height: 1.4; color: #333; }
+html[data-theme="twitter-2012"] .social-post-texto b { color: #0084b4; font-weight: 700; }
+html[data-theme="twitter-2012"] .social-post-tag { color: #0084b4; }
+html[data-theme="twitter-2012"] .social-post-imagem { margin: 8px -12px; border-color: #e1e8ed; background: #f5f8fa; }
+html[data-theme="twitter-2012"] .social-post-imagem img { max-height: 420px; background: #f5f8fa; border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-post-acoes { border-top: 0; padding-top: 6px; gap: 18px; }
+html[data-theme="twitter-2012"] .social-post-acoes button { color: #8899a6; font-weight: 400; font-size: 12px; }
+html[data-theme="twitter-2012"] .social-post-acoes button:hover { color: #0084b4; text-decoration: none; }
+html[data-theme="twitter-2012"] .social-post-contagem { color: #999; }
+html[data-theme="twitter-2012"] .social-fim { border: 1px solid #e1e8ed; border-top: 0; background: #fff; margin: 0; padding: 10px; }
+html[data-theme="twitter-2012"] .social-cartao { border-color: #e1e8ed; border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-cartao h2 { color: #333; }
+html[data-theme="twitter-2012"] .social-link,
+html[data-theme="twitter-2012"] .social-trends button { color: #0084b4; }
+html[data-theme="twitter-2012"] .social-amigo i { border-radius: 4px; background: #0084b4; }
+html[data-theme="twitter-2012"] .era-social-busca input { border-color: #0079a6; border-radius: 3px; }
+html[data-theme="twitter-2012"] .era-social-busca button {
+  border-color: #0079a6;
+  background: linear-gradient(#33bcef, #019ad2);
+  color: #fff;
+  border-radius: 3px;
+}
+html[data-theme="twitter-2012"] .social-detalhe-caixa { width: min(590px, 100%); border: 1px solid #e1e8ed; border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-detalhe-bloco { background: #f5f8fa; border-left-color: #0084b4; }
+html[data-theme="twitter-2012"] .social-detalhe-bloco code { border-color: #e1e8ed; }
+html[data-theme="twitter-2012"] .social-detalhe-caixa .social-post-imagem { margin: 10px -18px; }
+html[data-theme="twitter-2012"] .social-comentarios { border-top-color: #e1e8ed; }
+html[data-theme="twitter-2012"] .social-comentarios h3 { color: #333; }
+html[data-theme="twitter-2012"] .social-comentarios-lista li { background: #f5f8fa; }
+html[data-theme="twitter-2012"] .social-comentarios-lista strong { color: #0084b4; }
+html[data-theme="twitter-2012"] .social-comentario-form button { background: linear-gradient(#33bcef, #019ad2); border: 1px solid #019ad2; border-radius: 3px; }
+
+@media (max-width: 820px) {
+  html[data-theme="facebook"] #pagina-comandos .janela-corpo,
+  html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo { width: 100% !important; max-width: 100% !important; padding: 0 8px 24px !important; }
+  .social-colunas { grid-template-columns: 1fr; }
+  .social-identidade { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; padding: 0 12px 10px; }
+  .social-avatar { width: 96px; height: 96px; margin-top: -48px; }
+  .social-acoes { grid-column: 1 / -1; padding-top: 0; }
+  .social-numeros { grid-column: 1 / -1; gap: 18px; }
+  .social-capa { height: 140px; }
+  .era-social-busca { width: 100%; margin: 8px 0 0; }
+  .era-social-busca input { width: 100%; max-width: none; }
+}
+
+/* Topbar flexivel e pagina social em coluna unica (a regra antiga do
+   Twitter usava grid de conteudo + lado). */
+html[data-theme="twitter-2012"] .topo,
+html[data-theme="facebook"] .topo {
+  display: flex !important;
+  align-items: center;
+  height: auto;
+  min-height: 40px;
+  padding-right: 12px;
+}
+html[data-theme="twitter-2012"] .abas,
+html[data-theme="facebook"] .abas { display: none !important; }
+html[data-theme="twitter-2012"] #pagina-comandos .janela-corpo {
+  display: block !important;
+}
+
+/* Compositor de publicacao (Tweetar / Mensagem) */
+.social-compositor-form { display: grid; gap: 8px; }
+.social-compositor-form textarea {
+  width: 100%;
+  resize: vertical;
+  border: 1px solid #ccd0d5;
+  padding: 8px;
+  font: inherit;
+  font-size: 13px;
+  color: #1d2129;
+}
+.social-compositor-acoes { display: flex; align-items: center; gap: 10px; }
+.social-compositor-contagem { margin-right: auto; font-size: 10px; color: #8899a6; }
+.social-compositor-acoes button {
+  border: 0;
+  background: #3b5998;
+  color: #fff;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="twitter-2012"] .social-compositor-form textarea { border-color: #e1e8ed; border-radius: 4px; }
+html[data-theme="twitter-2012"] .social-compositor-acoes button {
+  background: linear-gradient(#33bcef, #019ad2);
+  border: 1px solid #019ad2;
+  border-radius: 3px;
+}

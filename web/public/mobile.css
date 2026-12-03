@@ -285,4 +285,40 @@
   /* Google 1999: abas em faixa, logo e busca abaixo */
   html[data-theme="google-1999"] .topo { padding: 0; }
   html[data-theme="google-1999"] .abas { padding-left: 8px; }
+
+  /* Facebook e Twitter: a página social tem abas próprias; o topo
+     fica só com a marca e a busca em uma linha inteira. */
+  html[data-theme="facebook"] .abas,
+  html[data-theme="twitter-2012"] .abas { display: none !important; }
+  html[data-theme="facebook"] .topo,
+  html[data-theme="twitter-2012"] .topo {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    height: auto !important;
+    min-height: 0;
+    padding: 6px 10px 8px !important;
+  }
+  html[data-theme="facebook"] .topo-marca,
+  html[data-theme="twitter-2012"] .topo-marca {
+    position: static !important;
+    height: auto;
+    min-height: 0;
+    flex: 0 0 auto;
+  }
+  html[data-theme="facebook"] .era-social-busca,
+  html[data-theme="twitter-2012"] .era-social-busca {
+    flex: 1 1 100%;
+    order: 4;
+    width: 100%;
+    margin: 0;
+  }
+  html[data-theme="facebook"] .era-social-busca input,
+  html[data-theme="twitter-2012"] .era-social-busca input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
 }
