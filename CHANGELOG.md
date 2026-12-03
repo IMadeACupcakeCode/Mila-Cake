@@ -32,10 +32,10 @@
 - **Discord** — Divulgação de servidores sem limites (sem cooldown abusivo)
 - **Sem limitações da Loritta** — Sem limite de canais/servidores configurados, sem restrição por plano
 
-### 🎨 Temas Windows 98 / 7 / DDTANK
+### 🎨 Temas Windows 98 / 7 / Vista
 
 - Estilos específicos para os novos fieldsets `tipo-config` em todos os temas
-- Preview de notificação estilizado por tema (Win98: janelas 3D; DDTANK: neon rosa/amarelo)
+- Preview de notificação estilizado por tema (Win98: janelas 3D; Win7: glow Aero Glass; Vista: orbe translúcido)
 - Badges coloridos por tipo (Vídeo=vermelho, Live=laranja, Shorts=rosa) na lista de canais
 
 ### 🔊 Sons imersivos por tema (Web Audio)
@@ -44,13 +44,13 @@
 - **Perfil sonoro próprio por tema**:
   - **Windows 98** — inicialização com pad harmônico (homenagem ao "The Microsoft Sound"), cliques quadrados curtos e "ding" de notificação
   - **Windows 7** — acorde maior ascendente estilo Aero Glass, cliques suaves
-  - **DDTANK** — power-up em arpejo quadrado, cliques explosivos, notificação estilo moeda
+  - **Vista** — notificação com som de logon do Aero, cliques com reverberação
   - **Facebook** — pops discretos
   - **Google+** — plucks em triângulo
   - **Skype** — notificação com o padrão de toque "da-dum" clássico
 - **Eventos sonoros**: inicialização do tema (toca no primeiro gesto do usuário, respeitando políticas de autoplay), navegação entre páginas, cliques em botões, toasts (sucesso/erro/info)
 - **Botão 🔊/🔇 no topo** para ligar/desligar, persistido em `localStorage` (`mila-som`)
-- Botão estilizado por tema: 3D beveled no Win98, glow aero no Win7, neon pulsante no DDTANK
+- Botão estilizado por tema: 3D beveled no Win98, glow aero no Win7, brilho translúcido no Vista
 - Cache-busting atualizado (`styles.css?v=5`, `app.js?v=5`)
 
 ## 2026-10-23 — Guerra de Cartas + Mila Arcade

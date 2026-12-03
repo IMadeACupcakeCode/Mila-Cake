@@ -1,0 +1,288 @@
+/* web/public/mobile.css — shell de celular.
+   No desktop o site continua com desktop, janelas e taskbar. Até 760px ele
+   vira uma página de app: cabeçalho compacto, abas roláveis e conteúdo em
+   coluna única. Carregado depois de era.css para vencer as regras de cromo. */
+
+@media (max-width: 760px) {
+  html[data-theme] {
+    scrollbar-gutter: stable;
+  }
+  html[data-theme] body {
+    overflow-x: hidden;
+    overflow-y: auto;
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  /* Abas: uma faixa horizontal, sem quebrar linha */
+  html[data-theme] .abas {
+    order: 3;
+    width: 100%;
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 2px 12px 4px 0;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  html[data-theme] .abas::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+  html[data-theme] .aba {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 8px 10px;
+    white-space: nowrap;
+    scroll-snap-align: start;
+  }
+
+  /* O menu Arquivo/Editar é enfeite de janela; no celular só ocupa altura */
+  html[data-theme] .menu-janela { display: none !important; }
+
+  /* Sistema: o topo vira o cabeçalho do celular */
+  html[data-theme="win98"] .topo,
+  html[data-theme="xp"] .topo {
+    position: sticky !important;
+    top: 0;
+    left: auto !important;
+    z-index: 90;
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 6px 10px !important;
+    overflow: visible !important;
+    clip: auto !important;
+    white-space: normal !important;
+    border: 0 !important;
+    border-bottom: 1px solid rgba(0, 0, 0, .35) !important;
+  }
+  html[data-theme="win98"] .topo {
+    background: #c0c0c0 !important;
+    border-bottom: 2px solid !important;
+    border-color: #fff #808080 #808080 #fff !important;
+    font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  }
+  html[data-theme="xp"] .topo {
+    background: linear-gradient(180deg, rgba(32, 88, 150, .97), rgba(8, 35, 70, .98)) !important;
+    color: #fff;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+  }
+  html[data-theme] .topo-marca { gap: 8px; min-width: 0; }
+  html[data-theme] .topo-marca .logo { width: 28px; height: 28px; }
+  html[data-theme] .topo-marca strong { font-size: 15px; }
+  html[data-theme] .topo-sub { display: none; }
+  html[data-theme] .menu-barra { display: none !important; }
+  html[data-theme] .topo-status { display: none !important; }
+
+  html[data-theme="xp"] .topo-marca strong { color: #fff; }
+  html[data-theme="xp"] .aba {
+    border: 1px solid rgba(255, 255, 255, .28) !important;
+    border-radius: 4px;
+    background: rgba(255, 255, 255, .10);
+    color: #eaf4ff !important;
+  }
+  html[data-theme="xp"] .aba.ativa {
+    background: #fff !important;
+    color: #14507f !important;
+    border-color: #fff !important;
+  }
+
+  /* Fora o desktop, a taskbar e o menu Iniciar */
+  html[data-theme="win98"] .desktop-icones,
+  html[data-theme="xp"] .desktop-icones,
+  html[data-theme="win98"] .rodape,
+  html[data-theme="xp"] .rodape,
+  html[data-theme="win98"] .menu-iniciar,
+  html[data-theme="xp"] .menu-iniciar { display: none !important; }
+
+  /* Área de trabalho vira o fluxo normal da página */
+  html[data-theme="win98"] .area-trabalho,
+  html[data-theme="xp"] .area-trabalho {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 8px !important;
+    display: block !important;
+    overflow: visible !important;
+  }
+
+  html[data-theme="win98"] .pagina,
+  html[data-theme="xp"] .pagina {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  html[data-theme="win98"] .janela,
+  html[data-theme="xp"] .janela {
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    height: auto !important;
+    min-height: 62dvh;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+  html[data-theme="win98"] .janela { padding: 3px !important; }
+  html[data-theme="xp"] .janela { border-radius: 4px !important; }
+
+  html[data-theme="win98"] .janela-corpo,
+  html[data-theme="xp"] .janela-corpo {
+    flex: 0 0 auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    padding: 10px !important;
+    overflow: visible !important;
+  }
+  html[data-theme="win98"] .barra-status,
+  html[data-theme="xp"] .barra-status { display: none !important; }
+
+  /* Lista de comandos do 98 vira uma lista de nomes, sem 4 colunas */
+  html[data-theme="win98"] .comando-card {
+    grid-template-columns: 20px minmax(0, 1fr) !important;
+  }
+  html[data-theme="win98"] .comando-card > p,
+  html[data-theme="win98"] .comando-card::after { display: none !important; }
+  html[data-theme="win98"] .comando-card h2 { white-space: normal; }
+
+  /* Nada de largura fixa estourando a tela */
+  html[data-theme] .janela-corpo,
+  html[data-theme] .grade-cartoes,
+  html[data-theme] .grade-comandos,
+  html[data-theme] .divulgar-painel,
+  html[data-theme] .perfil-criadora { min-width: 0; }
+  html[data-theme] .perfil-criadora { grid-template-columns: 72px minmax(0, 1fr); gap: 12px; padding: 12px; }
+  html[data-theme] .criadora-avatar { width: 64px; height: 64px; }
+  html[data-theme] .criadora-avatar img { width: 52px; height: 52px; }
+
+  html[data-theme] .divulgar-tabs { flex-wrap: wrap !important; overflow: visible !important; }
+  html[data-theme] .divulgar-tab { flex: 1 1 calc(50% - 4px); min-height: 40px; }
+  html[data-theme] .divulgacao-form { padding: 12px; }
+  html[data-theme] .divulgacao-form-inner { min-width: 0; }
+  html[data-theme] .campo-grupo input:not([type="checkbox"]):not([type="radio"]),
+  html[data-theme] .campo-grupo select,
+  html[data-theme] .campo-grupo textarea { width: 100%; box-sizing: border-box; }
+
+  /* Checkbox de verdade, não um quadrado de 80px */
+  html[data-theme] .checkbox-grupo { display: grid; gap: 10px; }
+  html[data-theme] .checkbox-grupo label {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-weight: 400;
+  }
+  html[data-theme] .checkbox-grupo input[type="checkbox"] {
+    flex: 0 0 auto;
+    width: 20px !important;
+    height: 20px !important;
+    min-height: 0 !important;
+    padding: 0 !important;
+    margin: 0;
+  }
+
+  /* Filtros de comando empilhados */
+  html[data-theme] .filtros-comandos {
+    display: grid !important;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    align-items: stretch;
+  }
+  html[data-theme] .filtros-comandos input,
+  html[data-theme] .filtros-comandos select { width: 100%; box-sizing: border-box; }
+
+  /* Ranking: nome encolhe, barra sai, valor quebra em vez de estourar */
+  html[data-theme] .ranking li { min-width: 0; gap: 8px; }
+  html[data-theme] .ranking .nome { min-width: 0; flex: 1 1 auto; }
+  html[data-theme] .ranking .barra { display: none; }
+  html[data-theme] .ranking .valor { flex: 0 0 auto; }
+  html[data-theme] .ranking .valor-infinito {
+    max-width: 55%;
+    min-width: 0;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+  }
+
+  html[data-theme] .grade-cartoes { grid-template-columns: 1fr !important; }
+  html[data-theme] .acoes-criadora { flex-wrap: wrap; }
+  html[data-theme] .acoes-criadora .botao { flex: 1 1 auto; justify-content: center; }
+
+  /* Tabelas e listas longas podem rolar dentro do próprio bloco */
+  html[data-theme] .tabela-scroll { overflow-x: auto; }
+
+  /* O popup de visual cabe na tela */
+  html[data-theme] .popup-caixa { width: min(560px, 100%); padding: 14px; }
+  html[data-theme] .popup-grade { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  html[data-theme] .popup-grade:has(> .visual-grupo:nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme] .popup-grade:has(> .visual-grupo:only-child) { grid-template-columns: minmax(0, 1fr); }
+  html[data-theme] .visual-opcao { min-width: 0; padding: 8px; }
+
+  /* Botão de visual — visível e acessível no mobile, acima de taskbars/menus */
+  html[data-theme] .botao-secreto {
+    position: fixed !important;
+    bottom: 16px !important;
+    right: 16px !important;
+    z-index: 10000 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 10px 14px !important;
+    opacity: 1 !important;
+    font-size: 13px !important;
+    border-radius: 10px !important;
+  }
+
+  /* ── Cabeçalhos de época que posicionam por absoluto no desktop ───────
+     No celular eles viram uma coluna: marca, busca, abas. */
+
+  /* YouTube 2008 */
+  html[data-theme="youtube-2008"] .topo {
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 6px 10px 0;
+  }
+  html[data-theme="youtube-2008"] .topo-marca { min-height: 0; padding: 0; }
+  html[data-theme="youtube-2008"] .topo-marca strong {
+    width: 92px;
+    height: 44px;
+    background-size: 92px 44px;
+  }
+  html[data-theme="youtube-2008"] .abas {
+    order: 2;
+    padding-left: 0;
+    margin: 0;
+  }
+  html[data-theme="youtube-2008"] .era-yt-busca {
+    order: 3;
+    width: 100% !important;
+    margin: 6px 0 8px;
+    gap: 4px;
+    box-sizing: border-box;
+  }
+  html[data-theme="youtube-2008"] .era-yt-busca input {
+    flex: 1 1 auto;
+    width: auto;
+    min-width: 0;
+  }
+  html[data-theme="youtube-2008"] .era-yt-busca select,
+  html[data-theme="youtube-2008"] .era-yt-busca button { flex: 0 0 auto; }
+  html[data-theme="youtube-2008"] .era-yt-upload { display: none !important; }
+
+  /* Google 1999: abas em faixa, logo e busca abaixo */
+  html[data-theme="google-1999"] .topo { padding: 0; }
+  html[data-theme="google-1999"] .abas { padding-left: 8px; }
+}

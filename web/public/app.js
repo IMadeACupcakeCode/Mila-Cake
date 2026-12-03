@@ -46,7 +46,7 @@
   // de skins de site (header próprio). `epoca` alimenta o selo de época no rodapé.
   const TEMAS = {
     win98: {
-      ...TEMA_BASE, tipo: 'sistema', epoca: '1998',
+      ...TEMA_BASE, tipo: 'sistema', epoca: '1998', pronta: true,
       nome: 'Windows 98', cores: ['#008080', '#000080', '#c0c0c0', '#ffffff'],
       desc: 'Cinza 3D, barra de tarefas e janelas quadradas.',
       marca: 'Windows 98', subtitulo: 'Mila · Iniciar', titulo: 'Mila | Windows 98', corNavegador: '#000080',
@@ -74,7 +74,7 @@
       tituloPaginas: { ...TITULOS_BASE, ranking: 'Destaques do Sistema', loja: 'Painel de Controle', carteira: 'Meu Computador', criadora: 'Criador do Sistema', referencias: 'Sobre o Sistema' },
     },
     'google-1999': {
-      ...TEMA_BASE, tipo: 'site', epoca: '1999',
+      ...TEMA_BASE, tipo: 'site', epoca: '1999', pronta: true,
       nome: 'Google 1999', cores: ['#ffffff', '#0000cc', '#008000', '#dddddd'],
       desc: 'Busca branca, logo colorido e SERP clássica.',
       marca: 'Google', subtitulo: 'Pesquisa a web', titulo: 'Google', corNavegador: '#ffffff',
@@ -280,7 +280,7 @@
   };
 
   // Duas aberturas por era. Os pares vêm das páginas capturadas com REA:
-  // login/cadastro, busca/resultados, pins, timeline, UAC e portais de jogos.
+  // login/cadastro, busca/resultados, pins, timeline e portais de jogos.
   const ABERTURAS = {
     win98: [
       { rotulo: 'Área de trabalho desenhada', marca: 'Windows 98', sub: 'Área de trabalho', linhas: ['Meu Computador', 'Mila-Cake', 'Lixeira'], estilo: 'desktop' },
@@ -560,6 +560,7 @@
     atualizarFavicon(identidade);
     prepararChromeSistema(tema);
     prepararChromeSite(tema);
+    if (catalogoComandos.length) renderizarComandos();
     sincronizarTarefas();
     atualizarTituloPagina();
     $$('.aba').forEach((aba) => {
@@ -675,8 +676,10 @@
     const grade = $('#popup-grade');
     if (!grade) return;
 
+    // O seletor mostra só skins prontas. As demais continuam em TEMAS e podem
+    // ser abertas direto por ?theme=<id> durante o desenvolvimento.
     grade.innerHTML = GRUPOS_VISUAIS.map((grupo) => {
-      const botoes = grupo.ids.filter(temaValido).map((id) => {
+      const botoes = grupo.ids.filter((id) => temaValido(id) && TEMAS[id].pronta).map((id) => {
         const tema = TEMAS[id];
         const ativo = id === estado.tema;
         return `
@@ -687,7 +690,7 @@
           </button>
         `;
       }).join('');
-      return `<div class="visual-grupo"><h3>${escapar(grupo.rotulo)}</h3><div class="visual-grade">${botoes}</div></div>`;
+      return botoes ? `<div class="visual-grupo"><h3>${escapar(grupo.rotulo)}</h3><div class="visual-grade">${botoes}</div></div>` : '';
     }).join('');
 
     grade.querySelectorAll('.visual-opcao').forEach((btn) => {
@@ -769,6 +772,7 @@
           <input id="hud-go-busca" type="text" name="q" autocomplete="off">
           <button type="submit">Pesquisa Google</button>
           <button type="submit" data-era-acao="go-sorte">Estou com sorte</button>
+          <button type="button" data-era-acao="era-skin" data-era-skin="win98">Skin Win98</button>
         </form>
         <div class="hud-log hud-serp" role="log" aria-live="polite"><p>Digite um comando e pressione Pesquisa Google.</p></div>
       </div>`;
@@ -1023,6 +1027,10 @@
         const alvo = hud.querySelector('[data-era-form="go-busca"] input');
         if (alvo) alvo.value = '';
       }
+      if (acao === 'era-skin') {
+        const skin = botao.dataset.eraSkin || botao.getAttribute('data-era-skin');
+        if (skin) trocarTema(skin);
+      }
     });
 
     hud.addEventListener('submit', async (evento) => {
@@ -1250,6 +1258,13 @@
       grade.after(nav);
     }
     $('#contagem-comandos').textContent = `${filtrados.length} de ${catalogoComandos.length} comandos`;
+
+    const dica = $('#era-google-dica');
+    if (dica) {
+      const de = filtrados.length ? inicio + 1 : 0;
+      const ate = visiveis.length ? inicio + visiveis.length : 0;
+      dica.textContent = `Manual de comandos da Mila · resultados ${de} a ${ate} de ${filtrados.length}`;
+    }
   }
 
   async function carregarComandos() {
@@ -2150,6 +2165,7 @@
 
   // ── Cromo das skins de sistema ─────────────────────────────────────
   const TEMAS_SISTEMA = ['win98', 'win7', 'vista'];
+  let menuIniciarLigado = false;
   const ICONES_PAGINA = {
     computador: 'carteira', mila: 'comandos', musica: 'ranking',
     documentos: 'loja', lixeira: 'referencias',
@@ -2265,21 +2281,17 @@
       novo.className = 'menu-iniciar';
       novo.id = 'menu-iniciar';
       novo.hidden = true;
-      novo.innerHTML = '<strong>Windows</strong>' + Object.entries(PAGINAS)
+      novo.innerHTML = '<strong>Windows 98</strong>' + Object.entries(PAGINAS)
         .map(([nome, rota]) => `<button type="button" data-pagina="${nome}">${escapar(ABAS_BASE[nome] || nome)}</button>`)
         .join('');
       document.body.appendChild(novo);
       novo.addEventListener('click', (evento) => {
         const btn = evento.target.closest('[data-pagina]');
         if (!btn) return;
-        const pagina = btn.dataset.pagina;
-        const abrir = () => {
-          abrirPagina(pagina);
-          Som.tocar('click');
-        };
-        if (tema === 'vista' && (pagina === 'loja' || pagina === 'referencias')) pedirUacVista(abrir);
-        else abrir();
+        abrirPagina(btn.dataset.pagina);
+        Som.tocar('click');
         novo.hidden = true;
+        $('.iniciar')?.setAttribute('aria-expanded', 'false');
       });
     }
 
@@ -2295,6 +2307,27 @@
       });
     }
 
+    if (ehSistema && !menuIniciarLigado) {
+      menuIniciarLigado = true;
+      document.addEventListener('click', (evento) => {
+        const atual = $('#menu-iniciar');
+        const botao = $('.iniciar');
+        if (!atual || atual.hidden) return;
+        if (atual.contains(evento.target) || botao?.contains(evento.target)) return;
+        atual.hidden = true;
+        botao?.setAttribute('aria-expanded', 'false');
+      });
+      document.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Escape') return;
+        const atual = $('#menu-iniciar');
+        if (!atual || atual.hidden) return;
+        atual.hidden = true;
+        const botao = $('.iniciar');
+        botao?.setAttribute('aria-expanded', 'false');
+        botao?.focus();
+      });
+    }
+
     $$('.icone-atalho').forEach((icone) => {
       if (icone.dataset.ligado) return;
       icone.dataset.ligado = '1';
@@ -2304,13 +2337,14 @@
         icone.classList.add('selecionado');
       });
       icone.addEventListener('dblclick', () => {
-        const pagina = ICONES_PAGINA[icone.dataset.icone] || 'comandos';
-        const abrir = () => {
-          abrirPagina(pagina);
+        const tipo = icone.dataset.icone;
+        if (tipo === 'visual') {
+          abrirPopup();
           Som.tocar('click');
-        };
-        if (tema === 'vista' && (pagina === 'loja' || pagina === 'referencias')) pedirUacVista(abrir);
-        else abrir();
+          return;
+        }
+        abrirPagina(ICONES_PAGINA[tipo] || 'comandos');
+        Som.tocar('click');
       });
     });
 
@@ -2333,8 +2367,6 @@
 
   const CARREGAMENTOS = {
     'win98': ['Mila OS 98', 'Iniciando o Mila...', '100%'],
-    'win7': ['Mila OS 7', 'Iniciando...', ''],
-    'vista': ['Mila OS Vista', 'Carregando...', ''],
     'google-1999': ['', 'Carregando...', ''],
     'youtube-2008': ['', 'Carregando...', ''],
     'twitter-2012': ['', '', ''],
@@ -2397,15 +2429,21 @@
       const botoes = marcarWidget(document.createElement('div'));
       botoes.className = 'era-google-botoes';
       botoes.innerHTML = '<button type="button">Pesquisa Google</button>'
-        + '<button type="button" data-era-sorte="1">Sinto sorte</button>';
+        + '<button type="button" data-era-sorte="1">Sinto sorte</button>'
+        + '<button type="button" data-era-skin="win98">Win98</button>';
       filtros?.after(botoes);
       const dica = marcarWidget(document.createElement('p'));
+      dica.id = 'era-google-dica';
       dica.className = 'era-google-dica';
-      dica.textContent = 'Manual de comandos da Mila · resultados 1 a ' + catalogoComandos.length;
+      dica.textContent = 'Carregando resultados…';
       botoes.after(dica);
       botoes.addEventListener('click', (evento) => {
         const alvo = evento.target.closest('button');
         if (!alvo) return;
+        if (alvo.hasAttribute('data-era-skin')) {
+          trocarTema(alvo.dataset.eraSkin);
+          return;
+        }
         filtrarPelaEra(alvo.hasAttribute('data-era-sorte') ? '' : ($('#busca-comandos')?.value || '').trim());
       });
     }
@@ -2667,7 +2705,7 @@
 
   function iniciar() {
     let inicial = TEMA_PADRAO;
-    // Permite sobrepor tema pela URL: ?theme=win7, ?theme=youtube-2008, etc.
+    // Permite sobrepor tema pela URL: ?theme=facebook, ?theme=youtube-2008, etc.
     try {
       const urlTheme = new URLSearchParams(window.location.search).get('theme');
       if (temaValido(urlTheme)) inicial = urlTheme;

@@ -29,7 +29,7 @@ function configPadrao() {
     canalTicketFixo: null,
     canalLogs: null,
     tts: { idioma: 'pt-BR', perfil: 'padrao', voz: '', dizerNome: false },
-    // Tema visual da Economia (win7 | hangouts | gplus | skype | facebook | ddtank)
+    // Tema visual da Economia (win7 | hangouts | gplus | skype | facebook)
     temaEconomia: TEMA_PADRAO,
   };
 }

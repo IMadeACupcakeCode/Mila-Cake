@@ -18,14 +18,6 @@ const TEMAS = {
     abas: { comandos: 'Manual', ranking: 'Destaques', loja: 'Loja', carteira: 'Perfil', pokemon: 'Pokémon', divulgar: 'Divulgar', criadora: 'Criador', referencias: 'Sobre' },
     rodape: 'Mila · Windows 7', tituloRanking: 'Destaques do Sistema', tituloLoja: 'Painel de Controle', tituloPerfil: 'Meu Computador'
   },
-  ddtank: {
-    nome: 'DDTANK', emoji: '💣', cores: ['#1a0a2e', '#ff3366', '#ffcc00', '#00ffcc'],
-    desc: 'Estilo jogo de artilharia, explosões, ângulos.',
-    marca: 'DDTANK', subtitulo: 'Mila · Batalha', titulo: 'Mila | DDTANK',
-    corNavegador: '#1a0a2e',
-    abas: { comandos: 'Manual', ranking: 'Destaques', loja: 'Loja', carteira: 'Perfil', pokemon: 'Pokémon', divulgar: 'Divulgar', criadora: 'Criador', referencias: 'Sobre' },
-    rodape: 'Mila · DDTANK', tituloRanking: 'Ranking de Artilheiros', tituloLoja: 'Arsenal', tituloPerfil: 'Quartel General'
-  },
   facebook: {
     nome: 'Facebook', emoji: '📘', cores: ['#3b5998', '#4e69a2', '#e9ebee', '#ffffff'],
     desc: 'Feed, páginas e comunidade.',

@@ -1,0 +1,2581 @@
+/* web/public/era.css — cromo real de época
+   Carregado depois de styles.css e v2.css.
+   Regra: o layout é o da época, não um card moderno com borda pintada.
+   P1–P8 em work/contrato-skins.md. */
+
+/* ═══════════════════════════════════════════════════════════════════
+   0. BASE — o que nunca aparece em skin de site
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme] body { margin: 0; }
+html[data-theme] .pagina.ativa { animation: none !important; }
+body.era-carregando { overflow: hidden; }
+html[data-theme] .skip-link {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+html[data-theme] .skip-link:focus {
+  position: fixed !important;
+  top: 4px; left: 4px;
+  width: auto; height: auto;
+  padding: 6px 10px; margin: 0;
+  clip: auto; overflow: visible;
+  z-index: 99999;
+}
+
+html[data-theme] .botao-secreto { display: block !important; }
+
+/* As páginas reais voltam a ser o conteúdo. O painel lateral de "ferramentas
+   da era" era o anti-padrão: cromo de época em volta de um site moderno. */
+html[data-theme="google-1999"] .era-hud,
+html[data-theme="youtube-2008"] .era-hud,
+html[data-theme="twitter-2012"] .era-hud,
+html[data-theme="cn-2000s"] .era-hud,
+html[data-theme="animaljam"] .era-hud,
+html[data-theme="facebook"] .era-hud,
+html[data-theme="mediafire"] .era-hud,
+html[data-theme="fourshared"] .era-hud { display: none !important; }
+
+/* Atalhos de desktop só existem nas skins de sistema (win98/xp). */
+html[data-theme]:not([data-theme="win98"]):not([data-theme="xp"]) .desktop-icones { display: none !important; }
+
+html[data-theme="google-1999"] .area-trabalho,
+html[data-theme="youtube-2008"] .area-trabalho,
+html[data-theme="twitter-2012"] .area-trabalho,
+html[data-theme="cn-2000s"] .area-trabalho,
+html[data-theme="animaljam"] .area-trabalho,
+html[data-theme="facebook"] .area-trabalho,
+html[data-theme="mediafire"] .area-trabalho,
+html[data-theme="fourshared"] .area-trabalho {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0;
+}
+
+/* Sem moldura de janela em skin de site. A página É o site. */
+html[data-theme="google-1999"] .janela,
+html[data-theme="cn-2000s"] .janela,
+html[data-theme="animaljam"] .janela,
+html[data-theme="facebook"] .janela,
+html[data-theme="mediafire"] .janela,
+html[data-theme="fourshared"] .janela {
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  overflow: visible !important;
+  animation: none !important;
+}
+html[data-theme="cn-2000s"] .barra-janela,
+html[data-theme="animaljam"] .barra-janela,
+html[data-theme="facebook"] .barra-janela,
+html[data-theme="mediafire"] .barra-janela,
+html[data-theme="fourshared"] .barra-janela,
+html[data-theme="google-1999"] .menu-janela,
+html[data-theme="youtube-2008"] .menu-janela,
+html[data-theme="twitter-2012"] .menu-janela,
+html[data-theme="cn-2000s"] .menu-janela,
+html[data-theme="animaljam"] .menu-janela,
+html[data-theme="facebook"] .menu-janela,
+html[data-theme="mediafire"] .menu-janela,
+html[data-theme="fourshared"] .menu-janela,
+html[data-theme="google-1999"] .janela-controles,
+html[data-theme="youtube-2008"] .janela-controles,
+html[data-theme="twitter-2012"] .janela-controles,
+html[data-theme="cn-2000s"] .janela-controles,
+html[data-theme="animaljam"] .janela-controles,
+html[data-theme="facebook"] .janela-controles,
+html[data-theme="mediafire"] .janela-controles,
+html[data-theme="fourshared"] .janela-controles,
+html[data-theme="google-1999"] .barra-status,
+html[data-theme="youtube-2008"] .barra-status,
+html[data-theme="twitter-2012"] .barra-status,
+html[data-theme="cn-2000s"] .barra-status,
+html[data-theme="animaljam"] .barra-status,
+html[data-theme="facebook"] .barra-status,
+html[data-theme="mediafire"] .barra-status,
+html[data-theme="fourshared"] .barra-status { display: none !important; }
+
+/* O rodapé do Mila OS vira o rodapé do site. Nada de taskbar falsa. */
+html[data-theme="cn-2000s"] .rodape,
+html[data-theme="animaljam"] .rodape,
+html[data-theme="facebook"] .rodape,
+html[data-theme="mediafire"] .rodape,
+html[data-theme="fourshared"] .rodape {
+  position: static;
+  display: block !important;
+  height: auto;
+  min-height: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html[data-theme="google-1999"] .rodape .tarefas,
+html[data-theme="youtube-2008"] .rodape .tarefas,
+html[data-theme="twitter-2012"] .rodape .tarefas,
+html[data-theme="cn-2000s"] .rodape .tarefas,
+html[data-theme="animaljam"] .rodape .tarefas,
+html[data-theme="facebook"] .rodape .tarefas,
+html[data-theme="mediafire"] .rodape .tarefas,
+html[data-theme="fourshared"] .rodape .tarefas,
+html[data-theme="google-1999"] .rodape .iniciar,
+html[data-theme="youtube-2008"] .rodape .iniciar,
+html[data-theme="twitter-2012"] .rodape .iniciar,
+html[data-theme="cn-2000s"] .rodape .iniciar,
+html[data-theme="animaljam"] .rodape .iniciar,
+html[data-theme="facebook"] .rodape .iniciar,
+html[data-theme="mediafire"] .rodape .iniciar,
+html[data-theme="fourshared"] .rodape .iniciar,
+html[data-theme="google-1999"] .rodape .bandeja,
+html[data-theme="youtube-2008"] .rodape .bandeja,
+html[data-theme="twitter-2012"] .rodape .bandeja,
+html[data-theme="cn-2000s"] .rodape .bandeja,
+html[data-theme="animaljam"] .rodape .bandeja,
+html[data-theme="facebook"] .rodape .bandeja,
+html[data-theme="mediafire"] .rodape .bandeja,
+html[data-theme="fourshared"] .rodape .bandeja { display: none !important; }
+html[data-theme="google-1999"] .rodape .rodape-meio,
+html[data-theme="youtube-2008"] .rodape .rodape-meio,
+html[data-theme="twitter-2012"] .rodape .rodape-meio,
+html[data-theme="cn-2000s"] .rodape .rodape-meio,
+html[data-theme="animaljam"] .rodape .rodape-meio,
+html[data-theme="facebook"] .rodape .rodape-meio,
+html[data-theme="mediafire"] .rodape .rodape-meio,
+html[data-theme="fourshared"] .rodape .rodape-meio { display: none !important; }
+html[data-theme="google-1999"] .rodape .rodape-direita,
+html[data-theme="youtube-2008"] .rodape .rodape-direita,
+html[data-theme="twitter-2012"] .rodape .rodape-direita,
+html[data-theme="cn-2000s"] .rodape .rodape-direita,
+html[data-theme="animaljam"] .rodape .rodape-direita,
+html[data-theme="facebook"] .rodape .rodape-direita,
+html[data-theme="mediafire"] .rodape .rodape-direita,
+html[data-theme="fourshared"] .rodape .rodape-direita { display: block !important; margin: 0; }
+
+/* Header de site: escondido por padrão, cada skin monta o seu. */
+html[data-theme="google-1999"] .topo,
+html[data-theme="youtube-2008"] .topo,
+html[data-theme="twitter-2012"] .topo,
+html[data-theme="cn-2000s"] .topo,
+html[data-theme="animaljam"] .topo,
+html[data-theme="facebook"] .topo,
+html[data-theme="mediafire"] .topo,
+html[data-theme="fourshared"] .topo {
+  display: flex !important;
+  position: relative;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html[data-theme="google-1999"] .topo .logo,
+html[data-theme="youtube-2008"] .topo .logo,
+html[data-theme="twitter-2012"] .topo .logo,
+html[data-theme="cn-2000s"] .topo .logo,
+html[data-theme="animaljam"] .topo .logo,
+html[data-theme="facebook"] .topo .logo,
+html[data-theme="mediafire"] .topo .logo,
+html[data-theme="fourshared"] .topo .logo { display: none !important; }
+html[data-theme="google-1999"] .topo-status,
+html[data-theme="youtube-2008"] .topo-status,
+html[data-theme="twitter-2012"] .topo-status,
+html[data-theme="cn-2000s"] .topo-status,
+html[data-theme="animaljam"] .topo-status,
+html[data-theme="facebook"] .topo-status,
+html[data-theme="mediafire"] .topo-status,
+html[data-theme="fourshared"] .topo-status { display: none !important; }
+html[data-theme="google-1999"] .menu-barra,
+html[data-theme="youtube-2008"] .menu-barra,
+html[data-theme="twitter-2012"] .menu-barra,
+html[data-theme="cn-2000s"] .menu-barra,
+html[data-theme="animaljam"] .menu-barra,
+html[data-theme="facebook"] .menu-barra,
+html[data-theme="mediafire"] .menu-barra,
+html[data-theme="fourshared"] .menu-barra { display: none !important; }
+
+/* Navegação de site: links, nunca pílulas. */
+html[data-theme="google-1999"] .abas,
+html[data-theme="youtube-2008"] .abas,
+html[data-theme="twitter-2012"] .abas,
+html[data-theme="cn-2000s"] .abas,
+html[data-theme="animaljam"] .abas,
+html[data-theme="facebook"] .abas,
+html[data-theme="mediafire"] .abas,
+html[data-theme="fourshared"] .abas { display: flex; align-items: stretch; flex-wrap: wrap; }
+html[data-theme="google-1999"] .aba,
+html[data-theme="youtube-2008"] .aba,
+html[data-theme="twitter-2012"] .aba,
+html[data-theme="cn-2000s"] .aba,
+html[data-theme="animaljam"] .aba,
+html[data-theme="facebook"] .aba,
+html[data-theme="mediafire"] .aba,
+html[data-theme="fourshared"] .aba {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0;
+  font-weight: normal;
+}
+
+html[data-theme="win98"] .topo,
+html[data-theme="xp"] .topo {
+  position: absolute !important;
+  display: block !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   1. WINDOWS 98 — desktop real, janela de viewport, Explorer
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="win98"] body {
+  background: #008080 !important;
+  overflow: hidden;
+  height: 100vh;
+}
+html[data-theme="win98"] .desktop-icones {
+  position: fixed;
+  top: 8px; left: 8px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 6px;
+  max-height: calc(100vh - 44px);
+  z-index: 5;
+}
+html[data-theme="win98"] .icone-atalho {
+  width: 76px;
+  padding: 3px 2px 4px;
+  gap: 3px;
+  font-family: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  font-size: 11px;
+  line-height: 1.15;
+}
+html[data-theme="win98"] .icone-atalho small { font-size: 11px; }
+html[data-theme="win98"] .icone-atalho.selecionado {
+  outline: 0;
+  background: #000080;
+  color: #fff;
+}
+html[data-theme="win98"] .icone-atalho.selecionado small {
+  background: #000080;
+  outline: 1px dotted #ffff80;
+}
+html[data-theme="win98"] .icone-atalho:focus-visible {
+  outline: 1px dotted #fff;
+  outline-offset: -1px;
+}
+html[data-theme="win98"] .area-trabalho {
+  position: absolute;
+  top: 0; left: 96px;
+  width: calc(100% - 104px);
+  height: calc(100vh - 30px);
+  padding: 0;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+}
+html[data-theme="win98"] .pagina { width: 100%; height: 100%; }
+html[data-theme="win98"] .pagina.ativa { display: block; }
+html[data-theme="win98"] .janela {
+  position: absolute;
+  inset: 6px 8px 4px 0;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 3px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  border-radius: 0 !important;
+  box-shadow: 1px 1px 0 #808080, inset 1px 1px 0 #fff !important;
+  overflow: hidden;
+  animation: none !important;
+}
+html[data-theme="win98"] .janela.maximizada { inset: 0; }
+html[data-theme="win98"] .barra-janela {
+  flex: 0 0 20px;
+  height: 20px;
+  padding: 0 2px 0 4px;
+  background: linear-gradient(90deg, #000080 0%, #1084d0 100%) !important;
+  color: #fff;
+  font-family: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  text-shadow: none;
+  border: 0;
+}
+html[data-theme="win98"] .janela-titulo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="win98"] .janela-titulo::before {
+  content: "";
+  width: 15px; height: 15px;
+  flex: 0 0 15px;
+  background: url("./assets/img/icons/document-0.png") center/15px 15px no-repeat;
+  image-rendering: pixelated;
+}
+html[data-theme="win98"] .janela-controles { display: flex !important; gap: 2px; }
+html[data-theme="win98"] .janela-controles button {
+  width: 16px; height: 15px;
+  min-width: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 2px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  border-radius: 0;
+  background: #c0c0c0;
+  color: #000;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 9px;
+  line-height: 1;
+  cursor: default;
+}
+html[data-theme="win98"] .janela-controles button:active {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+}
+html[data-theme="win98"] .menu-janela {
+  flex: 0 0 18px;
+  display: flex;
+  gap: 2px;
+  padding: 0 2px;
+  background: #c0c0c0;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 #fff;
+}
+html[data-theme="win98"] .menu-janela button {
+  border: 0;
+  background: transparent;
+  padding: 1px 6px;
+  font-family: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000;
+  cursor: default;
+}
+html[data-theme="win98"] .menu-janela button:hover { background: #000080; color: #fff; }
+html[data-theme="win98"] .menu-janela button:focus-visible { outline: 1px dotted #000; outline-offset: -2px; }
+html[data-theme="win98"] .janela-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  margin: 2px 0 0;
+  padding: 8px 10px 10px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+html[data-theme="win98"] .barra-status {
+  flex: 0 0 20px;
+  display: flex !important;
+  gap: 2px;
+  margin-top: 2px;
+  padding: 0;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+}
+html[data-theme="win98"] .barra-status span {
+  flex: 1;
+  padding: 2px 4px;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html[data-theme="win98"] .barra-status span + span { flex: 0 0 110px; }
+
+/* Conteúdo: Explorer, não cards brancos */
+html[data-theme="win98"] body[data-pagina="comandos"] .pagina-cabecalho,
+html[data-theme="win98"] .filtros-comandos,
+html[data-theme="win98"] .ajuda,
+html[data-theme="win98"] .selo,
+html[data-theme="win98"] .sr-only + .ajuda { display: none; }
+html[data-theme="win98"] body:not([data-pagina="comandos"]) .pagina-cabecalho {
+  max-width: none;
+  margin: 0 0 10px;
+  padding: 0 0 7px;
+  border-bottom: 1px solid #808080;
+}
+html[data-theme="win98"] body:not([data-pagina="comandos"]) .pagina-cabecalho h1 {
+  margin: 0 0 4px;
+  font: 700 15px "MS Sans Serif Local", Tahoma, sans-serif;
+  line-height: 1.2;
+}
+html[data-theme="win98"] body:not([data-pagina="comandos"]) .pagina-cabecalho p {
+  margin: 0;
+  font: 11px/1.45 "MS Sans Serif Local", Tahoma, sans-serif;
+  color: #000;
+}
+html[data-theme="win98"] .criadora-avatar {
+  width: 82px;
+  height: 82px;
+  border-radius: 0;
+  border: 1px solid #808080;
+  background: #fff;
+}
+html[data-theme="win98"] .criadora-avatar img { image-rendering: pixelated; }
+html[data-theme="win98"] .grade-comandos {
+  display: block;
+  margin: 0;
+  border: 0;
+}
+html[data-theme="win98"] .comando-card {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1.1fr) minmax(0, 2fr) 132px;
+  align-items: center;
+  gap: 6px;
+  min-height: 22px;
+  margin: 0;
+  padding: 2px 4px;
+  background: #fff !important;
+  border: 0 !important;
+  border-bottom: 1px solid #dfdfdf !important;
+  box-shadow: none !important;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+}
+html[data-theme="win98"] .comando-card:nth-child(even) { background: #f4f4f4 !important; }
+html[data-theme="win98"] .comando-card:hover { background: #000080 !important; color: #fff; }
+html[data-theme="win98"] .comando-card header {
+  display: contents;
+}
+html[data-theme="win98"] .comando-card header > span:first-child {
+  display: block;
+  width: 16px; height: 16px;
+  font-size: 0;
+  background: url("./assets/img/icons/executable_sound-0.png") center/16px 16px no-repeat;
+  image-rendering: pixelated;
+}
+html[data-theme="win98"] .comando-card header > div { display: contents; }
+html[data-theme="win98"] .comando-card h2 {
+  margin: 0;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="win98"] .comando-card header small { display: none; }
+html[data-theme="win98"] .comando-card > p {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+html[data-theme="win98"] .comando-detalhes { display: none; }
+html[data-theme="win98"] .comando-card::after {
+  content: "Comando";
+  font-size: 10px;
+  color: #444;
+  text-align: right;
+}
+html[data-theme="win98"] .comando-card:hover::after { color: #fff; }
+html[data-theme="win98"] .filtros-comandos { display: none; }
+
+/* Rank / loja / perfil dentro do Explorer */
+html[data-theme="win98"] h1,
+html[data-theme="win98"] h2,
+html[data-theme="win98"] h3 { font-family: "MS Sans Serif Local", Tahoma, sans-serif; }
+html[data-theme="win98"] .ranking { border: 2px solid; border-color: #808080 #fff #fff #808080; background: #fff; padding: 2px; }
+html[data-theme="win98"] .ranking li { min-height: 22px; }
+html[data-theme="win98"] .segmentado { display: inline-flex; gap: 0; }
+html[data-theme="win98"] .seg { border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf; background: #c0c0c0; padding: 2px 10px; }
+html[data-theme="win98"] .seg.ativo { border-color: #000 #dfdfdf #dfdfdf #000; background: #c0c0c0; }
+html[data-theme="win98"] .categoria { background: #fff; border: 0; border-bottom: 1px solid #808080; }
+html[data-theme="win98"] .categoria h3 { background: #c0c0c0; margin: 0 -2px 2px; padding: 2px 4px; font-size: 11px; border-bottom: 1px solid #808080; }
+html[data-theme="win98"] .item { border-bottom: 1px dotted #a0a0a0; }
+html[data-theme="win98"] .loja { display: block; }
+
+/* Taskbar 28px */
+html[data-theme="win98"] .rodape {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 28px;
+  min-height: 28px;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: #c0c0c0 !important;
+  border: 0;
+  border-top: 2px solid #dfdfdf;
+  box-shadow: inset 0 1px 0 #fff;
+  z-index: 60;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+}
+html[data-theme="win98"] .rodape .tarefas { display: flex; align-items: center; gap: 2px; flex: 0 1 auto; }
+html[data-theme="win98"] .tarefas-janelas { display: flex; align-items: center; gap: 2px; min-width: 0; }
+html[data-theme="win98"] .tarefa-item.atual { border-color: #000 #dfdfdf #dfdfdf #000; background: #c0c0c0; font-weight: 700; }
+html[data-theme="win98"] .iniciar {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 0 6px 0 3px;
+  border: 2px solid;
+  border-color: #dfdfdf #000 #000 #dfdfdf;
+  background: #c0c0c0;
+  color: #000;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: default;
+}
+html[data-theme="win98"] .iniciar::before {
+  content: "";
+  width: 16px; height: 16px;
+  background:
+    linear-gradient(#f00 0 0) 0 2px / 7px 6px no-repeat,
+    linear-gradient(#0a0 0 0) 8px 2px / 7px 6px no-repeat,
+    linear-gradient(#00f 0 0) 0 9px / 7px 6px no-repeat,
+    linear-gradient(#ff0 0 0) 8px 9px / 7px 6px no-repeat;
+}
+html[data-theme="win98"] .iniciar:active { border-color: #000 #dfdfdf #dfdfdf #000; padding: 1px 5px 0 4px; }
+html[data-theme="win98"] .tarefa-ativa,
+html[data-theme="win98"] .tarefa-item {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  max-width: 180px;
+  padding: 0 8px;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  background: #c0c0c0;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+html[data-theme="win98"] .tarefa-ativa {
+  border-color: #000 #dfdfdf #dfdfdf #000;
+  background: repeating-conic-gradient(#c0c0c0 0 25%, #dfdfdf 0 50%) 0 0 / 2px 2px;
+  font-weight: 700;
+}
+html[data-theme="win98"] .rodape-meio { display: none; }
+html[data-theme="win98"] .rodape-direita {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 22px;
+  padding: 0 4px;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+}
+html[data-theme="win98"] .bandeja {
+  display: inline-flex !important;
+  align-items: center;
+  height: 18px;
+  border: 0;
+  background: transparent;
+  padding: 0 2px 0 20px;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000;
+  position: relative;
+}
+html[data-theme="win98"] .bandeja::before {
+  content: "";
+  position: absolute;
+  left: 1px; top: 1px;
+  width: 16px; height: 16px;
+  background: url("./assets/img/icons/executable_sound-0.png") center/16px 16px no-repeat;
+  image-rendering: pixelated;
+}
+html[data-theme="win98"] #rodape-contexto { display: none; }
+
+/* Menu Iniciar 98 */
+html[data-theme="win98"] .menu-iniciar {
+  position: fixed;
+  left: 2px;
+  bottom: 28px;
+  width: 200px;
+  padding: 2px;
+  z-index: 70;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  box-shadow: 2px 2px 0 #808080;
+  border-radius: 0;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+}
+html[data-theme="win98"] .menu-iniciar[hidden] { display: none !important; }
+html[data-theme="win98"] .menu-iniciar strong {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 4px 6px;
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #fff;
+  font-size: 14px;
+  font-style: italic;
+  letter-spacing: .2px;
+}
+html[data-theme="win98"] .menu-iniciar button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 6px;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font-family: "MS Sans Serif Local", Tahoma, sans-serif;
+  font-size: 11px;
+  color: #000;
+  cursor: default;
+}
+html[data-theme="win98"] .menu-iniciar button::before {
+  content: "";
+  width: 16px; height: 16px;
+  flex: 0 0 16px;
+  background: url("./assets/img/icons/directory_closed-3.png") center/16px 16px no-repeat;
+  image-rendering: pixelated;
+}
+html[data-theme="win98"] .menu-iniciar button:hover { background: #000080; color: #fff; }
+
+/* Seleção e foco 98 */
+html[data-theme="win98"] ::selection { background: #000080; color: #fff; }
+html[data-theme="win98"] :focus-visible { outline: 1px dotted #000; outline-offset: -3px; }
+html[data-theme="win98"] input,
+html[data-theme="win98"] select,
+html[data-theme="win98"] textarea,
+html[data-theme="win98"] button { border-radius: 0 !important; }
+html[data-theme="win98"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+html[data-theme="win98"] ::-webkit-scrollbar-track { background: #dfdfdf; }
+html[data-theme="win98"] ::-webkit-scrollbar-thumb {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+}
+html[data-theme="win98"] ::-webkit-scrollbar-button:single-button {
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  display: block;
+  height: 16px; width: 16px;
+}
+html[data-theme="win98"] { scrollbar-color: #c0c0c0 #dfdfdf; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   2. WINDOWS 7 / VISTA — Aero com janela de viewport
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="xp"] body,
+html[data-theme="xp"] body {
+  height: 100vh;
+  overflow: hidden;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+}
+html[data-theme="xp"] body {
+  background: linear-gradient(165deg, #06233d 0%, #124b73 45%, #2f83b8 78%, #7fc0e2 100%) !important;
+}
+html[data-theme="xp"] .desktop-icones,
+html[data-theme="xp"] .desktop-icones {
+  position: fixed;
+  top: 10px; left: 10px;
+  display: flex;
+  flex-direction: column;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  max-height: calc(100vh - 56px);
+  z-index: 5;
+}
+html[data-theme="xp"] .icone-atalho,
+html[data-theme="xp"] .icone-atalho {
+  width: 78px;
+  padding: 4px;
+  border-radius: 0;
+  font-size: 11px;
+  line-height: 1.2;
+  text-shadow: 0 1px 0 #0b3459;
+}
+html[data-theme="xp"] .icone-atalho.selecionado,
+html[data-theme="xp"] .icone-atalho.selecionado {
+  background: #3992d0;
+  outline: 1px solid #fff;
+  box-shadow: inset 0 0 0 1px #bfe0f7;
+}
+html[data-theme="xp"] .area-trabalho,
+html[data-theme="xp"] .area-trabalho {
+  position: absolute;
+  top: 0; left: 100px;
+  width: calc(100% - 108px);
+  height: calc(100vh - 40px);
+  padding: 0;
+  min-height: 0;
+  margin: 0;
+}
+html[data-theme="xp"] .pagina,
+html[data-theme="xp"] .pagina { width: 100%; height: 100%; }
+html[data-theme="xp"] .janela,
+html[data-theme="xp"] .janela {
+  position: absolute;
+  inset: 10px 10px 6px 0;
+  display: flex;
+  flex-direction: column;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0 5px 5px;
+  background: #f0f7fc;
+  border: 1px solid #79a9cd;
+  border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(5,28,51,.35);
+  overflow: hidden;
+  animation: none !important;
+}
+html[data-theme="xp"] .barra-janela,
+html[data-theme="xp"] .barra-janela {
+  flex: 0 0 30px;
+  height: 30px;
+  padding: 0 4px 0 8px;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(180deg, #c4e5fc 0%, #5696c7 48%, #3370a3 100%) !important;
+  color: #07243d;
+  font-size: 12px;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.85);
+}
+html[data-theme="xp"] .janela-corpo,
+html[data-theme="xp"] .janela-corpo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 12px 16px 16px;
+  background: #fff;
+  border: 1px solid rgba(120,160,190,.55);
+  border-top: 0;
+}
+html[data-theme="xp"] .menu-janela,
+html[data-theme="xp"] .menu-janela {
+  flex: 0 0 22px;
+  background: #f2f7fb;
+  border-bottom: 1px solid #c8d9e6;
+  padding: 0 6px;
+  gap: 2px;
+}
+html[data-theme="xp"] .menu-janela button { padding: 2px 8px; font-size: 12px; }
+html[data-theme="xp"] .barra-status,
+html[data-theme="xp"] .barra-status {
+  flex: 0 0 22px;
+  display: flex !important;
+  background: #eef5fa;
+  border: 1px solid #c8d9e6;
+  border-top: 0;
+  font-size: 11px;
+  color: #33566f;
+}
+html[data-theme="xp"] .barra-status span { flex: 1; padding: 3px 8px; }
+html[data-theme="xp"] .barra-status span + span { flex: 0 0 120px; border-left: 1px solid #c8d9e6; }
+html[data-theme="xp"] .janela-controles button { border-radius: 0; }
+html[data-theme="xp"] #busca-comandos,
+html[data-theme="xp"] #filtro-categoria,
+html[data-theme="xp"] code { border-radius: 0; }
+html[data-theme="xp"] { scrollbar-color: #8ab4d8 #eaf3fa; }
+html[data-theme="xp"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+html[data-theme="xp"] ::-webkit-scrollbar-track { background: #eaf3fa; }
+html[data-theme="xp"] ::-webkit-scrollbar-thumb { background: #8ab4d8; border: 1px solid #5f94bf; border-radius: 0; }
+
+/* Conteúdo 7: lista de arquivos, sem cards brancos soltos */
+html[data-theme="xp"] .pagina-cabecalho,
+html[data-theme="xp"] .pagina-cabecalho { border-bottom: 1px solid #dbe7f0; padding-bottom: 8px; margin-bottom: 10px; }
+html[data-theme="xp"] .pagina-cabecalho .selo,
+html[data-theme="xp"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="xp"] .pagina-cabecalho h1,
+html[data-theme="xp"] .pagina-cabecalho h1 { font-size: 17px; font-weight: 400; color: #1b4b73; margin: 0 0 2px; }
+html[data-theme="xp"] .grade-comandos,
+html[data-theme="xp"] .grade-comandos { display: block; }
+html[data-theme="xp"] .comando-card,
+html[data-theme="xp"] .comando-card {
+  display: grid;
+  grid-template-columns: 24px minmax(0,1fr) minmax(0,1.6fr) auto;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 4px 6px;
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e4edf4 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+html[data-theme="xp"] .comando-card:nth-child(odd) { background: #f6fafd !important; }
+html[data-theme="xp"] .comando-card:hover { background: #e2f0fb !important; }
+html[data-theme="xp"] .comando-card header { display: contents; }
+html[data-theme="xp"] .comando-card h2,
+html[data-theme="xp"] .comando-card > p { margin: 0; font-size: 11px; color: #456; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme="xp"] .comando-detalhes { display: none; }
+html[data-theme="xp"] .comando-card header > span:first-child {
+  width: 20px; height: 20px; font-size: 0;
+  background: url("./assets/img/icons/document-0.png") center/20px 20px no-repeat;
+}
+html[data-theme="xp"] .categoria { background: transparent; border: 0; border-bottom: 1px solid #dbe7f0; }
+html[data-theme="xp"] .loja { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 10px; }
+
+/* Taskbar Aero */
+html[data-theme="xp"] .rodape,
+html[data-theme="xp"] .rodape { height: 40px; min-height: 40px; }
+html[data-theme="xp"] .iniciar,
+html[data-theme="xp"] .iniciar { border-radius: 0; height: 30px; }
+html[data-theme="xp"] .rodape-meio,
+html[data-theme="xp"] .rodape-meio { display: none; }
+html[data-theme="xp"] .bandeja,
+html[data-theme="xp"] .bandeja { display: flex !important; align-items: center; border-radius: 0; padding: 5px 10px; }
+html[data-theme="xp"] .iniciar,
+html[data-theme="xp"] .tarefa-ativa,
+html[data-theme="xp"] .tarefa-item { border-radius: 0 !important; }
+html[data-theme="xp"] .rodape,
+html[data-theme="xp"] .rodape { box-shadow: none !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   3. GOOGLE 1999 — página branca, logo central, SERP
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="google-1999"] body {
+  background: #fff !important;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 13px;
+}
+html[data-theme="google-1999"] a { color: #0000cc; }
+html[data-theme="google-1999"] a:visited { color: #551a8b; }
+html[data-theme="google-1999"] ::selection { background: #ffe600; color: #000; }
+html[data-theme="google-1999"] :focus-visible { outline: 1px solid #0000cc; outline-offset: 1px; }
+
+/* barra de links do topo, como o Google de 2000–2001 */
+html[data-theme="google-1999"] .topo {
+  display: block !important;
+  padding: 4px 8px 0;
+  min-height: 0;
+}
+html[data-theme="google-1999"] .topo-marca { display: none !important; }
+html[data-theme="google-1999"] .abas {
+  display: flex !important;
+  gap: 0;
+  justify-content: flex-start;
+  border-bottom: 1px solid #ccc;
+  padding: 2px 0;
+}
+html[data-theme="google-1999"] .aba {
+  color: #0000cc !important;
+  text-decoration: underline;
+  font-size: 12px;
+  padding: 0 10px;
+  border-right: 1px solid #ccc !important;
+  line-height: 1.2;
+}
+html[data-theme="google-1999"] .aba:first-child { padding-left: 0; }
+html[data-theme="google-1999"] .aba.ativa { color: #000 !important; text-decoration: none; font-weight: 700; }
+
+html[data-theme="google-1999"] .area-trabalho { padding: 0 !important; }
+html[data-theme="google-1999"] .janela-corpo { padding: 0 !important; }
+
+/* home: logo centralizado, busca central */
+html[data-theme="google-1999"] body[data-pagina="comandos"] .pagina-cabecalho {
+  width: 100%;
+  max-width: 100%;
+  padding: 42px 0 0;
+  text-align: center;
+}
+html[data-theme="google-1999"] .pagina-cabecalho .selo,
+html[data-theme="google-1999"] .pagina-cabecalho p { display: none !important; }
+html[data-theme="google-1999"] .pagina-cabecalho h1 {
+  font-size: 0;
+  margin: 0 auto 0;
+  width: 300px;
+  max-width: 76vw;
+  height: 65px;
+  background: url("./assets/img/epoca/google-1999/google-title-hompg.gif") center / contain no-repeat;
+}
+html[data-theme="google-1999"] .filtros-comandos {
+  display: block;
+  text-align: center;
+  padding: 14px 0 0;
+}
+html[data-theme="google-1999"] .filtros-comandos label,
+html[data-theme="google-1999"] #filtro-categoria,
+html[data-theme="google-1999"] #contagem-comandos { display: none !important; }
+html[data-theme="google-1999"] #busca-comandos {
+  width: 420px;
+  max-width: 82vw;
+  padding: 2px 3px;
+  border: 2px inset #d4d0c8;
+  border-radius: 0 !important;
+  background: #fff;
+  font: 13px Arial, Helvetica, sans-serif;
+  color: #000;
+}
+html[data-theme="google-1999"] .era-google-botoes {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  padding: 14px 0 6px;
+}
+html[data-theme="google-1999"] .era-google-botoes button {
+  padding: 2px 10px;
+  border: 2px outset #d4d0c8;
+  border-radius: 0;
+  background: #d4d0c8;
+  font: 12px Arial, Helvetica, sans-serif;
+  color: #000;
+  cursor: pointer;
+}
+html[data-theme="google-1999"] .era-google-botoes button:active { border-style: inset; }
+html[data-theme="google-1999"] .era-google-dica {
+  text-align: center;
+  font-size: 11px;
+  color: #444;
+  margin: 0 0 26px;
+}
+html[data-theme="google-1999"] .ajuda { display: none; }
+
+/* resultados: SERP de 2001 */
+html[data-theme="google-1999"] .grade-comandos {
+  display: block;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 8px 0 24px;
+}
+html[data-theme="google-1999"] .comando-card {
+  display: block !important;
+  margin: 0 0 16px !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  font: 13px Arial, Helvetica, sans-serif;
+}
+html[data-theme="google-1999"] .comando-card header { display: block; }
+html[data-theme="google-1999"] .comando-card header > span { display: none; }
+html[data-theme="google-1999"] .comando-card header > div { display: block; }
+html[data-theme="google-1999"] .comando-card header small { display: none; }
+html[data-theme="google-1999"] .comando-card h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+html[data-theme="google-1999"] .comando-card h2::first-line { color: #0000cc; }
+html[data-theme="google-1999"] .comando-card h2 {
+  color: #0000cc;
+  text-decoration: underline;
+}
+html[data-theme="google-1999"] .comando-card > p {
+  margin: 1px 0 0;
+  color: #000;
+  font-size: 13px;
+  line-height: 1.35;
+}
+html[data-theme="google-1999"] .comando-card > p::before {
+  content: "mila.os/comandos/" attr(data-slug);
+  display: block;
+  color: #008000;
+  font-size: 12px;
+  text-decoration: none;
+}
+html[data-theme="google-1999"] .comando-card > p::after {
+  content: " · Em cache · Páginas semelhantes";
+  color: #0000cc;
+  font-size: 12px;
+}
+html[data-theme="google-1999"] .comando-detalhes { display: none; }
+html[data-theme="google-1999"] .comando-card:hover h2 { color: #551a8b; }
+html[data-theme="google-1999"] .vazio-comandos { text-align: center; color: #000; }
+html[data-theme="google-1999"] .era-google-paginacao { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 10px; padding: 0 0 30px; font: 13px Arial, Helvetica, sans-serif; }
+html[data-theme="google-1999"] .era-google-paginacao button { border: 0; background: none; padding: 0; color: #0000cc; font: 13px Arial, Helvetica, sans-serif; text-decoration: underline; cursor: pointer; }
+html[data-theme="google-1999"] .era-google-paginacao button:disabled { color: #999; text-decoration: none; cursor: default; }
+html[data-theme="google-1999"] .era-google-pagina-rotulo { color: #000; }
+html[data-theme="google-1999"] .era-google-pagina-atual { color: #000; }
+html[data-theme="google-1999"] .comando-card h2 { cursor: pointer; }
+
+/* páginas internas: logo pequeno no topo, conteúdo alinhado */
+html[data-theme="google-1999"] body:not([data-pagina="comandos"]) .pagina-cabecalho {
+  padding: 10px 0 6px;
+}
+html[data-theme="google-1999"] body:not([data-pagina="comandos"]) .pagina-cabecalho h1 {
+  width: 150px;
+  height: 32px;
+  margin: 0;
+  background-position: left center;
+  background-size: contain;
+}
+html[data-theme="google-1999"] body:not([data-pagina="comandos"]) .janela-corpo { padding: 0 12px 20px !important; }
+html[data-theme="google-1999"] .rodape {
+  border-top: 1px solid #ccc;
+  margin-top: 24px;
+  color: #000;
+  font-size: 11px;
+  text-align: center;
+}
+html[data-theme="google-1999"] .rodape #rodape-contexto { font-size: 11px; color: #444; }
+html[data-theme="google-1999"] ::-webkit-scrollbar { width: 16px; }
+html[data-theme="google-1999"] ::-webkit-scrollbar-track { background: #f1f1f1; }
+html[data-theme="google-1999"] ::-webkit-scrollbar-thumb { background: #c1c1c1; border: 1px solid #a8a8a8; border-radius: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   4. YOUTUBE 2008 — masthead branco, busca cinza, player, estrelas
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="youtube-2008"] body {
+  background: #fff !important;
+  color: #000;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+html[data-theme="youtube-2008"] a { color: #0000cc; }
+html[data-theme="youtube-2008"] a:visited { color: #551a8b; }
+html[data-theme="youtube-2008"] ::selection { background: #ffff99; color: #000; }
+
+html[data-theme="youtube-2008"] .topo {
+  display: block !important;
+  background: #fff;
+  border-bottom: 1px solid #ccc;
+  padding: 0 0 0 14px;
+  min-height: 0;
+}
+html[data-theme="youtube-2008"] .topo-marca {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding-top: 6px;
+  min-height: 63px;
+}
+html[data-theme="youtube-2008"] .topo-marca strong {
+  display: block;
+  width: 132px;
+  height: 63px;
+  font-size: 0;
+  background: #fff url("./assets/img/epoca/youtube-2008/master-vfl41676.gif") no-repeat 0 0;
+}
+html[data-theme="youtube-2008"] .topo-sub {
+  display: block;
+  font-size: 13px;
+  color: #333;
+  padding-bottom: 12px;
+  letter-spacing: .2px;
+}
+html[data-theme="youtube-2008"] .abas {
+  display: flex !important;
+  gap: 0;
+  padding-left: 142px;
+  border-bottom: 0;
+}
+html[data-theme="youtube-2008"] .aba {
+  padding: 4px 12px 5px;
+  color: #0000cc !important;
+  font-size: 12px;
+  border: 1px solid #ccc !important;
+  border-bottom: 0 !important;
+  background: #f1f1f1 !important;
+  margin-right: 2px;
+  text-decoration: none;
+}
+html[data-theme="youtube-2008"] .aba.ativa { background: #fff !important; font-weight: 700; border-bottom: 1px solid #fff !important; margin-bottom: -1px; }
+html[data-theme="youtube-2008"] .era-yt-busca {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 6px 0 8px 142px;
+}
+html[data-theme="youtube-2008"] .era-yt-busca input[type="text"] {
+  width: 320px;
+  padding: 2px 3px;
+  border: 1px solid #7f9db9;
+  border-radius: 0;
+  font: 13px Arial;
+}
+html[data-theme="youtube-2008"] .era-yt-busca select { font: 11px Arial; height: 22px; border: 1px solid #7f9db9; border-radius: 0; }
+html[data-theme="youtube-2008"] .era-yt-busca button {
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid #999;
+  background: #e8e8e8;
+  font: 11px Arial;
+  cursor: pointer;
+}
+html[data-theme="youtube-2008"] .era-yt-upload {
+  margin-left: 8px;
+  padding: 3px 10px;
+  border: 1px solid #999;
+  background: linear-gradient(#fff, #ddd);
+  font-weight: 700;
+  color: #000;
+  text-decoration: none;
+}
+html[data-theme="youtube-2008"] .area-trabalho { padding: 0 !important; }
+html[data-theme="youtube-2008"] .janela-corpo {
+  width: min(960px, calc(100% - 24px));
+  margin: 0 auto;
+  box-sizing: border-box;
+  padding: 12px 0 0 !important;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-areas: "player related";
+  gap: 0 16px;
+  align-items: start;
+}
+html[data-theme="youtube-2008"] .pagina-cabecalho { display: none; }
+html[data-theme="youtube-2008"] .era-yt-coluna { grid-area: player; min-width: 0; align-self: start; }
+html[data-theme="youtube-2008"] .era-yt-player { min-width: 0; }
+html[data-theme="youtube-2008"] .era-yt-meta { min-width: 0; }
+html[data-theme="youtube-2008"] .filtros-comandos,
+html[data-theme="youtube-2008"] .ajuda { display: none; }
+
+/* player */
+html[data-theme="youtube-2008"] .era-yt-player {
+  padding: 1px;
+  background: #666;
+  border: 1px solid #333;
+  margin-bottom: 8px;
+}
+html[data-theme="youtube-2008"] .era-yt-tela {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #000 url("./assets/mila-economia.png") center/cover no-repeat;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  overflow: hidden;
+}
+html[data-theme="youtube-2008"] .era-yt-tela::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 22px;
+  background: linear-gradient(#444, #111);
+  border-top: 1px solid #777;
+}
+html[data-theme="youtube-2008"] .era-yt-play {
+  width: 64px; height: 44px;
+  border: 1px solid #fff;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+html[data-theme="youtube-2008"] .era-yt-tela.tocando .era-yt-play { background: rgba(200,0,0,.8); }
+html[data-theme="youtube-2008"] .era-yt-video-info {
+  padding: 6px 8px 8px;
+  background: #fff;
+}
+html[data-theme="youtube-2008"] .era-yt-video-info h2 { margin: 0 0 4px; font-size: 14px; }
+html[data-theme="youtube-2008"] .era-yt-contagem { color: #333; font-size: 11px; display: block; margin-bottom: 6px; }
+html[data-theme="youtube-2008"] .era-yt-acoes { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+html[data-theme="youtube-2008"] .era-yt-estrelas { display: flex; align-items: center; gap: 1px; }
+html[data-theme="youtube-2008"] .era-yt-estrelas button {
+  width: 18px; height: 18px;
+  padding: 0;
+  border: 0;
+  background: #ddd;
+  color: #999;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+html[data-theme="youtube-2008"] .era-yt-estrelas button.acesa { background: #ffd200; color: #8a5a00; }
+html[data-theme="youtube-2008"] .era-yt-sub {
+  padding: 2px 8px;
+  border: 1px solid #999;
+  background: #eee;
+  font: 11px Arial;
+  cursor: pointer;
+}
+html[data-theme="youtube-2008"] .era-yt-sub[aria-pressed="true"] { background: #ffd200; border-color: #b58a00; }
+html[data-theme="youtube-2008"] .era-yt-desc {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #ddd;
+  font-size: 12px;
+  line-height: 1.45;
+  color: #333;
+}
+html[data-theme="youtube-2008"] .era-yt-desc strong { color: #000; }
+
+/* relacionados: comandos como vídeos */
+html[data-theme="youtube-2008"] .grade-comandos {
+  grid-area: related;
+  display: block;
+  border-left: 1px solid #e3e3e3;
+  padding-left: 12px;
+}
+html[data-theme="youtube-2008"] #lista-comandos::before {
+  content: "Vídeos relacionados";
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  border-bottom: 1px solid #ccc;
+  padding-bottom: 4px;
+  margin-bottom: 8px;
+}
+html[data-theme="youtube-2008"] .comando-card {
+  display: grid !important;
+  grid-template-columns: 72px minmax(0,1fr);
+  gap: 6px;
+  margin: 0 0 10px !important;
+  padding: 0 0 8px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #eee !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+html[data-theme="youtube-2008"] .comando-card header { display: contents; }
+html[data-theme="youtube-2008"] .comando-card header > span:first-child {
+  display: block;
+  width: 72px; height: 54px;
+  grid-row: 1;
+  background: linear-gradient(135deg, #2a2a2a, #555);
+  border: 1px solid #444;
+  font-size: 0;
+  position: relative;
+}
+html[data-theme="youtube-2008"] .comando-card header > span:first-child::after {
+  content: attr(data-dur);
+  position: absolute;
+  right: 2px; bottom: 2px;
+  background: #000;
+  color: #fff;
+  font: 9px Arial;
+  padding: 0 2px;
+}
+html[data-theme="youtube-2008"] .comando-card header > div { display: block; grid-column: 2; }
+html[data-theme="youtube-2008"] .comando-card h2 { font-size: 12px; margin: 0; color: #0000cc; font-weight: 700; }
+html[data-theme="youtube-2008"] .comando-card header small { display: block; color: #666; font-size: 10px; }
+html[data-theme="youtube-2008"] .comando-card > p { display: none; }
+html[data-theme="youtube-2008"] .comando-detalhes { display: none; }
+html[data-theme="youtube-2008"] .rodape {
+  margin-top: 18px;
+  border-top: 1px solid #ccc;
+  color: #666;
+  font-size: 11px;
+  text-align: center;
+}
+html[data-theme="youtube-2008"] ::-webkit-scrollbar { width: 16px; }
+html[data-theme="youtube-2008"] ::-webkit-scrollbar-thumb { background: #cdcdcd; border: 1px solid #a0a0a0; border-radius: 0; }
+html[data-theme="youtube-2008"] ::-webkit-scrollbar-track { background: #f1f1f1; }
+
+/* Most Viewed (ranking) */
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .janela-corpo { display: block; max-width: 860px; }
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .pagina-cabecalho { border: 0; }
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .ranking { list-style: none; margin: 0; padding: 0; }
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .ranking li {
+  display: grid;
+  grid-template-columns: 24px 72px minmax(0,1fr) 120px;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid #eee;
+}
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .ranking .pos { font-weight: 700; color: #666; }
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .ranking .avatar {
+  width: 72px; height: 54px; object-fit: cover; border: 1px solid #444;
+}
+html[data-theme="youtube-2008"] body[data-pagina="ranking"] .ranking .barra { display: none; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   5. TWITTER 2012 — topbar azul, container 865, tweets
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="twitter-2012"] body {
+  background: #fff !important;
+  color: #333;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+}
+html[data-theme="twitter-2012"] a { color: #0084b4; text-decoration: none; }
+html[data-theme="twitter-2012"] a:hover { text-decoration: underline; }
+html[data-theme="twitter-2012"] ::selection { background: #b2dff5; color: #000; }
+html[data-theme="twitter-2012"] .topo {
+  display: block !important;
+  height: 40px;
+  min-height: 40px;
+  background: #0084b4 !important;
+  border-bottom: 1px solid #0079a6;
+  padding: 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+html[data-theme="twitter-2012"] .topo-marca {
+  position: absolute;
+  left: 14px; top: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+}
+html[data-theme="twitter-2012"] .topo-marca strong {
+  display: block;
+  width: 26px; height: 26px;
+  font-size: 0;
+  background: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23fff' d='M23.64 4.94c-.83.37-1.73.62-2.67.73a4.67 4.67 0 0 0 2.05-2.58c-.9.54-1.9.93-2.96 1.13a4.66 4.66 0 0 0-7.94 4.25A13.23 13.23 0 0 1 2.5 3.6a4.66 4.66 0 0 0 1.44 6.22 4.65 4.65 0 0 1-2.11-.58v.06a4.66 4.66 0 0 0 3.74 4.57 4.69 4.69 0 0 1-2.1.08 4.66 4.66 0 0 0 4.35 3.23A9.35 9.35 0 0 1 2 19.17a13.18 13.18 0 0 0 7.14 2.09c8.57 0 13.25-7.1 13.25-13.25l-.01-.6a9.47 9.47 0 0 0 2.32-2.41z'/%3E%3C/svg%3E") center / 26px 26px no-repeat;
+  border-radius: 0;
+}
+html[data-theme="twitter-2012"] .topo-marca::after {
+  content: "twitter";
+  color: #fff;
+  font: 700 21px/1 "Helvetica Neue", Helvetica, Arial, sans-serif;
+  letter-spacing: -1.2px;
+}
+html[data-theme="twitter-2012"] .topo-sub { display: none !important; }
+html[data-theme="twitter-2012"] .abas {
+  display: flex !important;
+  justify-content: center;
+  gap: 0;
+  height: 40px;
+  max-width: 865px;
+  margin: 0 auto;
+}
+html[data-theme="twitter-2012"] .aba {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  color: #fff !important;
+  font-size: 12px;
+  font-weight: 700;
+  border-left: 1px solid #0c7fa9 !important;
+  border-right: 1px solid #2c9dcb !important;
+}
+html[data-theme="twitter-2012"] .aba.ativa { background: #006e94 !important; }
+html[data-theme="twitter-2012"] .era-tw-busca { position: absolute; right: 12px; top: 7px; display: flex; gap: 4px; }
+html[data-theme="twitter-2012"] .era-tw-busca input { width: 180px; height: 26px; padding: 0 12px; border: 1px solid #0876a0; border-radius: 13px; background: #fff; font: 12px "Helvetica Neue", Arial; }
+html[data-theme="twitter-2012"] .era-tw-busca input::placeholder { color: #999; }
+html[data-theme="twitter-2012"] .era-tw-busca button { height: 26px; padding: 0 12px; border: 1px solid #0876a0; border-radius: 13px; background: #e8f6fb; font: 700 11px "Helvetica Neue", Arial; cursor: pointer; }
+html[data-theme="twitter-2012"] .era-tw-busca button:hover { background: #fff; }
+html[data-theme="twitter-2012"] .area-trabalho { padding: 12px 0 40px !important; }
+html[data-theme="twitter-2012"] .janela-corpo {
+  width: 865px;
+  max-width: calc(100% - 20px);
+  margin: 0 auto;
+  padding: 0 !important;
+  display: grid;
+  grid-template-columns: minmax(0,1fr) 240px;
+  grid-template-areas: "conteudo lado";
+  gap: 0 16px;
+}
+html[data-theme="twitter-2012"] .pagina-cabecalho { display: none; }
+html[data-theme="twitter-2012"] .filtros-comandos,
+html[data-theme="twitter-2012"] .ajuda { display: none; }
+html[data-theme="twitter-2012"] .era-tw-feed {
+  grid-area: conteudo;
+  min-width: 0;
+  border: 1px solid #e8e8e8;
+  border-bottom: 0;
+  background: #fff;
+}
+html[data-theme="twitter-2012"] .grade-comandos {
+  grid-area: conteudo;
+  display: block;
+  max-width: 100%;
+  border: 0;
+}
+html[data-theme="twitter-2012"] #lista-comandos::before {
+  content: "Timeline";
+  display: block;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #999;
+  background: #f5f8fa;
+  border-bottom: 1px solid #e8e8e8;
+}
+html[data-theme="twitter-2012"] .comando-card {
+  display: block !important;
+  margin: 0 !important;
+  padding: 10px 12px 10px 66px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e8e8e8 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  position: relative;
+  min-height: 58px;
+}
+html[data-theme="twitter-2012"] .comando-card header { display: block; }
+html[data-theme="twitter-2012"] .comando-card header > span:first-child {
+  position: absolute;
+  left: 10px; top: 10px;
+  width: 48px; height: 48px;
+  border-radius: 0;
+  background: #0084b4;
+  color: #fff;
+  font-size: 0;
+}
+html[data-theme="twitter-2012"] .comando-card header > span:first-child::after {
+  content: "M";
+  display: grid;
+  place-items: center;
+  width: 48px; height: 48px;
+  font: 700 20px "Helvetica Neue", Arial;
+}
+html[data-theme="twitter-2012"] .comando-card header > div { display: block; }
+html[data-theme="twitter-2012"] .comando-card h2 {
+  display: inline;
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #333;
+}
+html[data-theme="twitter-2012"] .comando-card h2::after {
+  content: " @mila · há 2 min";
+  color: #999;
+  font-weight: 400;
+  font-size: 12px;
+}
+html[data-theme="twitter-2012"] .comando-card header small { display: none; }
+html[data-theme="twitter-2012"] .comando-card.era-tw-novo h2::after { content: " @milacake · agora"; }
+html[data-theme="twitter-2012"] .comando-card.era-tw-novo { background: #f7fdff !important; }
+html[data-theme="twitter-2012"] .comando-card > p { margin: 3px 0 0; font-size: 13px; line-height: 1.45; color: #333; }
+html[data-theme="twitter-2012"] .comando-card > p::after {
+  content: "Responder   Retweetar   Favoritar";
+  display: block;
+  margin-top: 6px;
+  color: #0084b4;
+  font-size: 11px;
+  word-spacing: 14px;
+}
+html[data-theme="twitter-2012"] .comando-detalhes { display: none; }
+
+/* caixa de composição, acima da timeline */
+html[data-theme="twitter-2012"] .era-tw-compose {
+  display: flex;
+  gap: 10px;
+  padding: 10px 12px;
+  background: #f5f8fa;
+  border-bottom: 1px solid #e8e8e8;
+}
+html[data-theme="twitter-2012"] .era-tw-avatar {
+  flex: 0 0 48px;
+  width: 48px; height: 48px;
+  display: grid;
+  place-items: center;
+  background: #0084b4;
+  color: #fff;
+  font: 700 20px "Helvetica Neue", Arial;
+}
+html[data-theme="twitter-2012"] .era-tw-compose-corpo { flex: 1 1 auto; min-width: 0; }
+html[data-theme="twitter-2012"] .era-tw-compose textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 6px 8px;
+  border: 1px solid #ccc;
+  border-radius: 3px;
+  font: 13px "Helvetica Neue", Arial;
+  color: #333;
+  resize: vertical;
+}
+html[data-theme="twitter-2012"] .era-tw-compose-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: #999;
+  font-size: 11px;
+}
+html[data-theme="twitter-2012"] .era-tw-compose-acoes button {
+  padding: 5px 16px;
+  border: 0;
+  border-radius: 3px;
+  background: #0084b4;
+  color: #fff;
+  font: 700 12px "Helvetica Neue", Arial;
+  cursor: pointer;
+}
+html[data-theme="twitter-2012"] .era-tw-compose-acoes button:hover { background: #0079a6; }
+
+/* painel lateral: quem seguir + tendências */
+html[data-theme="twitter-2012"] .era-tw-lado {
+  grid-area: lado;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+html[data-theme="twitter-2012"] .era-tw-card {
+  border: 1px solid #e8e8e8;
+  background: #fff;
+}
+html[data-theme="twitter-2012"] .era-tw-card > h2 {
+  margin: 0;
+  padding: 9px 12px;
+  background: #f5f8fa;
+  border-bottom: 1px solid #e8e8e8;
+  color: #666;
+  font-size: 12px;
+  font-weight: 700;
+}
+html[data-theme="twitter-2012"] .era-tw-card ul { list-style: none; margin: 0; padding: 0; }
+html[data-theme="twitter-2012"] .era-tw-card li {
+  padding: 8px 12px;
+  border-bottom: 1px solid #f0f0f0;
+  font-size: 12px;
+  line-height: 1.3;
+}
+html[data-theme="twitter-2012"] .era-tw-card li:last-child { border-bottom: 0; }
+html[data-theme="twitter-2012"] .era-tw-card li a { font-weight: 700; }
+html[data-theme="twitter-2012"] .era-tw-card li span { display: block; color: #999; font-size: 11px; font-weight: 400; }
+html[data-theme="twitter-2012"] .era-tw-seguir {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+html[data-theme="twitter-2012"] .era-tw-seguir-avatar {
+  flex: 0 0 32px;
+  width: 32px; height: 32px;
+  display: grid;
+  place-items: center;
+  background: #0084b4;
+  color: #fff;
+  font: 700 14px "Helvetica Neue", Arial;
+}
+html[data-theme="twitter-2012"] .era-tw-seguir-corpo { flex: 1 1 auto; min-width: 0; }
+html[data-theme="twitter-2012"] .era-tw-seguir-corpo b { display: block; font-size: 12px; color: #333; }
+html[data-theme="twitter-2012"] .era-tw-seguir-corpo span { color: #999; font-size: 11px; }
+html[data-theme="twitter-2012"] .era-tw-seguir button {
+  flex: 0 0 auto;
+  padding: 3px 10px;
+  border: 1px solid #0084b4;
+  border-radius: 3px;
+  background: #f5f8fa;
+  color: #0084b4;
+  font: 700 11px "Helvetica Neue", Arial;
+  cursor: pointer;
+}
+html[data-theme="twitter-2012"] .era-tw-seguir button[aria-pressed="true"] {
+  background: #0084b4;
+  color: #fff;
+}
+html[data-theme="twitter-2012"] .era-tw-footer {
+  padding: 4px 2px;
+  color: #999;
+  font-size: 10px;
+  line-height: 1.5;
+}
+html[data-theme="twitter-2012"] .era-tw-footer a { color: #999; }
+html[data-theme="twitter-2012"] .rodape { border-top: 1px solid #e8e8e8; color: #999; font-size: 11px; text-align: center; }
+
+   6. CARTOON NETWORK 2000s — xadrez, bordas amarelas, marquee
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="cn-2000s"] body {
+  background-color: #000 !important;
+  background-image:
+    linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%),
+    linear-gradient(45deg, #111 25%, transparent 25%, transparent 75%, #111 75%);
+  background-size: 32px 32px;
+  background-position: 0 0, 16px 16px;
+  color: #fff;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 12px;
+}
+html[data-theme="cn-2000s"] a { color: #ffcc00; }
+html[data-theme="cn-2000s"] ::selection { background: #ffcc00; color: #000; }
+html[data-theme="cn-2000s"] .topo {
+  display: block !important;
+  background: #000;
+  border-bottom: 4px solid #ffcc00;
+  padding: 8px 12px 0;
+  min-height: 0;
+}
+html[data-theme="cn-2000s"] .topo-marca { display: flex; align-items: center; gap: 10px; }
+html[data-theme="cn-2000s"] .topo-marca strong {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px 8px;
+  background:
+    repeating-conic-gradient(#fff 0 25%, #000 0 50%) 0 0 / 10px 10px;
+  color: #000;
+  font: 900 15px/1.1 "Arial Black", Arial, sans-serif;
+  text-transform: uppercase;
+  text-shadow: 1px 1px 0 #fff;
+  border: 3px solid #fff;
+  letter-spacing: -.5px;
+}
+html[data-theme="cn-2000s"] .topo-sub {
+  display: inline-block;
+  background: #ffcc00;
+  color: #000;
+  font: 900 11px Arial;
+  padding: 2px 6px;
+  text-transform: uppercase;
+}
+html[data-theme="cn-2000s"] .abas {
+  display: flex !important;
+  gap: 4px;
+  padding: 8px 0 0;
+  flex-wrap: wrap;
+}
+html[data-theme="cn-2000s"] .aba {
+  padding: 4px 12px;
+  background: #000 !important;
+  border: 3px solid #ffcc00 !important;
+  color: #ffcc00 !important;
+  font: 900 11px Arial;
+  text-transform: uppercase;
+  text-decoration: none;
+  border-radius: 0 !important;
+}
+html[data-theme="cn-2000s"] .aba.ativa { background: #ffcc00 !important; color: #000 !important; }
+html[data-theme="cn-2000s"] .era-cn-marquee {
+  background: #000;
+  border-bottom: 4px solid #ffcc00;
+  overflow: hidden;
+  white-space: nowrap;
+  padding: 5px 0;
+  font: 900 12px Arial;
+  color: #fff;
+  text-transform: uppercase;
+}
+html[data-theme="cn-2000s"] .era-cn-marquee span {
+  display: inline-block;
+  padding-left: 100%;
+  animation: eraCnMarquee 18s linear infinite;
+}
+html[data-theme="cn-2000s"] .era-cn-marquee b { color: #ffcc00; }
+@keyframes eraCnMarquee { to { transform: translateX(-100%); } }
+html[data-theme="cn-2000s"] .area-trabalho { padding: 14px 14px 40px !important; max-width: 770px; margin: 0 auto !important; background: #fff; }
+html[data-theme="cn-2000s"] .janela-corpo { padding: 0 !important; }
+html[data-theme="cn-2000s"] .pagina-cabecalho {
+  border: 4px solid #ffcc00;
+  background: #000;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+html[data-theme="cn-2000s"] .pagina-cabecalho .selo { color: #ffcc00; font: 900 11px Arial; letter-spacing: 1px; }
+html[data-theme="cn-2000s"] .pagina-cabecalho h1 { font: 900 26px "Arial Black", Arial; color: #fff; text-transform: uppercase; margin: 4px 0; letter-spacing: -1px; }
+html[data-theme="cn-2000s"] .pagina-cabecalho p { color: #ddd; }
+html[data-theme="cn-2000s"] .filtros-comandos,
+html[data-theme="cn-2000s"] .ajuda { display: none; }
+html[data-theme="cn-2000s"] .grade-comandos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+}
+html[data-theme="cn-2000s"] .comando-card,
+html[data-theme="cn-2000s"] .categoria,
+html[data-theme="cn-2000s"] .item {
+  background: #000 !important;
+  border: 4px solid #ffcc00 !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 #ffcc00 !important;
+  color: #fff;
+  padding: 10px !important;
+  margin: 0 !important;
+}
+html[data-theme="cn-2000s"] .comando-card header { display: block; }
+html[data-theme="cn-2000s"] .comando-card header > span { display: none; }
+html[data-theme="cn-2000s"] .comando-card h2 { font: 900 14px Arial; color: #ffcc00; margin: 0 0 4px; text-transform: uppercase; }
+html[data-theme="cn-2000s"] .comando-card header small { color: #999; font-size: 10px; }
+html[data-theme="cn-2000s"] .comando-card > p { color: #eee; font-size: 11px; line-height: 1.4; }
+html[data-theme="cn-2000s"] .comando-detalhes { display: none; }
+html[data-theme="cn-2000s"] .categoria h3 { background: #ffcc00; color: #000; margin: -10px -10px 8px; padding: 4px 8px; font: 900 12px Arial; text-transform: uppercase; }
+html[data-theme="cn-2000s"] .item { display: flex; align-items: center; gap: 8px; }
+html[data-theme="cn-2000s"] .item-emoji { display: none; }
+html[data-theme="cn-2000s"] .item-info strong { color: #ffcc00; }
+html[data-theme="cn-2000s"] .loja { display: grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap: 14px; }
+html[data-theme="cn-2000s"] .rodape {
+  background: #000;
+  border-top: 4px solid #ffcc00;
+  color: #ffcc00;
+  font-size: 11px;
+  text-align: center;
+  margin-top: 18px;
+}
+html[data-theme="cn-2000s"] ::-webkit-scrollbar { width: 16px; }
+html[data-theme="cn-2000s"] ::-webkit-scrollbar-track { background: #000; }
+html[data-theme="cn-2000s"] ::-webkit-scrollbar-thumb { background: #ffcc00; border: 3px solid #000; border-radius: 0; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   8. animaljam / FACEBOOK / FRIV / MEDIAFIRE / FOURSHARED
+   ═══════════════════════════════════════════════════════════════════ */
+/* animaljam 2012: dashboard escuro, posts brancos */
+html[data-theme="animaljam"] body { background: #e8f5e9 !important; color: #2c3e50; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+html[data-theme="animaljam"] .topo { background: #5cb85c !important; border-bottom: 3px solid #2e8b57; padding: 0 18px; min-height: 54px; position: sticky; top: 0; z-index: 20; }
+html[data-theme="animaljam"] .topo-marca strong { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.5px; text-shadow: 1px 1px 0 #2e8b57; }
+html[data-theme="animaljam"] .topo-sub { color: #e8f5e9; font-size: 11px; }
+html[data-theme="animaljam"] .aba { color: #fff !important; padding: 6px 12px; font-weight: 700; }
+html[data-theme="animaljam"] .aba.ativa { background: #2e8b57 !important; color: #fff !important; }
+html[data-theme="animaljam"] .area-trabalho { padding: 16px 0 40px !important; }
+html[data-theme="animaljam"] .janela-corpo { width: 540px; max-width: calc(100% - 24px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="animaljam"] .pagina-cabecalho { background: #fff; padding: 14px 18px; margin: 0 0 12px; border-radius: 8px; border: 2px solid #5cb85c; }
+html[data-theme="animaljam"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="animaljam"] .pagina-cabecalho h1 { font-size: 20px; margin: 0; color: #2e8b57; }
+html[data-theme="animaljam"] .grade-comandos { display: block; }
+html[data-theme="animaljam"] .comando-card { display: block; background: #fff !important; border: 2px solid #5cb85c !important; border-radius: 8px !important; box-shadow: 0 2px 8px rgba(46,139,87,.15) !important; margin: 0 0 12px !important; padding: 12px 16px !important; }
+html[data-theme="animaljam"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="animaljam"] .comando-card header > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; }
+html[data-theme="animaljam"] .comando-card h2 { font-size: 14px; margin: 0; color: #2e8b57; }
+html[data-theme="animaljam"] .comando-card > p { font-size: 13px; line-height: 1.5; }
+html[data-theme="animaljam"] .comando-detalhes { display: none; }
+html[data-theme="animaljam"] .rodape { background: #2e8b57; color: #fff; border: 0; font-size: 11px; }
+html[data-theme="animaljam"] ::-webkit-scrollbar-thumb { background: #5cb85c; border-radius: 6px; }
+
+/* MySpace 2010: topo azul, perfil com amigos e música */
+html[data-theme="myspace"] body { background: #e8f0ff !important; color: #333; font-family: "Helvetica", Arial, sans-serif; }
+html[data-theme="myspace"] .topo { background: #003399 !important; border-bottom: 0; padding: 0 18px; min-height: 50px; position: sticky; top: 0; z-index: 20; }
+html[data-theme="myspace"] .topo-marca strong { color: #fff; font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+html[data-theme="myspace"] .topo-marca strong::after { content: ' '; }
+html[data-theme="myspace"] .topo-sub { color: #b0c4ff; font-size: 11px; }
+html[data-theme="myspace"] .aba { color: #c0d0ff !important; padding: 6px 12px; font-weight: 700; }
+html[data-theme="myspace"] .aba.ativa { background: #1a3f7a !important; color: #fff !important; }
+html[data-theme="myspace"] .area-trabalho { padding: 16px 0 40px !important; }
+html[data-theme="myspace"] .janela-corpo { width: 540px; max-width: calc(100% - 24px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="myspace"] .pagina-cabecalho { background: #fff; padding: 14px 18px; margin: 0 0 12px; border-radius: 4px; border: 1px solid #b0c4ff; }
+html[data-theme="myspace"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="myspace"] .pagina-cabecalho h1 { font-size: 20px; margin: 0; color: #003399; }
+html[data-theme="myspace"] .grade-comandos { display: block; }
+html[data-theme="myspace"] .comando-card { display: block; background: #fff !important; border: 1px solid #b0c4ff !important; border-radius: 4px !important; box-shadow: 0 1px 4px rgba(0,51,153,.08) !important; margin: 0 0 12px !important; padding: 12px 16px !important; }
+html[data-theme="myspace"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="myspace"] .comando-card header > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; }
+html[data-theme="myspace"] .comando-card h2 { font-size: 14px; margin: 0; color: #003399; }
+html[data-theme="myspace"] .comando-card > p { font-size: 13px; line-height: 1.5; }
+html[data-theme="myspace"] .comando-detalhes { display: none; }
+html[data-theme="myspace"] .rodape { background: #003399; color: #b0c4ff; border: 0; font-size: 11px; }
+html[data-theme="myspace"] ::-webkit-scrollbar-thumb { background: #003399; border-radius: 6px; }
+
+/* Gartic 2014: portal azul, desenho e salas */
+html[data-theme="gartic"] body { background: #e6f0ff !important; color: #333; font-family: Arial, sans-serif; }
+html[data-theme="gartic"] .topo { background: #0066cc !important; border-bottom: 3px solid #0044aa; padding: 0 18px; min-height: 50px; position: sticky; top: 0; z-index: 20; }
+html[data-theme="gartic"] .topo-marca strong { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -0.5px; text-shadow: 1px 1px 0 #0044aa; }
+html[data-theme="gartic"] .topo-sub { color: #b3d4ff; font-size: 11px; }
+html[data-theme="gartic"] .aba { color: #fff !important; padding: 6px 12px; font-weight: 700; }
+html[data-theme="gartic"] .aba.ativa { background: #0044aa !important; color: #fff !important; }
+html[data-theme="gartic"] .area-trabalho { padding: 16px 0 40px !important; }
+html[data-theme="gartic"] .janela-corpo { width: 540px; max-width: calc(100% - 24px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="gartic"] .pagina-cabecalho { background: #fff; padding: 14px 18px; margin: 0 0 12px; border-radius: 4px; border: 2px solid #0066cc; }
+html[data-theme="gartic"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="gartic"] .pagina-cabecalho h1 { font-size: 20px; margin: 0; color: #0066cc; }
+html[data-theme="gartic"] .grade-comandos { display: block; }
+html[data-theme="gartic"] .comando-card { display: block; background: #fff !important; border: 2px solid #0066cc !important; border-radius: 4px !important; box-shadow: 0 2px 6px rgba(0,102,204,.12) !important; margin: 0 0 12px !important; padding: 12px 16px !important; }
+html[data-theme="gartic"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="gartic"] .comando-card header > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; }
+html[data-theme="gartic"] .comando-card h2 { font-size: 14px; margin: 0; color: #0066cc; }
+html[data-theme="gartic"] .comando-card > p { font-size: 13px; line-height: 1.5; }
+html[data-theme="gartic"] .comando-detalhes { display: none; }
+html[data-theme="gartic"] .rodape { background: #0066cc; color: #b3d4ff; border: 0; font-size: 11px; }
+html[data-theme="gartic"] ::-webkit-scrollbar-thumb { background: #0066cc; border-radius: 6px; }
+
+/* Club Penguin 2014: mundo azul, pingüins e jogos */
+html[data-theme="clubpenguin"] body { background: #e6f2ff !important; color: #333; font-family: "Helvetica", Arial, sans-serif; }
+html[data-theme="clubpenguin"] .topo { background: #0066cc !important; border-bottom: 3px solid #004499; padding: 0 18px; min-height: 52px; position: sticky; top: 0; z-index: 20; }
+html[data-theme="clubpenguin"] .topo-marca strong { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; text-shadow: 1px 1px 0 #004499; }
+html[data-theme="clubpenguin"] .topo-sub { color: #b3d9ff; font-size: 11px; }
+html[data-theme="clubpenguin"] .aba { color: #fff !important; padding: 6px 12px; font-weight: 700; }
+html[data-theme="clubpenguin"] .aba.ativa { background: #004499 !important; color: #fff !important; }
+html[data-theme="clubpenguin"] .area-trabalho { padding: 16px 0 40px !important; }
+html[data-theme="clubpenguin"] .janela-corpo { width: 540px; max-width: calc(100% - 24px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="clubpenguin"] .pagina-cabecalho { background: #fff; padding: 14px 18px; margin: 0 0 12px; border-radius: 8px; border: 2px solid #0066cc; }
+html[data-theme="clubpenguin"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="clubpenguin"] .pagina-cabecalho h1 { font-size: 20px; margin: 0; color: #0066cc; }
+html[data-theme="clubpenguin"] .grade-comandos { display: block; }
+html[data-theme="clubpenguin"] .comando-card { display: block; background: #fff !important; border: 2px solid #0066cc !important; border-radius: 8px !important; box-shadow: 0 2px 6px rgba(0,102,204,.12) !important; margin: 0 0 12px !important; padding: 12px 16px !important; }
+html[data-theme="clubpenguin"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="clubpenguin"] .comando-card header > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; }
+html[data-theme="clubpenguin"] .comando-card h2 { font-size: 14px; margin: 0; color: #0066cc; }
+html[data-theme="clubpenguin"] .comando-card > p { font-size: 13px; line-height: 1.5; }
+html[data-theme="clubpenguin"] .comando-detalhes { display: none; }
+html[data-theme="clubpenguin"] .rodape { background: #0066cc; color: #b3d9ff; border: 0; font-size: 11px; }
+html[data-theme="clubpenguin"] ::-webkit-scrollbar-thumb { background: #0066cc; border-radius: 6px; }
+
+/* Amino 2016: app roxo, comunidades e posts */
+html[data-theme="amino"] body { background: #f0eeff !important; color: #333; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
+html[data-theme="amino"] .topo { background: #6c5ce7 !important; border-bottom: 0; padding: 0 18px; min-height: 52px; position: sticky; top: 0; z-index: 20; }
+html[data-theme="amino"] .topo-marca strong { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+html[data-theme="amino"] .topo-sub { color: #d6d0ff; font-size: 11px; }
+html[data-theme="amino"] .aba { color: #e0dcff !important; padding: 6px 12px; font-weight: 700; }
+html[data-theme="amino"] .aba.ativa { background: #5541d9 !important; color: #fff !important; }
+html[data-theme="amino"] .area-trabalho { padding: 16px 0 40px !important; }
+html[data-theme="amino"] .janela-corpo { width: 540px; max-width: calc(100% - 24px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="amino"] .pagina-cabecalho { background: #fff; padding: 14px 18px; margin: 0 0 12px; border-radius: 8px; border: 2px solid #6c5ce7; }
+html[data-theme="amino"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="amino"] .pagina-cabecalho h1 { font-size: 20px; margin: 0; color: #6c5ce7; }
+html[data-theme="amino"] .grade-comandos { display: block; }
+html[data-theme="amino"] .comando-card { display: block; background: #fff !important; border: 2px solid #6c5ce7 !important; border-radius: 8px !important; box-shadow: 0 2px 6px rgba(108,92,231,.12) !important; margin: 0 0 12px !important; padding: 12px 16px !important; }
+html[data-theme="amino"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="amino"] .comando-card header > span:first-child { display: grid; place-items: center; width: 24px; height: 24px; font-size: 14px; }
+html[data-theme="amino"] .comando-card h2 { font-size: 14px; margin: 0; color: #6c5ce7; }
+html[data-theme="amino"] .comando-card > p { font-size: 13px; line-height: 1.5; }
+html[data-theme="amino"] .comando-detalhes { display: none; }
+html[data-theme="amino"] .rodape { background: #6c5ce7; color: #d6d0ff; border: 0; font-size: 11px; }
+html[data-theme="amino"] ::-webkit-scrollbar-thumb { background: #6c5ce7; border-radius: 6px; }
+
+/* Facebook 2012 */
+html[data-theme="facebook"] body { background: #e9ebee !important; color: #1d2129; font-family: "Lucida Grande", Tahoma, Verdana, Arial, sans-serif; font-size: 11px; }
+html[data-theme="facebook"] .topo { background: #3b5998 !important; padding: 0 14px; min-height: 42px; border-bottom: 1px solid #29447e; position: sticky; top: 0; z-index: 20; }
+html[data-theme="facebook"] .topo-marca strong { color: #fff; font-size: 20px; font-weight: 700; letter-spacing: -.7px; }
+html[data-theme="facebook"] .topo-sub { color: #b8c6e0; font-size: 11px; }
+html[data-theme="facebook"] .aba { color: #dfe6f3 !important; padding: 6px 10px; font-weight: 700; }
+html[data-theme="facebook"] .aba.ativa { background: #29447e !important; color: #fff !important; }
+html[data-theme="facebook"] .area-trabalho { padding: 12px 0 40px !important; }
+html[data-theme="facebook"] .janela-corpo { width: 700px; max-width: calc(100% - 20px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="facebook"] .pagina-cabecalho { background: #fff; border: 1px solid #d3d8e0; padding: 14px 16px; margin-bottom: 10px; }
+html[data-theme="facebook"] .pagina-cabecalho .selo { display: none; }
+html[data-theme="facebook"] .pagina-cabecalho h1 { font-size: 17px; margin: 0 0 4px; color: #1d2129; }
+html[data-theme="facebook"] .grade-comandos { display: block; }
+html[data-theme="facebook"] .comando-card { display: block; background: #fff !important; border: 1px solid #d3d8e0 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 0 10px !important; padding: 10px 14px !important; }
+html[data-theme="facebook"] .comando-card header { display: flex; gap: 8px; align-items: center; }
+html[data-theme="facebook"] .comando-card header > span:first-child { display: grid; place-items: center; width: 32px; height: 32px; background: #3b5998; color: #fff; font-size: 0; }
+html[data-theme="facebook"] .comando-card h2 { font-size: 12px; margin: 0; color: #3b5998; }
+html[data-theme="facebook"] .comando-card > p { font-size: 12px; line-height: 1.5; margin: 6px 0; }
+html[data-theme="facebook"] .comando-detalhes { display: none; }
+html[data-theme="facebook"] .rodape { background: #3b5998; color: #dfe6f3; border: 0; font-size: 11px; }
+html[data-theme="facebook"] a { color: #3b5998; }
+
+/* MediaFire / 4shared 2012 */
+html[data-theme="mediafire"] body,
+html[data-theme="fourshared"] body { background: #eaf2f8 !important; color: #233; font-family: Arial, Helvetica, sans-serif; font-size: 12px; }
+html[data-theme="mediafire"] .topo,
+html[data-theme="fourshared"] .topo { background: linear-gradient(#2a94d0, #0d6aa5) !important; padding: 0 14px; min-height: 54px; border-bottom: 3px solid #07527f; }
+html[data-theme="mediafire"] .topo-marca strong,
+html[data-theme="fourshared"] .topo-marca strong { color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.6px; }
+html[data-theme="mediafire"] .topo-sub,
+html[data-theme="fourshared"] .topo-sub { color: #d8efff; font-size: 10px; }
+html[data-theme="mediafire"] .aba,
+html[data-theme="fourshared"] .aba { color: #e8f6ff !important; padding: 6px 10px; font-weight: 700; }
+html[data-theme="mediafire"] .aba.ativa,
+html[data-theme="fourshared"] .aba.ativa { background: #fff !important; color: #0d6aa5 !important; }
+html[data-theme="mediafire"] .area-trabalho,
+html[data-theme="fourshared"] .area-trabalho { padding: 14px 0 40px !important; }
+html[data-theme="mediafire"] .janela-corpo,
+html[data-theme="fourshared"] .janela-corpo { width: 900px; max-width: calc(100% - 20px); margin: 0 auto; padding: 0 !important; }
+html[data-theme="mediafire"] .pagina-cabecalho,
+html[data-theme="fourshared"] .pagina-cabecalho { background: #fff; border: 1px solid #c4d8e6; padding: 12px 14px; margin-bottom: 10px; }
+html[data-theme="mediafire"] .pagina-cabecalho h1,
+html[data-theme="fourshared"] .pagina-cabecalho h1 { font-size: 18px; margin: 0; color: #0d5e91; }
+html[data-theme="mediafire"] .grade-comandos,
+html[data-theme="fourshared"] .grade-comandos { display: block; background: #fff; border: 1px solid #c4d8e6; }
+html[data-theme="mediafire"] .comando-card,
+html[data-theme="fourshared"] .comando-card { display: grid; grid-template-columns: 24px 1fr 1.4fr; gap: 8px; align-items: center; background: #fff !important; border: 0 !important; border-bottom: 1px solid #e2edf5 !important; border-radius: 0 !important; box-shadow: none !important; margin: 0 !important; padding: 5px 8px !important; }
+html[data-theme="mediafire"] .comando-card:nth-child(odd),
+html[data-theme="fourshared"] .comando-card:nth-child(odd) { background: #f7fbfe !important; }
+html[data-theme="mediafire"] .comando-card:hover,
+html[data-theme="fourshared"] .comando-card:hover { background: #e6f3fc !important; }
+html[data-theme="mediafire"] .comando-card header,
+html[data-theme="fourshared"] .comando-card header { display: contents; }
+html[data-theme="mediafire"] .comando-card h2,
+html[data-theme="fourshared"] .comando-card h2 { font-size: 12px; margin: 0; color: #0d5e91; }
+html[data-theme="mediafire"] .comando-card > p,
+html[data-theme="fourshared"] .comando-card > p { margin: 0; font-size: 11px; color: #456; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-theme="mediafire"] .comando-card header > span:first-child,
+html[data-theme="fourshared"] .comando-card header > span:first-child { display: block; width: 20px; height: 20px; font-size: 0; background: url("./assets/img/icons/document-0.png") center/20px no-repeat; }
+html[data-theme="mediafire"] .comando-detalhes,
+html[data-theme="fourshared"] .comando-detalhes { display: none; }
+html[data-theme="mediafire"] .rodape,
+html[data-theme="fourshared"] .rodape { background: #0d6aa5; color: #d8efff; border: 0; font-size: 11px; text-align: center; }
+html[data-theme="mediafire"] ::-webkit-scrollbar-thumb { background: #9cc6e0; border-radius: 0; }
+html[data-theme="fourshared"] ::-webkit-scrollbar-thumb { background: #8fb6d4; border-radius: 0; }
+
+/* Fim do carrinho do layout antigo: campos e trechos de código quadrados. */
+html[data-theme]:not([data-theme="win98"]):not([data-theme="xp"]) :is(#busca-comandos, #filtro-categoria, code) { border-radius: 0 !important; }
+html[data-theme="animaljam"] :is(#busca-comandos, #filtro-categoria),
+html[data-theme="facebook"] :is(#busca-comandos, #filtro-categoria),
+html[data-theme="mediafire"] :is(#busca-comandos, #filtro-categoria),
+html[data-theme="fourshared"] :is(#busca-comandos, #filtro-categoria) { height: 28px !important; font-size: 12px !important; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   9. ERA LOADER — cada skin carrega como a época carregava
+   ═══════════════════════════════════════════════════════════════════ */
+.era-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: grid;
+  place-items: center;
+  background: #000;
+}
+.era-loader[hidden] { display: none !important; }
+.era-loader-painel { position: relative; text-align: center; }
+.era-loader-marca { display: block; }
+.era-loader-status { display: block; }
+.era-loader-barra { display: block; overflow: hidden; }
+.era-loader-barra i { display: block; height: 100%; width: 0; transition: width .2s linear; }
+.era-loader-pct { display: block; }
+
+/* 98: splash quadrado, barra azul rolante */
+html[data-theme="win98"] .era-loader { background: #000; }
+html[data-theme="win98"] .era-loader-painel {
+  width: 420px; max-width: 86vw;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #000 #000 #fff;
+  box-shadow: 2px 2px 0 #808080;
+  padding: 2px;
+  text-align: left;
+}
+html[data-theme="win98"] .era-loader-marca {
+  background: linear-gradient(90deg, #000080, #1084d0);
+  color: #fff;
+  font: 700 14px "MS Sans Serif Local", Tahoma, sans-serif;
+  padding: 5px 6px;
+}
+html[data-theme="win98"] .era-loader-status {
+  padding: 26px 16px 10px;
+  font: 12px "MS Sans Serif Local", Tahoma, sans-serif;
+  color: #000;
+  text-align: center;
+}
+html[data-theme="win98"] .era-loader-barra {
+  height: 18px;
+  margin: 12px 16px;
+  border: 2px solid;
+  border-color: #808080 #fff #fff #808080;
+  background: #fff;
+}
+html[data-theme="win98"] .era-loader-barra i {
+  background: repeating-linear-gradient(90deg, #000080 0 10px, #c0c0c0 10px 12px);
+  transition: width .12s linear;
+}
+html[data-theme="win98"] .era-loader-pct { padding: 0 16px 14px; font: 11px "MS Sans Serif Local", Tahoma; color: #000; text-align: right; }
+
+/* xp: barra de blocos */
+html[data-theme="xp"] .era-loader { background: #000; }
+html[data-theme="xp"] .era-loader-marca { color: #dff0ff; font: 300 28px "Segoe UI", Tahoma; letter-spacing: .4px; }
+html[data-theme="xp"] .era-loader-status { color: #8fb8d8; font: 11px "Segoe UI", Tahoma; margin-top: 10px; }
+html[data-theme="xp"] .era-loader-barra { width: 260px; height: 12px; margin: 12px auto; border: 1px solid #4a7fa5; background: #06131f; }
+html[data-theme="xp"] .era-loader-barra i { background: repeating-linear-gradient(90deg, #9fd6ff 0 8px, #06131f 8px 10px); }
+html[data-theme="xp"] .era-loader-pct { color: #6f9cbb; font: 10px "Segoe UI", Tahoma; }
+
+/* google: branco, logo, texto pequeno */
+html[data-theme="google-1999"] .era-loader { background: #fff; }
+html[data-theme="google-1999"] .era-loader-marca {
+  width: 300px; height: 65px;
+  background: url("./assets/img/epoca/google-1999/google-title-hompg.gif") center/contain no-repeat;
+  font-size: 0;
+}
+html[data-theme="google-1999"] .era-loader-status { color: #333; font: 12px Arial; margin-top: 14px; }
+html[data-theme="google-1999"] .era-loader-barra { width: 200px; height: 6px; margin: 10px auto 0; border: 1px solid #999; background: #eee; }
+html[data-theme="google-1999"] .era-loader-barra i { background: #4a6fb0; }
+html[data-theme="google-1999"] .era-loader-pct { display: none; }
+
+/* youtube: overlay escuro de player, roda pontilhada */
+html[data-theme="youtube-2008"] .era-loader { background: #111; }
+html[data-theme="youtube-2008"] .era-loader-marca {
+  width: 64px; height: 64px;
+  margin: 0 auto;
+  border: 5px dotted #ccc;
+  border-top-color: #fff;
+  border-radius: 50%;
+  font-size: 0;
+  animation: eraSpin 1s linear infinite;
+}
+@keyframes eraSpin { to { transform: rotate(360deg); } }
+html[data-theme="youtube-2008"] .era-loader-status { color: #ccc; font: 12px Arial; margin-top: 12px; }
+html[data-theme="youtube-2008"] .era-loader-barra { display: none; }
+html[data-theme="youtube-2008"] .era-loader-pct { color: #888; font: 10px Arial; }
+
+/* twitter: pássaro + três pontos */
+html[data-theme="twitter-2012"] .era-loader { background: #fff; }
+html[data-theme="twitter-2012"] .era-loader-marca {
+  width: 56px; height: 46px;
+  margin: 0 auto;
+  background: #0084b4;
+  clip-path: polygon(0 35%, 30% 42%, 46% 0, 62% 0, 52% 45%, 100% 55%, 55% 100%, 0 78%);
+}
+html[data-theme="twitter-2012"] .era-loader-status { color: #666; font: 12px "Helvetica Neue", Arial; margin-top: 14px; }
+html[data-theme="twitter-2012"] .era-loader-barra { width: 60px; height: 8px; margin: 10px auto 0; display: flex; justify-content: space-between; }
+html[data-theme="twitter-2012"] .era-loader-barra i { width: 8px; height: 8px; background: #0084b4; border-radius: 50%; animation: eraDots 1s infinite; }
+html[data-theme="twitter-2012"] .era-loader-barra i::after { content: ""; }
+html[data-theme="twitter-2012"] .era-loader-pct { display: none; }
+@keyframes eraDots { 0%,100% { opacity: .25 } 50% { opacity: 1 } }
+
+/* cn / friv: preloader flash */
+html[data-theme="cn-2000s"] .era-loader { background: #000; }
+html[data-theme="cn-2000s"] .era-loader-painel {
+  border: 6px solid #ffcc00;
+  padding: 26px 40px;
+  background:
+    repeating-conic-gradient(#fff 0 25%, #000 0 50%) 0 0 / 12px 12px;
+}
+html[data-theme="cn-2000s"] .era-loader-marca {
+  display: inline-block;
+  background: #000;
+  color: #ffcc00;
+  padding: 6px 10px;
+  font: 900 18px "Arial Black", Arial;
+  text-transform: uppercase;
+}
+html[data-theme="cn-2000s"] .era-loader-status { color: #fff; font: 900 12px Arial; margin-top: 12px; background: #000; padding: 3px 6px; }
+html[data-theme="cn-2000s"] .era-loader-barra { width: 300px; height: 16px; margin: 12px auto 0; border: 3px solid #fff; background: #000; }
+html[data-theme="cn-2000s"] .era-loader-barra i { background: #ffcc00; }
+html[data-theme="cn-2000s"] .era-loader-pct { display: none; }
+
+/* sites restantes: barra clássica discreta */
+html[data-theme="animaljam"] .era-loader { background: #36465d; }
+html[data-theme="animaljam"] .era-loader-marca { color: #fff; font: 700 26px "Helvetica Neue", Arial; }
+html[data-theme="animaljam"] .era-loader-status { color: #aab8c9; font: 12px "Helvetica Neue", Arial; margin-top: 8px; }
+html[data-theme="animaljam"] .era-loader-barra { width: 160px; height: 6px; margin: 10px auto 0; background: #2c3e50; }
+html[data-theme="animaljam"] .era-loader-barra i { background: #529ecc; }
+html[data-theme="animaljam"] .era-loader-pct { display: none; }
+html[data-theme="facebook"] .era-loader { background: #fff; }
+html[data-theme="facebook"] .era-loader-marca { color: #3b5998; font: 700 22px "Lucida Grande", Tahoma; }
+html[data-theme="facebook"] .era-loader-status { color: #666; font: 11px Tahoma; margin-top: 8px; }
+html[data-theme="facebook"] .era-loader-barra { width: 200px; height: 4px; margin: 10px auto 0; background: #dfe3ee; }
+html[data-theme="facebook"] .era-loader-barra i { background: #6d84b4; }
+html[data-theme="facebook"] .era-loader-pct { display: none; }
+html[data-theme="mediafire"] .era-loader,
+html[data-theme="fourshared"] .era-loader { background: #f4f9fd; }
+html[data-theme="mediafire"] .era-loader-marca,
+html[data-theme="fourshared"] .era-loader-marca { color: #0d6aa5; font: 700 22px Arial; }
+html[data-theme="mediafire"] .era-loader-status,
+html[data-theme="fourshared"] .era-loader-status { color: #456; font: 11px Arial; margin-top: 8px; }
+html[data-theme="mediafire"] .era-loader-barra,
+html[data-theme="fourshared"] .era-loader-barra { width: 240px; height: 10px; margin: 10px auto 0; border: 1px solid #9cc6e0; background: #e2eef7; }
+html[data-theme="mediafire"] .era-loader-barra i { background: #2a94d0; }
+html[data-theme="fourshared"] .era-loader-barra i { background: #2587c7; }
+html[data-theme="mediafire"] .era-loader-pct,
+html[data-theme="fourshared"] .era-loader-pct { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .era-loader * { animation: none !important; transition: none !important; }
+  html[data-theme="cn-2000s"] .era-cn-marquee span { animation: none !important; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   10. Responsivo mínimo — sem quebrar a época no desktop
+   ═══════════════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  html[data-theme="youtube-2008"] .janela-corpo { grid-template-columns: 1fr; grid-template-areas: "titulo" "player" "meta" "related"; }
+  html[data-theme="youtube-2008"] .grade-comandos { border-left: 0; padding-left: 0; }
+  html[data-theme="youtube-2008"] .era-yt-busca input { width: 180px; }
+  html[data-theme="twitter-2012"] .janela-corpo { grid-template-columns: 1fr; grid-template-areas: "conteudo" "lado"; }
+  html[data-theme="cn-2000s"] .grade-comandos { grid-template-columns: repeat(2, 1fr); }
+}
+/* botao secreto imersivo por tema */
+html[data-theme="win98"] .botao-secreto { background: #c0c0c0; color: #000; border: 2px outset #c0c0c0; border-radius: 0; font: 11px "MS Sans Serif", Tahoma, sans-serif; box-shadow: 1px 1px 0 #808080; }
+html[data-theme="xp"] .botao-secreto { background: linear-gradient(180deg, #3a6ea5, #0054e3); color: #fff; border: 1px solid #003399; border-radius: 3px; font: 700 11px "Tahoma", sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+html[data-theme="google-1999"] .botao-secreto { background: #fff; color: #0000cc; border: 1px solid #0000cc; border-radius: 0; font: 11px Arial, sans-serif; box-shadow: none; }
+html[data-theme="youtube-2008"] .botao-secreto { background: linear-gradient(#fff, #ddd); color: #000; border: 1px solid #999; border-radius: 0; font: 11px Arial, sans-serif; box-shadow: none; }
+html[data-theme="twitter-2012"] .botao-secreto { background: #55acee; color: #fff; border: 0; border-radius: 4px; font: 700 11px "Helvetica Neue", Arial, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html[data-theme="cn-2000s"] .botao-secreto { background: #000; color: #ffcc00; border: 3px solid #ffcc00; border-radius: 0; font: 900 11px Arial, sans-serif; box-shadow: 4px 4px 0 #ffcc00; }
+html[data-theme="animaljam"] .botao-secreto { background: #5cb85c; color: #fff; border: 0; border-radius: 8px; font: 700 11px "Helvetica Neue", Arial, sans-serif; box-shadow: 0 2px 6px rgba(46,139,87,.3); }
+html[data-theme="facebook"] .botao-secreto { background: #3b5998; color: #fff; border: 0; border-radius: 3px; font: 700 11px "Lucida Grande", Tahoma, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html[data-theme="myspace"] .botao-secreto { background: #003399; color: #fff; border: 0; border-radius: 4px; font: 700 11px "Helvetica", Arial, sans-serif; box-shadow: 0 1px 3px rgba(0,0,0,.2); }
+html[data-theme="gartic"] .botao-secreto { background: #0066cc; color: #fff; border: 0; border-radius: 4px; font: 700 11px Arial, sans-serif; box-shadow: 0 2px 6px rgba(0,102,204,.2); }
+html[data-theme="clubpenguin"] .botao-secreto { background: #0066cc; color: #fff; border: 0; border-radius: 8px; font: 700 11px "Helvetica", Arial, sans-serif; box-shadow: 0 2px 6px rgba(0,102,204,.2); }
+html[data-theme="mediafire"] .botao-secreto { background: #ff5722; color: #fff; border: 0; border-radius: 4px; font: 700 11px Arial, sans-serif; box-shadow: 0 2px 6px rgba(255,87,34,.2); }
+html[data-theme="fourshared"] .botao-secreto { background: #4a90d9; color: #fff; border: 0; border-radius: 4px; font: 700 11px Arial, sans-serif; box-shadow: 0 2px 6px rgba(74,144,217,.2); }
+
+/* ═══════════════════════════════════════════════════════════════════
+   11. CLICKJOGOS 2015 / CARTOON NETWORK 2018 — skins de portal
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* Base de site: sem taskbar, sem moldura de janela, página é o site. */
+html[data-theme="clickjogos"] .era-hud,
+html[data-theme="cn-2018"] .era-hud { display: none !important; }
+html[data-theme="clickjogos"] .desktop-icones,
+html[data-theme="cn-2018"] .desktop-icones { display: none !important; }
+html[data-theme="clickjogos"] .area-trabalho,
+html[data-theme="cn-2018"] .area-trabalho {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 0;
+}
+html[data-theme="clickjogos"] .janela,
+html[data-theme="cn-2018"] .janela {
+  width: auto !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  animation: none !important;
+}
+html[data-theme="clickjogos"] .barra-janela,
+html[data-theme="cn-2018"] .barra-janela,
+html[data-theme="clickjogos"] .menu-janela,
+html[data-theme="cn-2018"] .menu-janela,
+html[data-theme="clickjogos"] .janela-controles,
+html[data-theme="cn-2018"] .janela-controles,
+html[data-theme="clickjogos"] .barra-status,
+html[data-theme="cn-2018"] .barra-status { display: none !important; }
+html[data-theme="clickjogos"] .rodape,
+html[data-theme="cn-2018"] .rodape {
+  position: static;
+  display: block !important;
+  height: auto;
+  min-height: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html[data-theme="clickjogos"] .rodape .tarefas,
+html[data-theme="cn-2018"] .rodape .tarefas,
+html[data-theme="clickjogos"] .rodape .iniciar,
+html[data-theme="cn-2018"] .rodape .iniciar,
+html[data-theme="clickjogos"] .rodape .bandeja,
+html[data-theme="cn-2018"] .rodape .bandeja,
+html[data-theme="clickjogos"] .rodape .rodape-meio,
+html[data-theme="cn-2018"] .rodape .rodape-meio { display: none !important; }
+html[data-theme="clickjogos"] .rodape .rodape-direita,
+html[data-theme="cn-2018"] .rodape .rodape-direita { display: block !important; margin: 0; }
+html[data-theme="clickjogos"] .topo,
+html[data-theme="cn-2018"] .topo {
+  display: flex !important;
+  position: relative;
+  align-items: center;
+  gap: 0;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+html[data-theme="clickjogos"] .topo .logo,
+html[data-theme="cn-2018"] .topo .logo { display: none !important; }
+html[data-theme="clickjogos"] .topo-status,
+html[data-theme="cn-2018"] .topo-status { display: none !important; }
+html[data-theme="clickjogos"] .menu-barra,
+html[data-theme="cn-2018"] .menu-barra { display: none !important; }
+html[data-theme="clickjogos"] .abas,
+html[data-theme="cn-2018"] .abas { display: flex; align-items: stretch; flex-wrap: wrap; }
+html[data-theme="clickjogos"] .aba,
+html[data-theme="cn-2018"] .aba {
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  padding: 0;
+  font-weight: normal;
+}
+
+/* ── ClickJogos 2015: portal azul-escuro com laranja ── */
+html[data-theme="clickjogos"] body {
+  background: #eaf2fa !important;
+  color: #24323f;
+  font-family: "Trebuchet MS", Verdana, Arial, sans-serif;
+  font-size: 13px;
+}
+html[data-theme="clickjogos"] a { color: #1b6fb5; }
+html[data-theme="clickjogos"] ::selection { background: #ff7a00; color: #fff; }
+html[data-theme="clickjogos"] .topo {
+  display: block !important;
+  background: #1b3a5b;
+  border-bottom: 4px solid #ff7a00;
+  padding: 0 18px;
+  min-height: 64px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+html[data-theme="clickjogos"] .topo-marca { display: inline-flex; align-items: center; gap: 8px; height: 64px; }
+html[data-theme="clickjogos"] .topo-marca strong {
+  color: #fff;
+  font: 800 26px/1 "Trebuchet MS", Verdana, sans-serif;
+  letter-spacing: -1px;
+}
+html[data-theme="clickjogos"] .topo-marca strong::first-letter { color: #ff7a00; }
+html[data-theme="clickjogos"] .topo-sub {
+  color: #9fc4e6;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+html[data-theme="clickjogos"] .abas {
+  display: flex !important;
+  gap: 2px;
+  padding: 0 0 0 14px;
+  margin: 0;
+  background: #fff;
+  border-bottom: 1px solid #cfe0ef;
+  height: 38px;
+  align-items: stretch;
+}
+html[data-theme="clickjogos"] .aba {
+  color: #1b3a5b !important;
+  padding: 0 14px !important;
+  font: 700 12px/38px "Trebuchet MS", Verdana, sans-serif;
+  text-decoration: none;
+  border-radius: 0 !important;
+}
+html[data-theme="clickjogos"] .aba:hover { background: #f2f7fc !important; }
+html[data-theme="clickjogos"] .aba.ativa { background: #ff7a00 !important; color: #fff !important; }
+html[data-theme="clickjogos"] .area-trabalho {
+  padding: 16px 18px 40px !important;
+  max-width: 1080px;
+  margin: 0 auto !important;
+  background: transparent;
+}
+html[data-theme="clickjogos"] .janela-corpo { padding: 0 !important; }
+html[data-theme="clickjogos"] .pagina-cabecalho {
+  background: #fff;
+  border: 1px solid #cfe0ef;
+  border-left: 6px solid #ff7a00;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+}
+html[data-theme="clickjogos"] .pagina-cabecalho .selo { color: #ff7a00; font: 800 11px "Trebuchet MS", Verdana; letter-spacing: 1px; }
+html[data-theme="clickjogos"] .pagina-cabecalho h1 { font: 800 24px "Trebuchet MS", Verdana; color: #1b3a5b; margin: 4px 0 2px; }
+html[data-theme="clickjogos"] .pagina-cabecalho p { color: #556; margin: 0; }
+html[data-theme="clickjogos"] .filtros-comandos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+html[data-theme="clickjogos"] .filtros-comandos input,
+html[data-theme="clickjogos"] .filtros-comandos select {
+  height: 30px;
+  border: 1px solid #b9cfe3;
+  border-radius: 0 !important;
+  background: #fff;
+  font: 12px "Trebuchet MS", Verdana;
+}
+html[data-theme="clickjogos"] .grade-comandos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+html[data-theme="clickjogos"] .comando-card,
+html[data-theme="clickjogos"] .categoria,
+html[data-theme="clickjogos"] .item {
+  background: #fff !important;
+  border: 1px solid #cfe0ef !important;
+  border-radius: 3px !important;
+  box-shadow: 0 1px 3px rgba(27,58,91,.10) !important;
+  padding: 10px !important;
+  margin: 0 !important;
+  color: #24323f;
+}
+html[data-theme="clickjogos"] .comando-card:hover { box-shadow: 0 3px 10px rgba(255,122,0,.25) !important; border-color: #ff7a00 !important; }
+html[data-theme="clickjogos"] .comando-card header { display: flex; align-items: center; gap: 8px; }
+html[data-theme="clickjogos"] .comando-card header > span:first-child {
+  display: grid; place-items: center; flex: 0 0 44px; width: 44px; height: 44px;
+  background: linear-gradient(135deg, #ff9b33, #ff7a00);
+  color: #fff; border-radius: 3px; font-size: 20px;
+}
+html[data-theme="clickjogos"] .comando-card h2 { font: 800 13px "Trebuchet MS", Verdana; color: #1b3a5b; margin: 0; text-transform: uppercase; }
+html[data-theme="clickjogos"] .comando-card header small { color: #7a8a99; font-size: 10px; }
+html[data-theme="clickjogos"] .comando-card > p { color: #45525f; font-size: 12px; line-height: 1.45; }
+html[data-theme="clickjogos"] .comando-detalhes { display: none; }
+html[data-theme="clickjogos"] .categoria h3 { background: #1b3a5b; color: #fff; margin: -10px -10px 8px; padding: 5px 10px; font: 800 12px "Trebuchet MS", Verdana; text-transform: uppercase; }
+html[data-theme="clickjogos"] .item-emoji { display: none; }
+html[data-theme="clickjogos"] .item-info strong { color: #1b6fb5; }
+html[data-theme="clickjogos"] .loja { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+html[data-theme="clickjogos"] .rodape { background: #1b3a5b; color: #9fc4e6; font-size: 11px; text-align: center; margin-top: 18px; border-top: 4px solid #ff7a00 !important; }
+html[data-theme="clickjogos"] ::-webkit-scrollbar { width: 12px; }
+html[data-theme="clickjogos"] ::-webkit-scrollbar-track { background: #eaf2fa; }
+html[data-theme="clickjogos"] ::-webkit-scrollbar-thumb { background: #b9cfe3; border-radius: 0; }
+html[data-theme="clickjogos"] .botao-secreto { background: #ff7a00; color: #fff; border: 0; border-radius: 3px; font: 700 11px "Trebuchet MS", Verdana, sans-serif; box-shadow: 0 2px 6px rgba(255,122,0,.3); }
+html[data-theme="clickjogos"] .era-loader { background: #1b3a5b; }
+html[data-theme="clickjogos"] .era-loader-marca { color: #fff; font: 800 26px "Trebuchet MS", Verdana; }
+html[data-theme="clickjogos"] .era-loader-status { color: #9fc4e6; font: 12px "Trebuchet MS", Verdana; margin-top: 8px; }
+html[data-theme="clickjogos"] .era-loader-barra { width: 200px; height: 6px; margin: 10px auto 0; background: #12283f; }
+html[data-theme="clickjogos"] .era-loader-barra i { background: #ff7a00; }
+html[data-theme="clickjogos"] .era-loader-pct { display: none; }
+
+/* ── Cartoon Network 2018: cabeçalho preto, hero colorido, grade de shows ── */
+html[data-theme="cn-2018"] body {
+  background: #f4f4f4 !important;
+  color: #111;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-size: 13px;
+}
+html[data-theme="cn-2018"] a { color: #000; }
+html[data-theme="cn-2018"] ::selection { background: #ff5a00; color: #fff; }
+html[data-theme="cn-2018"] .topo {
+  display: block !important;
+  background: #000;
+  border-bottom: 0;
+  padding: 0 18px;
+  min-height: 60px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+html[data-theme="cn-2018"] .topo-marca { display: inline-flex; align-items: center; gap: 8px; height: 60px; }
+html[data-theme="cn-2018"] .topo-marca strong {
+  color: #fff;
+  font: 900 20px/1 "Arial Black", Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -1px;
+}
+html[data-theme="cn-2018"] .topo-sub {
+  color: #fff;
+  font: 700 11px/1 Arial;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-left: 2px solid #ff5a00;
+  padding-left: 8px;
+}
+html[data-theme="cn-2018"] .abas {
+  display: flex !important;
+  gap: 0;
+  padding: 0 0 0 18px;
+  margin: 0;
+  background: #fff;
+  border-bottom: 1px solid #ddd;
+  height: 40px;
+  align-items: stretch;
+}
+html[data-theme="cn-2018"] .aba {
+  color: #000 !important;
+  padding: 0 16px !important;
+  font: 800 11px/40px Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  text-decoration: none;
+  border-radius: 0 !important;
+}
+html[data-theme="cn-2018"] .aba:hover { background: #f2f2f2 !important; }
+html[data-theme="cn-2018"] .aba.ativa { background: #ff5a00 !important; color: #fff !important; }
+html[data-theme="cn-2018"] .area-trabalho {
+  padding: 18px 18px 44px !important;
+  max-width: 1100px;
+  margin: 0 auto !important;
+  background: transparent;
+}
+html[data-theme="cn-2018"] .janela-corpo { padding: 0 !important; }
+html[data-theme="cn-2018"] .pagina-cabecalho {
+  background: #000;
+  color: #fff;
+  padding: 18px 20px;
+  margin: 0 0 16px;
+  border: 0;
+  border-radius: 0;
+}
+html[data-theme="cn-2018"] .pagina-cabecalho .selo { color: #ff5a00; font: 800 11px Arial; letter-spacing: 2px; }
+html[data-theme="cn-2018"] .pagina-cabecalho h1 { font: 900 30px/1 "Arial Black", Arial; color: #fff; text-transform: uppercase; margin: 6px 0; letter-spacing: -1px; }
+html[data-theme="cn-2018"] .pagina-cabecalho p { color: #ccc; margin: 0; }
+html[data-theme="cn-2018"] .filtros-comandos { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+html[data-theme="cn-2018"] .filtros-comandos input,
+html[data-theme="cn-2018"] .filtros-comandos select {
+  height: 32px;
+  border: 2px solid #000;
+  border-radius: 0 !important;
+  background: #fff;
+  font: 700 12px Arial;
+}
+html[data-theme="cn-2018"] .grade-comandos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+html[data-theme="cn-2018"] .comando-card,
+html[data-theme="cn-2018"] .categoria,
+html[data-theme="cn-2018"] .item {
+  background: #fff !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,.12) !important;
+  padding: 0 0 12px !important;
+  margin: 0 !important;
+  color: #111;
+  overflow: hidden;
+}
+html[data-theme="cn-2018"] .comando-card header { display: block; }
+html[data-theme="cn-2018"] .comando-card header > span:first-child {
+  display: grid; place-items: center; width: 100%; height: 104px;
+  background: linear-gradient(135deg, #ff5a00, #ffb000);
+  color: #fff; font-size: 40px; margin-bottom: 10px;
+}
+html[data-theme="cn-2018"] .comando-card:nth-child(3n+2) header > span:first-child { background: linear-gradient(135deg, #00c2e8, #0066ff); }
+html[data-theme="cn-2018"] .comando-card:nth-child(3n) header > span:first-child { background: linear-gradient(135deg, #8b00ff, #ff00b8); }
+html[data-theme="cn-2018"] .comando-card h2 { font: 900 14px "Arial Black", Arial; color: #000; margin: 0 10px 4px; text-transform: uppercase; }
+html[data-theme="cn-2018"] .comando-card header small { display: block; margin: 0 10px; color: #888; font-size: 10px; }
+html[data-theme="cn-2018"] .comando-card > p { color: #444; font-size: 12px; line-height: 1.45; margin: 6px 10px; }
+html[data-theme="cn-2018"] .comando-detalhes { display: none; }
+html[data-theme="cn-2018"] .categoria h3 { background: #000; color: #fff; margin: 0 0 8px; padding: 8px 12px; font: 900 12px Arial; text-transform: uppercase; }
+html[data-theme="cn-2018"] .item-emoji { display: none; }
+html[data-theme="cn-2018"] .item-info strong { color: #ff5a00; }
+html[data-theme="cn-2018"] .loja { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 16px; }
+html[data-theme="cn-2018"] .rodape { background: #000; color: #999; font-size: 11px; text-align: center; margin-top: 20px; }
+html[data-theme="cn-2018"] ::-webkit-scrollbar { width: 12px; }
+html[data-theme="cn-2018"] ::-webkit-scrollbar-track { background: #f4f4f4; }
+html[data-theme="cn-2018"] ::-webkit-scrollbar-thumb { background: #000; border-radius: 0; }
+html[data-theme="cn-2018"] .botao-secreto { background: #ff5a00; color: #fff; border: 0; border-radius: 0; font: 800 11px Arial, sans-serif; box-shadow: 0 2px 6px rgba(255,90,0,.3); }
+html[data-theme="cn-2018"] .era-loader { background: #000; }
+html[data-theme="cn-2018"] .era-loader-marca { color: #fff; font: 900 26px "Arial Black", Arial; text-transform: uppercase; }
+html[data-theme="cn-2018"] .era-loader-status { color: #999; font: 700 12px Arial; margin-top: 8px; }
+html[data-theme="cn-2018"] .era-loader-barra { width: 220px; height: 8px; margin: 12px auto 0; background: #222; }
+html[data-theme="cn-2018"] .era-loader-barra i { background: #ff5a00; }
+html[data-theme="cn-2018"] .era-loader-pct { display: none; }
+
+@media (max-width: 900px) {
+  html[data-theme="clickjogos"] .grade-comandos { grid-template-columns: repeat(2, 1fr); }
+  html[data-theme="cn-2018"] .grade-comandos { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BASE DE SITE (todo tema fora win98/xp): sem cromo de desktop.
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme]:not([data-theme="win98"]):not([data-theme="xp"]) :is(.era-hud, .desktop-icones, .barra-janela, .menu-janela, .janela-controles, .barra-status, .menu-barra) { display: none !important; }
+
+/* Temas de comunidade: a página é o site, sem moldura de janela. */
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .area-trabalho { display: block; width: 100%; max-width: none; margin: 0; min-height: 0; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .janela { width: auto; max-width: none; margin: 0; padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; overflow: visible; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .topo { display: flex; align-items: center; flex-wrap: nowrap; justify-content: flex-start; gap: 0; width: 100%; margin: 0; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .abas { display: flex; align-items: stretch; flex-wrap: wrap; gap: 0; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .aba { border: 0 !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .rodape { position: static; height: auto; min-height: 0; padding: 10px 16px; border: 0; border-radius: 0; box-shadow: none; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .rodape :is(.tarefas, .iniciar, .bandeja, .rodape-meio) { display: none !important; }
+html:is([data-theme="myspace"],[data-theme="gartic"],[data-theme="clubpenguin"],[data-theme="amino"]) .rodape .rodape-direita { display: block !important; margin: 0; }
+
+/* -------------------------------------------------------------------
+   GOOGLE ? SITE ALEAT�RIO: p�gina do comando no estilo 2000
+   ------------------------------------------------------------------- */
+body.detalhe-google .era-hud { display: none !important; }
+body.detalhe-google #pagina-comandos .janela-corpo {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+body.detalhe-google #pagina-comandos .janela-corpo > :not(.era-detalhe) { display: none !important; }
+
+.era-detalhe {
+  width: min(720px, calc(100% - 24px));
+  margin: 22px auto 44px;
+  box-sizing: border-box;
+  padding: 16px 22px 24px;
+  background: #fffef7;
+  color: #000;
+  border: 3px double #6b6b6b;
+  box-shadow: 0 0 0 1px #fff, 0 10px 30px rgba(0, 0, 0, .22);
+  font: 16px/1.5 "Times New Roman", Times, serif;
+}
+.era-detalhe a { color: #0000ee; }
+.era-detalhe a:visited { color: #551a8b; }
+.era-detalhe a:hover { background: #ffff99; }
+.era-detalhe-topo {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px;
+  border-bottom: 1px solid #999; padding-bottom: 6px; margin-bottom: 10px;
+  font: 11px Verdana, Arial, sans-serif;
+}
+.era-detalhe-endereco { color: #555; }
+.era-detalhe-marquee {
+  overflow: hidden; white-space: nowrap;
+  background: #000080; color: #ffff00;
+  font: 700 12px Verdana, Arial, sans-serif;
+  padding: 3px 0; margin: 0 0 12px;
+}
+.era-detalhe-marquee span { display: inline-block; padding-left: 100%; animation: eraDetalheMarquee 18s linear infinite; }
+@keyframes eraDetalheMarquee { to { transform: translateX(-100%); } }
+.era-detalhe h1 {
+  margin: 4px 0 2px;
+  font: 700 28px/1.15 "Times New Roman", Times, serif;
+  color: #000080;
+}
+.era-detalhe h2 {
+  margin: 16px 0 4px;
+  font: 700 19px/1.2 "Times New Roman", Times, serif;
+  color: #800000;
+  border-bottom: 1px solid #ccc;
+}
+.era-detalhe p { margin: 6px 0; }
+.era-detalhe-sub { margin: 0 0 10px; color: #666; font: italic 12px Verdana, Arial, sans-serif; }
+.era-detalhe-novo {
+  display: inline-block;
+  color: #f00;
+  font: 700 12px Verdana, Arial, sans-serif;
+  vertical-align: middle;
+  animation: eraDetalhePisca 1s steps(1) infinite;
+}
+@keyframes eraDetalhePisca { 50% { opacity: 0; } }
+.era-detalhe pre {
+  margin: 4px 0 10px;
+  padding: 6px 8px;
+  background: #eeeeee;
+  border: 1px solid #999;
+  overflow-x: auto;
+  font: 13px/1.4 "Courier New", Courier, monospace;
+}
+.era-detalhe blockquote {
+  margin: 4px 0 12px;
+  padding: 6px 10px;
+  background: #f7f7f7;
+  border-left: 4px solid #999;
+}
+.era-detalhe-copiar {
+  padding: 2px 8px;
+  border: 2px outset #d4d0c8;
+  background: #d4d0c8;
+  color: #000;
+  font: 12px Verdana, Arial, sans-serif;
+  cursor: pointer;
+}
+.era-detalhe-copiar:active { border-style: inset; }
+.era-detalhe-legenda { font-size: 13px; color: #333; }
+.era-detalhe-galeria {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 10px 0 16px;
+}
+.era-detalhe-galeria figure {
+  margin: 0;
+  padding: 4px;
+  background: #fff;
+  border: 1px solid #999;
+  text-align: center;
+}
+.era-detalhe-galeria img {
+  display: block;
+  width: 100%;
+  height: 110px;
+  object-fit: cover;
+  background: #000;
+}
+.era-detalhe-galeria figcaption {
+  margin-top: 3px;
+  font: 10px/1.3 Verdana, Arial, sans-serif;
+  color: #333;
+}
+.era-detalhe-contador {
+  display: inline-block;
+  padding: 2px 8px;
+  background: #000;
+  color: #00ff00;
+  font: 12px "Courier New", Courier, monospace;
+  letter-spacing: 2px;
+}
+.era-detalhe-netscape { margin-top: 12px; color: #666; font: 11px/1.4 Verdana, Arial, sans-serif; }
+
+@media (max-width: 640px) {
+  .era-detalhe-galeria { grid-template-columns: 1fr 1fr; }
+  .era-detalhe { padding: 12px 14px 18px; font-size: 15px; }
+  .era-detalhe h1 { font-size: 22px; }
+}

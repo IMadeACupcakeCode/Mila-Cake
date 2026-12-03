@@ -277,7 +277,6 @@ visual do servidor com `/tema` (ou pelos botões do painel):
 | `gplus` | Google+ 2012 |
 | `skype` | Skype 2012 |
 | `facebook` | Facebook 2012 |
-| `ddtank` | DDTank |
 
 O tema fica salvo por servidor em `data/servidores.json` (`temaEconomia`), então
 todos os comandos da economia, os botões e o site usam o mesmo visual.
@@ -307,13 +306,23 @@ gravado na descrição pública do bot no Discord (aba "Sobre" da aplicação)
 toda vez que a Mila fica online.
 
 - `http://localhost:3000` – site com Manual, ranking, loja, perfis, painel Pokémon, Criador e referências
-- O visual inicial é aleatório entre Facebook, Google+, 4shared, MediaFire e Friv; o seletor fica no botão discreto no canto da página
+- O visual inicial é **Windows 98**. O seletor de visual fica no botão **Visual** da barra de tarefas e lista apenas as eras já aprovadas; as demais skins continuam no código e podem ser abertas por `?theme=<id>` durante a revisão
 - API JSON: `/api/status`, `/api/temas`, `/api/comandos`, `/api/loja`, `/api/ranking`,
   `/api/perfil?username=...`, `/api/servidor/:id`, `/api/conquistas`,
   `/api/pokemon/servidores`, `/api/pokemon/loja`, `/api/pokemon/info`,
   `/api/pokemon/ranking` e `/api/pokemon/perfil`
 - Ícone e mascote da Mila (MiSide) em `assets/mila-icone.png` e
   `assets/mila-economia.png` (também copiados para `web/public/assets/`)  
+
+#### 🖼️ O site hoje
+
+| Windows 98 | Google 1999 |
+| --- | --- |
+| ![Área de trabalho do Windows 98 com o Manual de comandos aberto](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) |
+
+As duas eras aprovadas até agora são **Windows 98** e **Google 1999**. A troca
+acontece no botão **Visual** da barra de tarefas; no Google 1999, o botão
+**Win98** faz o mesmo caminho. As capturas foram feitas em 1440×900.
 
 O painel Pokémon mostra a Pokédex, rankings, catálogo, perfil, coleção,
 inventário, favoritos e missões sem alterar contas. Para fazer capturas,

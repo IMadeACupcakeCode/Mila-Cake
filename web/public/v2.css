@@ -1,0 +1,1142 @@
+/* web/public/v2.css — re-imersão v2
+   Croma de época por data-theme. Carregado depois de styles.css.
+   Regras P1–P8 em work/contrato-skins.md. */
+
+/* ─── Fonte pixelada do Windows 98 (asset local) ─────────────────── */
+@font-face {
+  font-family: "MS Sans Serif Local";
+  src: url("./assets/vendor/ms_sans_serif.woff2") format("woff2"),
+       url("./assets/vendor/ms_sans_serif.woff") format("woff");
+  font-display: swap;
+}
+@font-face {
+  font-family: "MS Sans Serif Local";
+  src: url("./assets/vendor/ms_sans_serif_bold.woff2") format("woff2"),
+       url("./assets/vendor/ms_sans_serif_bold.woff") format("woff");
+  font-weight: 700;
+  font-display: swap;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   BASE v2 — esconde os restos do layout anterior por tipo de skin
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme] .skip-link {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+html[data-theme] .skip-link:focus {
+  position: fixed !important;
+  top: 4px; left: 4px;
+  width: auto; height: auto;
+  padding: 6px 10px; margin: 0;
+  clip: auto; overflow: visible;
+  z-index: 99999;
+}
+html[data-theme] .topo-marca .logo { display: none; }
+html[data-theme] .topo-status .led { display: none; }
+html[data-theme] .era-hud { display: block; }
+html[data-theme] .hud-topo { margin: 0; }
+html[data-theme] .hud-corpo { padding: 0; }
+html[data-theme],
+html[data-theme] *,
+html[data-theme] *::before,
+html[data-theme] *::after { box-sizing: border-box; }
+html[data-theme] .era-hud,
+html[data-theme] .hud-topo,
+html[data-theme] .hud-corpo { box-sizing: border-box; }
+html[data-theme] .menu-iniciar[hidden] { display: none !important; }
+html[data-theme] .popup-visual.oculto { display: none !important; }
+html[data-theme] .popup-visual { visibility: hidden; }
+html[data-theme] .popup-visual.aberto { visibility: visible; }
+html[data-theme] select,
+html[data-theme] input,
+html[data-theme] textarea { max-width: 100%; }
+
+/* ─── Skins de sistema: o desktop substitui o site ───────────────── */
+html[data-theme="win98"] .topo,
+html[data-theme="xp"] .topo { display: none !important; }
+html[data-theme="win98"] .era-hud,
+html[data-theme="xp"] .era-hud { display: none !important; }
+
+/* ─── Skins de site: o header da época substitui o desktop ─────────── */
+/* Atalhos de desktop só existem nas skins de sistema (win98/xp). */
+html[data-theme]:not([data-theme="win98"]):not([data-theme="xp"]) .desktop-icones { display: none !important; }
+
+html[data-theme="google-1999"] .area-trabalho,
+html[data-theme="youtube-2008"] .area-trabalho,
+html[data-theme="twitter-2012"] .area-trabalho,
+html[data-theme="animaljam"] .area-trabalho,
+html[data-theme="facebook"] .area-trabalho,
+html[data-theme="mediafire"] .area-trabalho,
+html[data-theme="fourshared"] .area-trabalho { display: none !important; }
+
+html[data-theme="google-1999"] .rodape,
+html[data-theme="youtube-2008"] .rodape,
+html[data-theme="twitter-2012"] .rodape,
+html[data-theme="animaljam"] .rodape,
+html[data-theme="facebook"] .rodape,
+html[data-theme="mediafire"] .rodape,
+html[data-theme="fourshared"] .rodape { display: none !important; }
+
+/* P8: nada de navegação, LED ou menu do Mila OS dentro de um site de época */
+html[data-theme="google-1999"] .abas,
+html[data-theme="youtube-2008"] .abas,
+html[data-theme="twitter-2012"] .abas,
+html[data-theme="animaljam"] .abas,
+html[data-theme="facebook"] .abas,
+html[data-theme="mediafire"] .abas,
+html[data-theme="fourshared"] .abas,
+html[data-theme="google-1999"] .topo-status,
+html[data-theme="youtube-2008"] .topo-status,
+html[data-theme="twitter-2012"] .topo-status,
+html[data-theme="animaljam"] .topo-status,
+html[data-theme="facebook"] .topo-status,
+html[data-theme="mediafire"] .topo-status,
+html[data-theme="fourshared"] .topo-status,
+html[data-theme="google-1999"] .menu-barra,
+html[data-theme="youtube-2008"] .menu-barra,
+html[data-theme="twitter-2012"] .menu-barra,
+html[data-theme="animaljam"] .menu-barra,
+html[data-theme="facebook"] .menu-barra,
+html[data-theme="mediafire"] .menu-barra,
+html[data-theme="fourshared"] .menu-barra { display: none !important; }
+
+/* O HUD vira o conteúdo principal das skins de site */
+html[data-theme="google-1999"] .era-hud,
+html[data-theme="youtube-2008"] .era-hud,
+html[data-theme="twitter-2012"] .era-hud,
+html[data-theme="animaljam"] .era-hud,
+html[data-theme="facebook"] .era-hud,
+html[data-theme="mediafire"] .era-hud,
+html[data-theme="fourshared"] .era-hud {
+  position: relative;
+  inset: auto;
+  min-height: calc(100vh - 58px);
+  margin: 0;
+  width: 100%;
+  max-width: none;
+  border: 0;
+  box-shadow: none;
+}
+
+/* O header comum vira o cabeçalho da era */
+html[data-theme="google-1999"] .topo,
+html[data-theme="youtube-2008"] .topo,
+html[data-theme="twitter-2012"] .topo,
+html[data-theme="animaljam"] .topo,
+html[data-theme="facebook"] .topo,
+html[data-theme="mediafire"] .topo,
+html[data-theme="fourshared"] .topo {
+  display: flex;
+  align-items: center;
+  min-height: 58px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   WINDOWS 98 — 1998
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="win98"] body {
+  background: #008080;
+  font-family: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  font-size: 12px;
+  color: #000;
+  cursor: default;
+}
+html[data-theme="win98"] .desktop-icones {
+  position: fixed;
+  top: 12px; left: 12px;
+  display: grid;
+  grid-auto-flow: column;
+  gap: 22px;
+  z-index: 5;
+}
+html[data-theme="win98"] .icone-atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 76px;
+  padding: 4px;
+  font-size: 11px;
+  color: #fff;
+  text-align: center;
+  text-shadow: 1px 1px 0 #000;
+  cursor: default;
+  user-select: none;
+}
+html[data-theme="win98"] .icone-atalho > :first-child {
+  display: block;
+  width: 32px; height: 32px;
+  font-size: 0;
+  background-repeat: no-repeat;
+  background-size: 32px 32px;
+  image-rendering: pixelated;
+}
+/* Ícones por data-icone: não dependem da ordem no HTML. */
+html[data-theme="win98"] .icone-atalho[data-icone="computador"] > :first-child { background-image: url("./assets/img/icons/computer-3.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="mila"] > :first-child { background-image: url("./assets/img/icons/document-0.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="visual"] > :first-child { background-image: url("./assets/img/icons/mila-icone.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="musica"] > :first-child { background-image: url("./assets/img/icons/executable_sound-0.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="documentos"] > :first-child { background-image: url("./assets/img/icons/directory_closed-3.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="lixeira"] > :first-child { background-image: url("./assets/img/icons/recycle_bin_empty-3.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="visual"] { order: 6; }
+html[data-theme="win98"] .icone-atalho.selecionado {
+  outline: 1px dotted #fff;
+  background: rgba(0,0,128,.6);
+}
+html[data-theme="win98"] .area-trabalho {
+  position: relative;
+  padding: 90px 16px 54px;
+  min-height: 100vh;
+}
+html[data-theme="win98"] .janela {
+  width: min(980px, 100%);
+  margin: 0 auto 18px;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #ffffff #808080 #808080 #ffffff;
+  border-radius: 0 !important;
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35) !important;
+  padding: 3px;
+}
+html[data-theme="win98"] .barra-janela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 20px;
+  padding: 0 3px;
+  background: linear-gradient(90deg, #000080, #1084d0) !important;
+  color: #fff !important;
+  font-weight: 700;
+  letter-spacing: 0;
+  border: 0 !important;
+  border-radius: 0 !important;
+}
+html[data-theme="win98"] .janela-titulo { font-size: 12px; }
+html[data-theme="win98"] .janela-controles {
+  display: flex !important;
+  gap: 2px;
+}
+html[data-theme="win98"] .janela-controles button,
+html[data-theme="win98"] .ctrl-janela {
+  width: 16px; height: 14px;
+  padding: 0;
+  border: 1px solid;
+  border-color: #fff #808080 #808080 #fff;
+  background: #c0c0c0;
+  color: #000;
+  font: 700 11px/12px "MS Sans Serif Local", sans-serif;
+  cursor: pointer;
+}
+html[data-theme="win98"] .janela-controles button:active { border-color: #808080 #fff #fff #808080; }
+html[data-theme="win98"] .menu-janela {
+  display: flex;
+  gap: 12px;
+  padding: 2px 6px 4px;
+  border-bottom: 1px solid #808080;
+  box-shadow: 0 1px 0 #fff;
+  margin-bottom: 6px;
+}
+html[data-theme="win98"] .menu-janela button {
+  border: 0;
+  background: transparent;
+  padding: 1px 3px;
+  font: 12px "MS Sans Serif Local", sans-serif;
+  cursor: pointer;
+}
+html[data-theme="win98"] .menu-janela button:hover { background: #000080; color: #fff; }
+html[data-theme="win98"] .janela-corpo { padding: 10px 12px 16px; }
+html[data-theme="win98"] .barra-status {
+  display: flex;
+  gap: 4px;
+  padding: 3px 4px;
+  border-top: 1px solid #808080;
+  box-shadow: 0 -1px 0 #fff;
+  font-size: 11px;
+  color: #000;
+}
+html[data-theme="win98"] .barra-status span {
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  padding: 1px 6px;
+}
+html[data-theme="win98"] .rodape {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 3px;
+  background: #c0c0c0;
+  border-top: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  z-index: 50;
+}
+html[data-theme="win98"] .rodape .tarefas { display: flex; align-items: center; gap: 4px; }
+html[data-theme="win98"] .rodape .iniciar {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid;
+  border-color: #fff #808080 #808080 #fff;
+  background: #c0c0c0;
+  font-weight: 700;
+  cursor: pointer;
+}
+html[data-theme="win98"] .rodape .iniciar[aria-expanded="true"] { border-color: #808080 #fff #fff #808080; }
+html[data-theme="win98"] .rodape .tarefa-ativa,
+html[data-theme="win98"] .tarefa-item {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  max-width: 190px;
+  overflow: hidden;
+  padding: 0 8px;
+  border: 1px solid;
+  border-color: #fff #808080 #808080 #fff;
+  background: #c0c0c0;
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+html[data-theme="win98"] .rodape .tarefa-item.ativa { border-color: #808080 #fff #fff #808080; font-weight: 700; }
+html[data-theme="win98"] .rodape .rodape-meio { display: none; }
+html[data-theme="win98"] .rodape .rodape-direita { margin-left: auto; }
+html[data-theme="win98"] .rodape .bandeja {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid;
+  border-color: #808080 #fff #fff #808080;
+  font-size: 11px;
+}
+html[data-theme="win98"] ::selection { background: #000080; color: #fff; }
+html[data-theme="win98"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+html[data-theme="win98"] ::-webkit-scrollbar-thumb { background: #c0c0c0; border: 2px outset #c0c0c0; }
+html[data-theme="win98"] ::-webkit-scrollbar-track { background: repeating-conic-gradient(#fff 0% 25%, #c0c0c0 0% 50%) 50%/2px 2px; }
+html[data-theme="win98"] a { color: #0000ff; }
+html[data-theme="win98"] a:visited { color: #800080; }
+html[data-theme="win98"] :focus { outline: 1px dotted #000; outline-offset: 1px; }
+html[data-theme="win98"] .menu-iniciar {
+  position: fixed;
+  left: 3px; bottom: 30px;
+  width: 200px;
+  display: block;
+  background: #c0c0c0;
+  border: 2px solid;
+  border-color: #fff #808080 #808080 #fff;
+  box-shadow: 2px 2px 0 rgba(0,0,0,.35);
+  z-index: 60;
+}
+html[data-theme="win98"] .menu-iniciar[hidden] { display: none; }
+html[data-theme="win98"] .janela.maximizada,
+html[data-theme="xp"] .janela.maximizada {
+  position: fixed;
+  inset: 4px 4px 32px;
+  width: auto;
+  margin: 0;
+  z-index: 40;
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   WINDOWS 7 / VISTA (renomeado para XP) — 2009 / 2007
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="xp"] body {
+  background: linear-gradient(160deg, #1b3b6c 0%, #2b6ca3 45%, #7eb7dc 100%);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 12px;
+  color: #1b1b1b;
+}
+html[data-theme="xp"] .desktop-icones {
+  position: fixed;
+  top: 14px; left: 14px;
+  display: grid;
+  gap: 18px;
+  z-index: 5;
+}
+html[data-theme="xp"] .icone-atalho,
+html[data-theme="xp"] .icone-atalho {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  width: 78px;
+  padding: 5px;
+  color: #fff;
+  font-size: 11px;
+  text-align: center;
+  text-shadow: 1px 1px 2px #000;
+  cursor: default;
+}
+html[data-theme="xp"] .icone-atalho > :first-child,
+html[data-theme="xp"] .icone-atalho > :first-child {
+  display: block;
+  width: 32px; height: 32px;
+  font-size: 0;
+  background-repeat: no-repeat;
+  background-size: 32px 32px;
+}
+html[data-theme="xp"] .icone-atalho.selecionado,
+html[data-theme="xp"] .icone-atalho.selecionado {
+  outline: 1px dotted #fff;
+  background: rgba(0,120,215,.55);
+}
+html[data-theme="xp"] .area-trabalho,
+html[data-theme="xp"] .area-trabalho { position: relative; padding: 90px 16px 60px; min-height: 100vh; }
+html[data-theme="xp"] .janela,
+html[data-theme="xp"] .janela {
+  width: min(980px, 100%);
+  margin: 0 auto 18px;
+  background: rgba(245,250,255,.82);
+  border: 1px solid rgba(255,255,255,.7);
+  border-radius: 8px 8px 3px 3px;
+  box-shadow: 0 10px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+  overflow: hidden;
+}
+html[data-theme="xp"] .barra-janela,
+html[data-theme="xp"] .barra-janela {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 8px 8px 0 0;
+  background: linear-gradient(180deg, rgba(160,215,255,.92), rgba(40,125,200,.78));
+  color: #0a2b4d;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255,255,255,.6);
+}
+html[data-theme="xp"] .barra-janela { background: linear-gradient(180deg, rgba(190,225,250,.92), rgba(60,115,175,.8)); }
+html[data-theme="xp"] .janela-controles,
+html[data-theme="xp"] .janela-controles { display: flex !important; gap: 5px; }
+html[data-theme="xp"] .janela-controles button,
+html[data-theme="xp"] .janela-controles button,
+html[data-theme="xp"] .ctrl-janela,
+html[data-theme="xp"] .ctrl-janela {
+  width: 26px; height: 20px;
+  border: 1px solid rgba(255,255,255,.65);
+  border-radius: 3px;
+  background: linear-gradient(180deg, rgba(255,255,255,.75), rgba(190,220,245,.5));
+  color: #123;
+  cursor: pointer;
+}
+html[data-theme="xp"] .menu-janela,
+html[data-theme="xp"] .menu-janela { display: flex; gap: 10px; padding: 4px 10px; border-bottom: 1px solid rgba(0,0,0,.12); }
+html[data-theme="xp"] .menu-janela button,
+html[data-theme="xp"] .menu-janela button { border: 0; background: transparent; cursor: pointer; font: 12px "Segoe UI", sans-serif; }
+html[data-theme="xp"] .menu-janela button:hover,
+html[data-theme="xp"] .menu-janela button:hover { background: #2070b4; color: #fff; }
+html[data-theme="xp"] .janela-corpo,
+html[data-theme="xp"] .janela-corpo { padding: 14px 18px 20px; }
+html[data-theme="xp"] .barra-status,
+html[data-theme="xp"] .barra-status { padding: 4px 10px; border-top: 1px solid rgba(0,0,0,.15); font-size: 11px; }
+html[data-theme="xp"] .rodape,
+html[data-theme="xp"] .rodape {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  background: linear-gradient(180deg, rgba(12,48,86,.97), rgba(2,18,40,.99));
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  backdrop-filter: blur(10px) saturate(1.05);
+  border-top: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 -8px 18px rgba(0,20,45,.35);
+  z-index: 50;
+}
+html[data-theme="xp"] .rodape .tarefas,
+html[data-theme="xp"] .rodape .tarefas,
+html[data-theme="win98"] .rodape .tarefas { display: flex; align-items: center; gap: 4px; }
+html[data-theme="xp"] .rodape .iniciar,
+html[data-theme="xp"] .rodape .iniciar {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.4);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(255,255,255,.35), rgba(0,110,190,.6));
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+html[data-theme="xp"] .tarefa-ativa,
+html[data-theme="xp"] .tarefa-item,
+html[data-theme="xp"] .tarefa-ativa,
+html[data-theme="xp"] .tarefa-item {
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  max-width: 190px;
+  padding: 0 10px;
+  border: 1px solid rgba(255,255,255,.25);
+  border-radius: 3px;
+  background: rgba(255,255,255,.16);
+  color: #fff;
+  font-size: 11px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+html[data-theme="xp"] .rodape .rodape-meio,
+html[data-theme="xp"] .rodape .rodape-meio { display: none; }
+html[data-theme="xp"] .rodape .rodape-direita,
+html[data-theme="xp"] .rodape .rodape-direita { margin-left: auto; color: #fff; }
+html[data-theme="xp"] .bandeja,
+html[data-theme="xp"] .bandeja { border: 1px solid rgba(255,255,255,.3); border-radius: 3px; padding: 6px 10px; }
+html[data-theme="xp"] ::selection, html[data-theme="xp"] ::selection { background: #2070b4; color: #fff; }
+html[data-theme="xp"] :focus, html[data-theme="xp"] :focus { outline: 2px solid #2070b4; }
+html[data-theme="xp"] ::-webkit-scrollbar-thumb,
+html[data-theme="xp"] ::-webkit-scrollbar-thumb { background: rgba(255,255,255,.55); border-radius: 6px; }
+html[data-theme="xp"] ::-webkit-scrollbar-track,
+html[data-theme="xp"] ::-webkit-scrollbar-track { background: rgba(0,40,80,.3); }
+
+/* UAC do XP */
+html[data-theme="xp"] .uac-tela {
+  position: fixed; inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(0,0,0,.55);
+  z-index: 900;
+}
+html[data-theme="xp"] .uac-tela[hidden] { display: none; }
+html[data-theme="xp"] .uac-caixa {
+  width: min(460px, 92vw);
+  background: #f5f8fb;
+  border: 1px solid #9bb8d0;
+  box-shadow: 0 18px 50px rgba(0,0,0,.5);
+  padding: 20px;
+}
+html[data-theme="xp"] .uac-caixa h2 { margin: 0 0 8px; font-size: 15px; }
+html[data-theme="xp"] .uac-caixa p { font-size: 12px; line-height: 1.5; }
+html[data-theme="xp"] .uac-botoes { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+html[data-theme="xp"] .uac-botoes button { padding: 5px 16px; border: 1px solid #7b98b3; background: #e8f0f7; cursor: pointer; }
+
+/* Menu Iniciar Aero: o mesmo menu, com o vidro do 7 e do XP */
+html[data-theme="xp"] .menu-iniciar,
+html[data-theme="xp"] .menu-iniciar {
+  position: fixed;
+  left: 6px; bottom: 44px;
+  width: 230px;
+  padding: 6px;
+  z-index: 55;
+  background: rgba(245,250,255,.94);
+  border: 1px solid rgba(255,255,255,.75);
+  border-radius: 4px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.32);
+  -webkit-backdrop-filter: blur(8px) saturate(1.1);
+  backdrop-filter: blur(8px) saturate(1.1);
+}
+html[data-theme="xp"] .menu-iniciar strong,
+html[data-theme="xp"] .menu-iniciar strong {
+  display: block;
+  padding: 8px 10px;
+  background: linear-gradient(180deg, #2b7fc4, #14549a);
+  color: #fff;
+  font-size: 13px;
+}
+html[data-theme="xp"] .menu-iniciar button,
+html[data-theme="xp"] .menu-iniciar button {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 7px 10px;
+  text-align: left;
+  font: 12px "Segoe UI", sans-serif;
+  cursor: pointer;
+}
+html[data-theme="xp"] .menu-iniciar button:hover,
+html[data-theme="xp"] .menu-iniciar button:hover { background: #2070b4; color: #fff; }
+html[data-theme="xp"] .menu-iniciar button:focus,
+html[data-theme="xp"] .menu-iniciar button:focus { outline: 2px solid #2070b4; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   GOOGLE 1999
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="google-1999"] body { background: #fff; color: #000; font: 13px Arial, Helvetica, sans-serif; }
+html[data-theme="google-1999"] .topo { display: none !important; }
+html[data-theme="google-1999"] .era-hud { min-height: 100vh; }
+html[data-theme="google-1999"] .topo-marca strong { font-size: 13px; font-weight: normal; color: #000; }
+html[data-theme="google-1999"] .topo-sub { display: none; }
+html[data-theme="google-1999"] .abas { gap: 14px; margin-left: auto; }
+html[data-theme="google-1999"] .aba { color: #0000cc; text-decoration: underline; font-size: 12px; border: 0 !important; background: none !important; }
+html[data-theme="google-1999"] .aba.ativa { color: #000; text-decoration: none; font-weight: 700; }
+html[data-theme="google-1999"] .era-hud { padding: 52px 16px !important; }
+html[data-theme="google-1999"] .hud-topo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 24px; }
+html[data-theme="google-1999"] .hud-topo strong { font-size: 0; }
+html[data-theme="google-1999"] .hud-logo-letras {
+  display: block;
+  width: 600px;
+  max-width: 100%;
+  height: 130px;
+  background: url("./assets/img/epoca/google-1999/google-title-hompg.gif") center / contain no-repeat;
+}
+html[data-theme="google-1999"] .hud-logo-letras i { display: none; }
+html[data-theme="google-1999"] .abas { display: none !important; }
+html[data-theme="google-1999"] a { color: #000099; }
+html[data-theme="google-1999"] a:visited { color: #003366; }
+html[data-theme="google-1999"] .hud-corpo { max-width: 760px; margin: 0 auto; }
+html[data-theme="google-1999"] .hud-form-google { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 26px; }
+html[data-theme="google-1999"] hud-form-google input { display: none; }
+html[data-theme="google-1999"] .hud-form-google input { width: 440px; max-width: 100%; border: 1px solid #999; padding: 6px; font: 14px Arial; }
+html[data-theme="google-1999"] .hud-form-google button {
+  padding: 5px 10px;
+  border: 1px solid #ccc;
+  border-bottom-color: #999;
+  border-right-color: #999;
+  background: #f1f1f1;
+  color: #000;
+  font: 13px Arial;
+  cursor: pointer;
+}
+html[data-theme="google-1999"] .hud-form-google button[data-era-acao="era-skin"] {
+  background: #e0e0e0;
+}
+html[data-theme="google-1999"] .hud-form-google button[data-era-acao="era-skin"]:active {
+  background: #d0d0d0;
+}
+html[data-theme="google-1999"] .hud-serp { max-width: 640px; margin: 0 auto; }
+html[data-theme="google-1999"] .hud-resultado { margin-bottom: 18px; line-height: 1.4; }
+html[data-theme="google-1999"] .hud-resultado a { display: block; color: #0000cc; text-decoration: underline; font-size: 15px; }
+html[data-theme="google-1999"] .hud-resultado a:visited { color: #551a8b; }
+html[data-theme="google-1999"] .hud-resultado-url { display: block; color: #008000; font-size: 12px; }
+html[data-theme="google-1999"] .hud-resultado-trecho { display: block; color: #000; font-size: 13px; }
+html[data-theme="google-1999"] ::selection { background: #ffe600; color: #000; }
+html[data-theme="google-1999"] :focus { outline: 1px solid #0000cc; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   YOUTUBE 2008
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="youtube-2008"] body { background: #fff; color: #333; font: 13px Arial, sans-serif; }
+html[data-theme="youtube-2008"] .topo { min-height: 70px !important; background: #fff !important; border-bottom: 1px solid #e5e5e5 !important; }
+html[data-theme="youtube-2008"] .topo-marca strong { font-size: 0; }
+html[data-theme="youtube-2008"] .topo-marca strong::after {
+  content: "";
+  display: inline-block;
+  width: 132px; height: 63px;
+  background: url("./assets/img/epoca/youtube-2008/master-vfl41676.gif") 0 0 no-repeat;
+  vertical-align: middle;
+}
+html[data-theme="youtube-2008"] .topo-sub { color: #666; font-size: 11px; }
+html[data-theme="youtube-2008"] .aba { color: #333; border: 0 !important; font-size: 12px; }
+html[data-theme="youtube-2008"] .aba.ativa { background: #f2f2f2 !important; color: #000; }
+html[data-theme="youtube-2008"] .era-hud { padding: 24px 16px !important; }
+html[data-theme="youtube-2008"] .hud-corpo { max-width: 900px; margin: 0 auto; }
+html[data-theme="youtube-2008"] .hud-topo { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+html[data-theme="youtube-2008"] .hud-yt-logo { font-size: 0; }
+html[data-theme="youtube-2008"] .hud-yt-logo::after {
+  content: "YouTube";
+  font: 700 26px/1 Arial, sans-serif;
+  letter-spacing: -2px;
+  color: #cc0000;
+}
+html[data-theme="youtube-2008"] .hud-player {
+  position: relative;
+  width: min(640px, 100%);
+  aspect-ratio: 4 / 3;
+  background: #000;
+  border: 8px solid #e5e5e5;
+  box-shadow: inset 0 0 0 1px #999;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 14px;
+}
+html[data-theme="youtube-2008"] .hud-player button {
+  width: 64px; height: 44px;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #f66, #c00);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+html[data-theme="youtube-2008"] .hud-player button::before { content: "\25B6"; }
+html[data-theme="youtube-2008"] .hud-player.tocando { background: radial-gradient(circle at 50% 50%, #234, #000); }
+html[data-theme="youtube-2008"] .hud-titulo { font-weight: 700; color: #333; font-size: 15px; }
+html[data-theme="youtube-2008"] .hud-acoes { display: flex; align-items: center; gap: 2px; margin: 8px 0; }
+html[data-theme="youtube-2008"] [data-era-acao="yt-star"] { border: 0; background: none; color: #ccc; font-size: 22px; cursor: pointer; padding: 0 2px; }
+html[data-theme="youtube-2008"] [data-era-acao="yt-star"]::before { content: "\2605"; }
+html[data-theme="youtube-2008"] [data-era-acao="yt-star"].acesa { color: #ff9900; }
+html[data-theme="youtube-2008"] .hud-contagem { margin-left: 8px; color: #666; }
+html[data-theme="youtube-2008"] [data-era-acao="yt-sub"] { background: #f2f2f2; border: 1px solid #ccc; padding: 5px 10px; cursor: pointer; }
+html[data-theme="youtube-2008"] ::selection { background: #cc0000; color: #fff; }
+html[data-theme="youtube-2008"] :focus { outline: 2px solid #cc0000; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   TWITTER 2012
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="twitter-2012"] body { background: #fff; color: #333; font: 14px/18px "Helvetica Neue", Arial, sans-serif; }
+html[data-theme="twitter-2012"] .topo { min-height: 40px !important; background: #252525 !important; color: #fff !important; }
+html[data-theme="twitter-2012"] .topo-marca strong { color: #fff; font-size: 0; }
+html[data-theme="twitter-2012"] .topo-marca strong::before {
+  content: none;
+  display: none;
+}
+html[data-theme="twitter-2012"] .topo-sub,
+html[data-theme="twitter-2012"] .topo-status { color: #fff; }
+html[data-theme="twitter-2012"] .aba { color: rgba(255,255,255,.85); border: 0 !important; }
+html[data-theme="twitter-2012"] .aba.ativa { color: #fff; font-weight: 700; }
+html[data-theme="twitter-2012"] .era-hud { padding: 18px 0 !important; }
+html[data-theme="twitter-2012"] .hud-corpo { width: min(865px, 94vw); margin: 0 auto; }
+html[data-theme="twitter-2012"] .hud-topo { display: none; }
+html[data-theme="twitter-2012"] .hud-form-tw { position: relative; background: #fff; border: 1px solid #e1e8ed; padding: 10px; }
+html[data-theme="twitter-2012"] .hud-form-tw textarea { width: 100%; border: 0; resize: vertical; font: 14px "Helvetica Neue", Arial; padding: 6px; }
+html[data-theme="twitter-2012"] .hud-contador { color: #8899a6; font-size: 12px; }
+html[data-theme="twitter-2012"] .hud-form-tw button { float: right; background: linear-gradient(#33bcef, #019ad2); color: #fff; border: 1px solid #019ad2; border-radius: 4px; padding: 6px 14px; cursor: pointer; font-weight: 700; }
+html[data-theme="twitter-2012"] .hud-log { margin-top: 12px; background: #fff; border: 1px solid #e1e8ed; border-radius: 4px; min-height: 90px; padding: 12px; }
+html[data-theme="twitter-2012"] .hud-tweet { border-bottom: 1px solid #e1e8ed; padding-bottom: 10px; margin: 0 0 10px; }
+html[data-theme="twitter-2012"] [data-era-acao="tw-follow"] { background: #fff; border: 1px solid #4099ff; color: #4099ff; border-radius: 4px; padding: 5px 12px; cursor: pointer; margin-top: 10px; }
+html[data-theme="twitter-2012"] ::selection { background: #4099ff; color: #fff; }
+html[data-theme="twitter-2012"] :focus { outline: 2px solid #4099ff; }
+
+/* Cartoon Network e Friv — splash saturado e angular */
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="cn-2000s"] body {
+  background: #bee0e0;
+  color: #000;
+  font: 700 14px "Arial Narrow", Impact, sans-serif;
+}
+html[data-theme="cn-2000s"] .topo {
+  min-height: 58px !important;
+  background: repeating-conic-gradient(#000 0% 25%, #fff 0% 50%) 50% / 24px 24px !important;
+  border-bottom: 6px solid #ffcc00 !important;
+}
+html[data-theme="cn-2000s"] .topo-marca strong { font-size: 0; }
+html[data-theme="cn-2000s"] .topo-marca strong::after {
+  content: "CARTOON NETWORK";
+  display: inline-block;
+  padding: 4px 8px;
+  background: #000;
+  font: 900 22px/1 "Arial Narrow", Impact, sans-serif;
+  color: #ffcc00;
+  letter-spacing: -1px;
+}
+html[data-theme="cn-2000s"] .topo-sub { color: #000; background: #ffcc00; padding: 2px 6px; }
+html[data-theme="cn-2000s"] .aba { color: #fff; border: 2px solid #ffcc00 !important; background: #000 !important; margin: 0 2px; }
+html[data-theme="cn-2000s"] .aba.ativa { background: #ffcc00 !important; color: #000; }
+html[data-theme="cn-2000s"] .era-hud { padding: 24px 16px !important; }
+html[data-theme="cn-2000s"] .hud-corpo { max-width: 860px; margin: 0 auto; background: #000; border: 6px solid #ffcc00; padding: 20px; }
+html[data-theme="cn-2000s"] .hud-topo { margin-bottom: 14px; }
+html[data-theme="cn-2000s"] .hud-cn-logo { font-size: 0; }
+html[data-theme="cn-2000s"] .hud-cn-logo::after { content: "AGORA NO CN"; color: #ffcc00; font-size: 24px; }
+html[data-theme="cn-2000s"] .hud-marquee { display: block; color: #ffcc00; font: 700 16px "Arial Narrow", sans-serif; white-space: nowrap; overflow: hidden; margin-bottom: 20px; }
+html[data-theme="cn-2000s"] .hud-acoes button { background: #ffcc00; color: #000; border: 4px outset #ffcc00; padding: 10px 18px; font: 700 15px "Arial Narrow", sans-serif; cursor: pointer; }
+html[data-theme="cn-2000s"] .hud-ajuda { color: #fff; }
+html[data-theme="cn-2000s"] ::selection { background: #ffcc00; color: #000; }
+html[data-theme="cn-2000s"] :focus { outline: 3px solid #ffcc00; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   animaljam 2012
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="animaljam"] body { background: #e9edf2; color: #2b3a4a; font: 13px "Helvetica Neue", Arial, sans-serif; }
+html[data-theme="animaljam"] .topo { min-height: 54px !important; background: #36465d !important; color: #fff !important; }
+html[data-theme="animaljam"] .topo-marca strong { color: #fff; font: 700 30px/1 Georgia, serif; }
+html[data-theme="animaljam"] .topo-sub { color: #b8c5d6; }
+html[data-theme="animaljam"] .aba { color: #c9d4e2; border: 0 !important; }
+html[data-theme="animaljam"] .aba.ativa { background: #283645 !important; color: #fff; }
+html[data-theme="animaljam"] .era-hud { padding: 20px !important; }
+html[data-theme="animaljam"] .hud-corpo { max-width: 740px; margin: 0 auto; }
+html[data-theme="animaljam"] .hud-topo { display: none; }
+html[data-theme="animaljam"] .hud-titulo { color: #36465d; font-size: 16px; }
+html[data-theme="animaljam"] .hud-notas { color: #7d8b9c; }
+html[data-theme="animaljam"] .hud-acoes button { border: 0; background: #36465d; color: #fff; padding: 6px 12px; cursor: pointer; }
+html[data-theme="animaljam"] .hud-acoes button:hover { background: #00b8ff; }
+html[data-theme="animaljam"] ::selection { background: #00b8ff; color: #fff; }
+html[data-theme="animaljam"] :focus { outline: 2px solid #00b8ff; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   FACEBOOK 2012
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="facebook"] body { background: #e9ebee; color: #1d2129; font: 12px "Helvetica Neue", Arial, sans-serif; }
+html[data-theme="facebook"] .topo { min-height: 44px !important; background: #3b5998 !important; color: #fff !important; }
+html[data-theme="facebook"] .topo-marca strong { color: #fff; font: 700 24px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: -1px; }
+html[data-theme="facebook"] .topo-sub { color: #d3ddf0; }
+html[data-theme="facebook"] .aba { color: #d3ddf0; border: 0 !important; }
+html[data-theme="facebook"] .aba.ativa { background: #29487d !important; color: #fff; }
+html[data-theme="facebook"] .era-hud { padding: 18px !important; }
+html[data-theme="facebook"] .hud-corpo { max-width: 860px; margin: 0 auto; border: 1px solid #d3d8de; background: #fff; }
+html[data-theme="facebook"] .hud-topo { background: #f6f7f9; border-bottom: 1px solid #d3d8de; padding: 10px 14px; }
+html[data-theme="facebook"] .hud-topo strong { color: #3b5998; font-size: 22px; }
+html[data-theme="facebook"] .hud-titulo { color: #3b5998; font-size: 15px; font-weight: 700; }
+html[data-theme="facebook"] .hud-acoes button { background: #f6f7f9; border: 1px solid #ccd0d5; padding: 5px 10px; cursor: pointer; }
+html[data-theme="facebook"] .hud-acoes button:hover { background: #3b5998; color: #fff; }
+html[data-theme="facebook"] .hud-form input { border: 1px solid #ccd0d5; padding: 6px; }
+html[data-theme="facebook"] .hud-form button { background: #3b5998; color: #fff; border: 0; padding: 6px 12px; cursor: pointer; }
+html[data-theme="facebook"] ::selection { background: #3b5998; color: #fff; }
+html[data-theme="facebook"] :focus { outline: 2px solid #3b5998; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   MEDIAFIRE 2012 / 4SHARED 2012
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="mediafire"] body,
+html[data-theme="fourshared"] body { background: #fff; color: #333; font: 12px Arial, sans-serif; }
+html[data-theme="mediafire"] .topo { min-height: 52px !important; background: #168fd0 !important; color: #fff !important; }
+html[data-theme="fourshared"] .topo { min-height: 52px !important; background: #2587c7 !important; color: #fff !important; }
+html[data-theme="mediafire"] .topo-marca strong,
+html[data-theme="fourshared"] .topo-marca strong { color: #fff; font: 700 24px Arial, sans-serif; }
+html[data-theme="mediafire"] .topo-sub,
+html[data-theme="fourshared"] .topo-sub { color: #d9efff; }
+html[data-theme="mediafire"] .aba,
+html[data-theme="fourshared"] .aba { color: #fff; border: 0 !important; }
+html[data-theme="mediafire"] .aba.ativa,
+html[data-theme="fourshared"] .aba.ativa { background: rgba(0,0,0,.25) !important; color: #fff; font-weight: 700; }
+html[data-theme="mediafire"] .era-hud,
+html[data-theme="fourshared"] .era-hud { padding: 20px !important; }
+html[data-theme="mediafire"] .hud-corpo,
+html[data-theme="fourshared"] .hud-corpo { max-width: 900px; margin: 0 auto; }
+html[data-theme="mediafire"] .hud-topo,
+html[data-theme="fourshared"] .hud-topo { background: #e7f6ff; border-bottom: 1px solid #b8dcf2; padding: 10px 14px; color: #14557a; }
+html[data-theme="mediafire"] .hud-topo strong,
+html[data-theme="fourshared"] .hud-topo strong { font-size: 22px; }
+html[data-theme="mediafire"] .hud-arquivos,
+html[data-theme="fourshared"] .hud-arquivos { list-style: none; margin: 0; padding: 0; border: 1px solid #d9e6ef; }
+html[data-theme="mediafire"] .hud-arquivos li,
+html[data-theme="fourshared"] .hud-arquivos li { padding: 10px 14px; border-bottom: 1px solid #e8f1f7; background: #fff; }
+html[data-theme="mediafire"] .hud-arquivos li:nth-child(even),
+html[data-theme="fourshared"] .hud-arquivos li:nth-child(even) { background: #f7fbff; }
+html[data-theme="mediafire"] .hud-arquivos a,
+html[data-theme="mediafire"] .hud-arquivos button,
+html[data-theme="fourshared"] .hud-arquivos a,
+html[data-theme="fourshared"] .hud-arquivos button { color: #14557a; text-decoration: underline; border: 0; background: none; cursor: pointer; }
+html[data-theme="mediafire"] ::selection,
+html[data-theme="fourshared"] ::selection { background: #168fd0; color: #fff; }
+html[data-theme="mediafire"] :focus,
+html[data-theme="fourshared"] :focus { outline: 2px solid #168fd0; }
+
+/* ═══════════════════════════════════════════════════════════════════
+   NAVEGAÇÃO POR ERA — o header comum ganha a busca de época
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme="youtube-2008"] .topo-status,
+html[data-theme="twitter-2012"] .topo-status,
+html[data-theme="mediafire"] .topo-status,
+html[data-theme="fourshared"] .topo-status { border: 1px solid rgba(0,0,0,.15); }
+
+/* Scrollbar temática para as skins de site (P5) */
+html[data-theme="google-1999"] ::-webkit-scrollbar { width: 16px; height: 16px; }
+html[data-theme="google-1999"] ::-webkit-scrollbar-thumb { background: #ccc; border: 2px solid #fff; }
+html[data-theme="google-1999"] ::-webkit-scrollbar-track { background: #fff; }
+html[data-theme="youtube-2008"] ::-webkit-scrollbar-thumb { background: #c9c9c9; border: 2px solid #fff; }
+html[data-theme="twitter-2012"] ::-webkit-scrollbar-thumb { background: #c8d2d9; border: 3px solid #fff; border-radius: 8px; }
+html[data-theme="animaljam"] ::-webkit-scrollbar-thumb { background: #7d8b9c; border: 3px solid #e9edf2; border-radius: 8px; }
+html[data-theme="facebook"] ::-webkit-scrollbar-thumb { background: #b8c2cc; border: 3px solid #e9ebee; border-radius: 8px; }
+html[data-theme="mediafire"] ::-webkit-scrollbar-thumb { background: #168fd0; border: 3px solid #fff; border-radius: 8px; }
+html[data-theme="fourshared"] ::-webkit-scrollbar-thumb { background: #2587c7; border: 3px solid #fff; border-radius: 8px; }
+html[data-theme="win98"] { scrollbar-color: #c0c0c0 #ffffff; }
+html[data-theme="xp"] { scrollbar-color: rgba(255,255,255,.55) rgba(0,40,80,.3); }
+html[data-theme="google-1999"] { scrollbar-color: #cccccc #ffffff; }
+html[data-theme="youtube-2008"] { scrollbar-color: #c9c9c9 #ffffff; }
+html[data-theme="twitter-2012"] { scrollbar-color: #c8d2d9 #ffffff; }
+html[data-theme="animaljam"] { scrollbar-color: #7d8b9c #e9edf2; }
+html[data-theme="facebook"] { scrollbar-color: #b8c2cc #e9ebee; }
+html[data-theme="mediafire"] { scrollbar-color: #168fd0 #ffffff; }
+html[data-theme="fourshared"] { scrollbar-color: #2587c7 #ffffff; }
+
+/* Responsividade:uma coluna em telas estreitas */
+@media (max-width: 760px) {
+  html[data-theme="google-1999"] .hud-logo-letras { font-size: 46px; }
+  html[data-theme="google-1999"] .hud-form-google input { width: 100%; }
+  html[data-theme="win98"] .desktop-icones {
+    grid-auto-flow: row;
+    grid-template-columns: 86px;
+    width: 86px;
+  }
+  html[data-theme="win98"] .area-trabalho,
+  html[data-theme="xp"] .area-trabalho,
+  html[data-theme="xp"] .area-trabalho {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: hidden;
+  }
+  html[data-theme="win98"] .janela,
+  html[data-theme="xp"] .janela,
+  html[data-theme="xp"] .janela { width: 100%; }
+  html[data-theme="xp"] body,
+  html[data-theme="xp"] .desktop-icones,
+html[data-theme="xp"] .desktop-icones { overflow: hidden; }
+  html[data-theme="xp"] .area-trabalho,
+  html[data-theme="xp"] .area-trabalho {
+    box-sizing: border-box;
+    min-height: 0;
+    height: calc(100vh - 54px);
+    padding-bottom: 60px;
+    overflow-y: auto;
+  }
+}
+
+/* Movimento reduzido */
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme] *, html[data-theme] *::before, html[data-theme] *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   TELA OFFLINE POR ERA — mesma skin, sem glitch Vaporwave
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-theme] .tela-indisponivel {
+  --off-fundo: #c0c0c0;
+  --off-painel: #c0c0c0;
+  --off-ink: #000;
+  --off-fonte: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  --off-borda: #ffffff #808080 #808080 #ffffff;
+  --off-barra: #000080;
+  --off-barra-ink: #ffffff;
+  --off-hover: #000080;
+  --off-hover-ink: #ffffff;
+  --off-raio: 0;
+  position: fixed; inset: 0; z-index: 20; overflow: auto;
+  display: grid; place-items: center; padding: 20px;
+  background: var(--off-fundo); color: var(--off-ink);
+  font: 13px/1.5 var(--off-fonte);
+}
+html[data-theme] .tela-indisponivel::before { display: none !important; }
+
+html[data-theme] .falha-painel {
+  position: relative; z-index: 1;
+  display: block; width: min(560px, 100%); padding: 18px;
+  border: 2px solid; border-color: var(--off-borda);
+  border-radius: var(--off-raio);
+  background: var(--off-painel); color: var(--off-ink);
+  box-shadow: none;
+}
+html[data-theme] .falha-painel::before,
+html[data-theme] .falha-painel::after { display: none; }
+
+html[data-theme] .falha-barra {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; min-height: 22px; margin: -18px -18px 16px;
+  padding: 4px 8px;
+  background: var(--off-barra); color: var(--off-barra-ink);
+  font-size: 12px; font-weight: 700;
+}
+html[data-theme] .falha-marca { display: block; min-height: 28px; margin: 0 0 14px; }
+html[data-theme] .falha-en { font-size: inherit; opacity: .78; }
+html[data-theme] .falha-codigo {
+  display: block; margin: 0 0 10px;
+  color: inherit; font-size: 12px; letter-spacing: .08em;
+}
+html[data-theme] .falha-codigo span { display: inline; color: inherit; }
+html[data-theme] .falha-conteudo h1 {
+  margin: 0 0 12px; color: inherit;
+  font: 700 22px/1.2 var(--off-fonte); text-shadow: none;
+}
+html[data-theme] .falha-descricao {
+  max-width: none; color: inherit;
+  font: 13px/1.5 var(--off-fonte);
+}
+html[data-theme] .falha-status {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+  margin: 16px 0; color: inherit;
+  font-size: 12px; letter-spacing: .06em;
+}
+html[data-theme] .falha-status span {
+  display: inline; width: auto; height: auto; border-radius: 0;
+  background: none; box-shadow: none; animation: none;
+}
+html[data-theme] .falha-reconectar {
+  min-height: 34px; padding: 6px 14px;
+  border: 2px solid; border-color: var(--off-borda);
+  border-radius: var(--off-raio);
+  background: var(--off-painel); color: var(--off-ink);
+  font: 700 12px var(--off-fonte); cursor: pointer; transition: none;
+}
+html[data-theme] .falha-reconectar:hover {
+  background: var(--off-hover); color: var(--off-hover-ink);
+}
+html[data-theme] .falha-reconectar:active {
+  border-color: #808080 #ffffff #ffffff #808080;
+}
+html[data-theme] .falha-rodape {
+  margin: 12px 0 0; color: inherit;
+  font: 12px/1.5 var(--off-fonte); opacity: .82;
+}
+
+/* Windows 98 — diálogo quadrado, bevel 3D e gradiente histórico */
+html[data-theme="win98"] .tela-indisponivel {
+  --off-fundo: #008080; --off-painel: #c0c0c0; --off-ink: #000;
+  --off-fonte: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+  --off-borda: #ffffff #808080 #808080 #ffffff;
+  --off-barra: #000080; --off-barra-ink: #ffffff;
+  --off-hover: #000080; --off-hover-ink: #ffffff;
+}
+html[data-theme="win98"] .falha-barra {
+  background: linear-gradient(90deg, #000080, #1084d0);
+}
+html[data-theme="win98"] .falha-marca {
+  width: 32px; height: 32px;
+  background: url("./assets/img/icons/computer-3.png") center / contain no-repeat;
+}
+
+/* Windows 7 e XP — Aero real, sem raio em cromo de sistema */
+html[data-theme="xp"] .tela-indisponivel,
+html[data-theme="xp"] .tela-indisponivel {
+  --off-painel: rgba(232, 242, 254, .88);
+  --off-ink: #102840;
+  --off-fonte: "Segoe UI", Tahoma, sans-serif;
+  --off-borda: #a8c6e5 #335f8a #335f8a #a8c6e5;
+  --off-barra: #2070b4; --off-barra-ink: #ffffff;
+  --off-hover: #2070b4; --off-hover-ink: #ffffff;
+}
+html[data-theme="xp"] .tela-indisponivel {
+  background: linear-gradient(160deg, #1b3b6c 0%, #2b6ca3 45%, #7eb7dc 100%);
+}
+html[data-theme="xp"] .tela-indisponivel {
+  background: linear-gradient(180deg, #1b3b6c, #4a9bd8);
+}
+html[data-theme="xp"] .falha-painel,
+html[data-theme="xp"] .falha-painel {
+  backdrop-filter: blur(12px) saturate(1.1);
+  box-shadow: inset 0 1px rgba(255,255,255,.9), 0 18px 50px rgba(0,20,50,.35);
+}
+html[data-theme="xp"] .falha-marca::after,
+html[data-theme="xp"] .falha-marca::after {
+  content: "Windows"; color: #102840;
+  font: 700 20px "Segoe UI", sans-serif;
+}
+html[data-theme="xp"] .falha-reconectar:hover,
+html[data-theme="xp"] .falha-reconectar:hover { color: #ffffff; }
+
+/* Google 1999 — página branca, logo do snapshot, link azul */
+html[data-theme="google-1999"] .tela-indisponivel {
+  --off-fundo: #ffffff; --off-painel: #ffffff; --off-ink: #000;
+  --off-fonte: Arial, Helvetica, sans-serif;
+  --off-barra: #ffffff; --off-barra-ink: #000;
+  --off-hover: #dddddd; --off-hover-ink: #000;
+}
+html[data-theme="google-1999"] .falha-painel { width: min(640px, 100%); padding: 24px; border: 0; }
+html[data-theme="google-1999"] .falha-barra { display: none; }
+html[data-theme="google-1999"] .falha-marca {
+  width: min(340px, 80vw); height: 74px;
+  background: url("./assets/img/epoca/google-1999/google-title-hompg.gif") center / contain no-repeat;
+}
+html[data-theme="google-1999"] .falha-conteudo h1 { font-size: 18px; font-weight: normal; }
+html[data-theme="google-1999"] .falha-codigo { color: #008000; }
+html[data-theme="google-1999"] .falha-reconectar {
+  border: 1px solid #cccccc; border-bottom-color: #999999; border-right-color: #999999;
+  background: #f1f1f1;
+}
+html[data-theme="google-1999"] .falha-reconectar:hover { background: #e4e4e4; }
+
+/* YouTube 2008 — logo da era e playback interrompido */
+html[data-theme="youtube-2008"] .tela-indisponivel {
+  --off-fundo: #ffffff; --off-painel: #ffffff; --off-ink: #333333;
+  --off-fonte: Arial, Helvetica, sans-serif;
+  --off-barra: #ffffff; --off-barra-ink: #333333;
+  --off-hover: #cc0000; --off-hover-ink: #ffffff;
+}
+html[data-theme="youtube-2008"] .falha-painel { width: min(660px, 100%); padding: 24px; border: 0; }
+html[data-theme="youtube-2008"] .falha-barra { display: none; }
+html[data-theme="youtube-2008"] .falha-marca {
+  width: 132px; height: 63px;
+  background: url("./assets/img/epoca/youtube-2008/master-vfl41676.gif") 0 0 no-repeat;
+}
+html[data-theme="youtube-2008"] .falha-conteudo h1 { font-size: 20px; }
+html[data-theme="youtube-2008"] .falha-reconectar {
+  border: 1px solid #cccccc; background: #f2f2f2; color: #333333;
+}
+
+/* Twitter 2012 — topo azul, cartão de timeline */
+html[data-theme="twitter-2012"] .tela-indisponivel {
+  --off-fundo: #ffffff; --off-painel: #ffffff; --off-ink: #333333;
+  --off-fonte: "Helvetica Neue", Arial, sans-serif;
+  --off-borda: #e1e8ed; --off-barra: #0084b4; --off-barra-ink: #ffffff;
+  --off-hover: #00aced; --off-hover-ink: #ffffff; --off-raio: 4px;
+}
+html[data-theme="twitter-2012"] .falha-barra { font-weight: 400; }
+html[data-theme="twitter-2012"] .falha-marca {
+  width: 24px; height: 21px;
+  background: url("./assets/img/epoca/twitter-2012/twitter_web_sprite_bgs.png") -80px 0 no-repeat;
+}
+html[data-theme="twitter-2012"] .falha-reconectar {
+  border: 1px solid #019ad2;
+  background: linear-gradient(#33bcef, #019ad2); color: #ffffff;
+}
+
+html[data-theme="facebook"] .falha-marca::after {
+  content: "facebook"; color: #3b5998;
+  font: 700 26px/1 "Helvetica Neue", Arial, sans-serif; letter-spacing: -1px;
+}
+html[data-theme="animaljam"] .tela-indisponivel {
+  --off-fundo: #e9edf2; --off-painel: #ffffff; --off-ink: #2b3a4a;
+  --off-fonte: "Helvetica Neue", Arial, sans-serif;
+  --off-borda: #d9e0e8; --off-barra: #36465d; --off-barra-ink: #ffffff;
+  --off-hover: #00b8ff; --off-hover-ink: #ffffff; --off-raio: 2px;
+}
+html[data-theme="animaljam"] .falha-marca::after {
+  content: "animaljam."; color: #36465d;
+  font: 700 30px/1 Georgia, serif;
+}
+
+/* Cartoon Network e Friv — splash saturado e angular */
+html[data-theme="cn-2000s"] .tela-indisponivel {
+  --off-fundo: repeating-conic-gradient(#000 0% 25%, #ffffff 0% 50%) 50% / 24px 24px;
+  --off-painel: #000000; --off-ink: #ffcc00;
+  --off-fonte: "Arial Narrow", Impact, sans-serif;
+  --off-borda: #ffcc00; --off-barra: #ffcc00; --off-barra-ink: #000000;
+  --off-hover: #ffffff; --off-hover-ink: #000000;
+}
+html[data-theme="cn-2000s"] .falha-painel { border-width: 6px; padding: 20px; }
+html[data-theme="cn-2000s"] .falha-marca::after {
+  content: "CARTOON NETWORK"; color: #ffcc00;
+  font: 900 22px/1 "Arial Narrow", Impact, sans-serif; letter-spacing: -1px;
+}
+html[data-theme="cn-2000s"] .falha-reconectar {
+  border: 4px outset #ffcc00; background: #ffcc00; color: #000000;
+  font: 700 15px "Arial Narrow", sans-serif;
+}
+
+/* MediaFire e 4shared — lista de arquivos com status de servidor */
+html[data-theme="mediafire"] .tela-indisponivel,
+html[data-theme="fourshared"] .tela-indisponivel {
+  --off-fundo: #ffffff; --off-painel: #ffffff; --off-ink: #333333;
+  --off-fonte: Arial, Helvetica, sans-serif;
+  --off-borda: #d9e6ef; --off-barra: #168fd0; --off-barra-ink: #ffffff;
+  --off-hover: #14557a; --off-hover-ink: #ffffff;
+}
+html[data-theme="fourshared"] .tela-indisponivel { --off-barra: #2587c7; }
+html[data-theme="mediafire"] .falha-painel,
+html[data-theme="fourshared"] .falha-painel { width: min(680px, 100%); padding: 0; }
+html[data-theme="mediafire"] .falha-barra,
+html[data-theme="fourshared"] .falha-barra {
+  margin: 0; min-height: 44px; padding: 8px 14px; font-size: 24px;
+}
+html[data-theme="mediafire"] .falha-marca,
+html[data-theme="fourshared"] .falha-marca {
+  margin: 0; min-height: 42px; padding: 10px 14px;
+  background: #e7f6ff; color: #14557a;
+}
+html[data-theme="mediafire"] .falha-conteudo,
+html[data-theme="fourshared"] .falha-conteudo { padding: 14px; }
+html[data-theme="mediafire"] .falha-reconectar,
+html[data-theme="fourshared"] .falha-reconectar {
+  min-height: 0; padding: 0; border: 0;
+  background: none; color: #14557a; text-decoration: underline;
+}
+html[data-theme="mediafire"] .falha-reconectar:hover,
+html[data-theme="fourshared"] .falha-reconectar:hover { background: none; color: #0877ba; }
+
+@media (max-width: 520px) {
+  html[data-theme] .tela-indisponivel { padding: 12px; place-items: start center; }
+  html[data-theme] .falha-painel { width: 100%; padding: 14px; }
+  html[data-theme] .falha-barra { margin: -14px -14px 12px; }
+  html[data-theme] .falha-conteudo h1 { font-size: 19px; }
+}

@@ -103,25 +103,6 @@ const TEMAS = {
     botaoPrimario: 0x3B5998,
     botaoSecundario: 0x6D84B4,
   },
-  ddtank: {
-    id: 'ddtank',
-    nome: 'DDTank',
-    emoji: '⚔️',
-    cor: 0xE67E22,
-    cor2: 0xC0392B,
-    descricao: 'Portal de jogo, madeira, estrelas e aventura.',
-    divTopo: '╔══════════════════════════════╗',
-    divBase: '╚══════════════════════════════╝',
-    linha: '═',
-    marcador: '★',
-    icone: '⚔️',
-    barraCheia: '🟧',
-    barraVazia: '⬛',
-    rodape: 'MilaTank · entre na batalha dos doces',
-    saudacao: 'Servidor aberto! Escolha seu personagem.',
-    botaoPrimario: 0xE67E22,
-    botaoSecundario: 0xC0392B,
-  },
 };
 
 const IDS_TEMAS = Object.keys(TEMAS);

@@ -153,6 +153,15 @@ if (intents.includes(GatewayIntentBits.GuildMembers)) partials.push(Partials.Gui
 
 const client = new Client({ intents, partials });
 
+// Site da Mila (Economia + temas). Sobe junto com o processo, mesmo se o
+// Discord não conectar (útil para visualizar/testar o site offline).
+try {
+  const { iniciarServidorWeb } = require('./web/server');
+  iniciarServidorWeb(client);
+} catch (erro) {
+  console.error('Não consegui iniciar o site da Mila:', erro?.message || erro);
+}
+
 // ── Mila Music / Distube ──
 const { inicializarDistube, handlePlayerInteraction } = require('./utils/distubeHandler');
 inicializarDistube(client).catch((erro) => console.error(`[Música] Falha ao iniciar o player: ${erro.message}`));
@@ -226,14 +235,6 @@ client.once('clientReady', () => {
   }).catch((erro) => {
     console.warn(`Não consegui resolver o criador (@${criador.NOME_CRIADOR}):`, erro?.message || erro);
   });
-
-  // Site da Mila (Economia + temas). Só sobe com WEB_ATIVO=true.
-  try {
-    const { iniciarServidorWeb } = require('./web/server');
-    iniciarServidorWeb(client);
-  } catch (erro) {
-    console.error('Não consegui iniciar o site da Mila:', erro?.message || erro);
-  }
 });
 
 client.on('messageCreate', async (message) => {

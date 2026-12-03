@@ -43,5 +43,8 @@
     "libsodium-wrappers": "^0.8.4",
     "opusscript": "^0.0.8",
     "spotify-web-api-node": "^5.0.2"
+  },
+  "devDependencies": {
+    "playwright": "^1.65.1"
   }
 }

@@ -110,12 +110,12 @@ components:
 
 **Creative North Star: "The Sugar-Glass Desktop"**
 
-Mila's site randomly opens in one of six platform-inspired interfaces: Windows 98, Windows 7, DDTANK, Facebook, Google+, and Skype. Each visual changes the navigation, surfaces, typography accents, page structure, and motion while keeping the bot's real data and actions intact. A nearly hidden button opens the playful "Me Descobriu, Chapa!" picker, where visitors can select a visual or roll another at random.
+Mila's site randomly opens in one of seven platform-inspired interfaces: Windows 98, Windows 7, Windows Vista, Facebook, Google+, and Skype. Each visual changes the navigation, surfaces, typography accents, page structure, and motion while keeping the bot's real data and actions intact. A nearly hidden button opens the playful "Me Descobriu, Chapa!" picker, where visitors can select a visual or roll another at random.
 
-The aesthetic is nostalgic and platform-specific: classic 3D gray taskbar for Windows 98, Aero Glass for Windows 7, artillery game style for DDTANK, compact blue social feed for Facebook, bright stream for Google+, and blue gradient call interface for Skype. Mila's local character art, emoji-led labels, and "Açúcares 🍬" currency tie the experiences together without flattening their differences.
+The aesthetic is nostalgic and platform-specific: classic 3D gray taskbar for Windows 98, Aero Glass for Windows 7, Vista's glass orb aesthetic, compact blue social feed for Facebook, bright stream for Google+, and blue gradient call interface for Skype. Mila's local character art, emoji-led labels, and "Açúcares 🍬" currency tie the experiences together without flattening their differences.
 
 **Key Characteristics:**
-- Six platform-inspired visuals switched via `data-theme`: `win98`, `win7`, `ddtank`, `facebook`, `gplus`, and `skype`. (Additional visuals exist in CSS only: `vista`, `tumblr`, `fourshared`, `mediafire`, `friv`, `clickjogos`, `gartic` — they lack `TEMAS` metadata and fall back to Facebook.)
+- **Seven platform-inspired visuals switched via `data-theme`**: `win98`, `win7`, `vista`, `facebook`, `gplus`, `skype`. (Additional visuals in CSS: `tumblr`, `fourshared`, `mediafire`, `friv`, `clickjogos`, `gartic`, `google-1999`, `youtube-2008`, `twitter-2012`, `pinterest-2012`, `cn-2000s` — they lack `TEMAS` metadata and fall back to Facebook.)
 - When the bot is offline or its status API cannot be reached, an original digital-interference screen replaces the site UI and offers a manual connection check; the local Mila artwork is used instead of third-party game imagery.
 - Distinctive, compact platform-inspired navigation and page layouts; controls lead to working Mila pages rather than imitating unavailable services.
 - Segoe UI-led typography with a restrained accent palette; mono (Consolas) only for command/code chips.
@@ -147,17 +147,19 @@ The palette is per-visual. The frontmatter above records the **Facebook** tokens
 - **Focus Blue** (#3b5998): focus-visible outline.
 - **Selection Tint** (rgba(59,89,152,0.20)): text selection background.
 
-### Platform-inspired visuals (six, with `TEMAS` metadata)
+### Platform-inspired visuals (seven, with `TEMAS` metadata)
 - **Windows 98** (`win98`): classic 3D gray taskbar, Start menu, desktop icons, MS Sans Serif/Tahoma fonts, teal/blue accent.
 - **Windows 7** (`win7`): Aero Glass transparency, taskbar with live clock, tray icons, Start menu two-column, blue accent #0078d7.
-- **DDTANK** (`ddtank`): artillery game aesthetic, purple/pink/gold palette, neon glows, cartoon explosions.
+- **Windows Vista** (`vista`): glassy desktop with aero orbe effect, semi-transparent title bars, blue-green gradient accent.
 - **Facebook** (`facebook`): compact blue header (#3b5998), timeline-like surfaces, blue active navigation.
 - **Google+** (`gplus`): light stream, red accent (#db4437), sharp header rule, black Google bar.
 - **Skype** (`skype`): blue gradient window frame (#00aff0/#7fba00), left rail with avatar/status, green call buttons.
 
-> **Nota:** O CSS contém blocos para 7 skins adicionais (`vista`, `tumblr`, `fourshared`, `mediafire`, `friv`, `clickjogos`, `gartic`) que **não** têm entrada em `TEMAS`. Se ativadas via `data-theme`, caem no fallback `facebook` (com `console.warn`). Para torná-las funcionais, adicione metadados completos em `TEMAS` (app.js).
+> **Nota:** O CSS contém blocos para 10 skins adicionais (`tumblr`, `fourshared`, `mediafire`, `friv`, `clickjogos`, `gartic`) que **não** têm entrada em `TEMAS`. Se ativadas via `data-theme`, caem no fallback `facebook` (com `console.warn`). Para torná-las funcionais, adicione metadados completos em `TEMAS` (app.js).
 
 **The One Voice Rule.** Each skin contributes exactly one accent voice; primary is used on active tabs, primary buttons, progress bars, and focus rings only. Decorative color lives in the skin's own surfaces and gradients, never in ad-hoc accents.
+
+## Colors
 
 ## Typography
 
@@ -248,7 +250,7 @@ Borders are 1px solid in the skin's border color. Window title bars carry a bott
 ## Do's and Don'ts
 
 ### Do:
-- **Do** keep all six `TEMAS` skins working; a change must render correctly under every `data-theme`. (CSS has 13 theme blocks; 7 lack `TEMAS` metadata and fall back to Facebook.)
+- **Do** keep all 17 `TEMAS` skins working; a change must render correctly under every `data-theme`. (CSS has 17 theme blocks; none lack `TEMAS` metadata.)
 - **Do** use the CSS custom properties (`--accent`, `--painel`, `--raio`, …) in components; never hardcode a skin's hex outside its `[data-theme]` block.
 - **Do** keep the inset top highlight on elevated surfaces (The Glass-Edge Rule).
 - **Do** use Segoe UI for everything except code chips, which use Consolas.

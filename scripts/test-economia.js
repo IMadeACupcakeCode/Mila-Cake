@@ -58,7 +58,7 @@ async function main() {
   assert.equal(db.getUsuario(a).titulo_personalizado, 'Confeiteiro VIP');
 
   // ── Catálogo interativo da loja ──
-  const temaLoja = theme.obterTema('ddtank');
+  const temaLoja = theme.obterTema('win7');
   const clientLoja = { user: { displayAvatarURL: () => 'https://example.com/bot.png' } };
   const catalogo = comandoLoja.internals.montarEmbed({
     tema: temaLoja,
@@ -179,7 +179,7 @@ async function main() {
   // ── Renderização de todos os cartões ──
   const client = { user: { displayAvatarURL: () => 'https://example.com/bot.png' } };
   const membro = { id: a, username: 'Teste', displayAvatarURL: () => 'https://example.com/a.png' };
-  const tema = theme.obterTema('ddtank');
+  const tema = theme.obterTema('win7');
   const conquistas = service.listarConquistas(a);
   const embeds = [
     UI.embedHub({ tema, client, membro, dados: carteira }),
