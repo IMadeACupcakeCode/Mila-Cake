@@ -1,4 +1,4 @@
-﻿# Estado do projeto do Mila Cake
+# Estado do projeto do Mila Cake
 
 Atualizado em 2026-11-30. FASE 5 da re-imersÃ£o v2 concluÃ­da, com ajustes finais de abertura, carregamento, sobreposiÃ§Ã£o e telas offline por skin.
 
@@ -58,3 +58,21 @@ A v2 já contém as substituições pedidas: sem `gartic`, `skype`, `gplus` ou
 das skins de site, skip-link visível e as rotas `/api/divulgar/*` (404).
 Diagnóstico em `work/fase0-reconhecimento.md`; contrato atualizado em
 `work/contrato-skins.md`.
+
+## Polimento das skins (2026-12-06)
+
+As cinco skins de site (Google 1999, YouTube 2008, Twitter 2012, Facebook 2012
+e Tumblr) passaram por uma rodada de acabamento: foco visível por teclado,
+scrollbar temática, hover medido, largura de leitura e contraste conferido.
+Google e Tumblr ganharam uma abertura em forma de tela de loading de PlayStation
+2 (`#era-ps2`, três jogos inventados, 2,7 s, pulável).
+
+No YouTube o Manual de Comandos saiu da janela modal e virou painel ao lado do
+player; o clipe continua tocando no iframe e os relacionados abrem com 20 itens
+mais o botão **Mostrar mais vídeos**, o que derrubou a altura inicial no celular
+de 8.666 px para 2.286 px. Evidência e veredito em `work/qa/guardiao-polimento.md`.
+
+QA desta rodada: `node --check` em `app.js` e `trilha.js`, 164 asserções em
+`test-temas.js`, economia OK, Playwright em cinco skins e quatro larguras sem
+overflow, console sem erro de página (só o 404 esperado de `/api/divulgar/*`) e
+`semgrep.exe scan --config auto web/public` sem achados.

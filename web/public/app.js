@@ -65,7 +65,7 @@
       tituloPaginas: { ...TITULOS_BASE, comandos: 'Google', ranking: 'Resultados da pesquisa', criadora: 'Sobre a Mila', referencias: 'Sobre a Mila' },
     },
     'youtube-2008': {
-      ...TEMA_BASE, tipo: 'site', epoca: '2008',
+      ...TEMA_BASE, tipo: 'site', epoca: '2008', pronta: true,
       nome: 'YouTube 2008', cores: ['#ffffff', '#cc0000', '#666666', '#e5e5e5'],
       desc: 'Player cinza, cinco estrelas e Broadcast Yourself.',
       marca: 'YouTube', subtitulo: 'Broadcast Yourself', titulo: 'YouTube', corNavegador: '#ffffff',
@@ -101,7 +101,7 @@
       tituloPaginas: { ...TITULOS_BASE, comandos: 'Personagens', pokemon: 'Pokémon', ranking: 'Ranking', criadora: 'Sobre a Mila', referencias: 'Sobre a Mila' },
     },
     tumblr: {
-      ...TEMA_BASE, tipo: 'site', epoca: '2012',
+      ...TEMA_BASE, tipo: 'site', epoca: '2012', pronta: true,
       nome: 'Tumblr', cores: ['#36465d', '#00b8ff', '#dfe6f3', '#ffffff'],
       desc: 'Dashboard azul escuro, reblogs e notas.',
       marca: 'tumblr.', subtitulo: 'dashboard', titulo: 'Tumblr', corNavegador: '#36465d',
@@ -406,6 +406,7 @@
     janelasAbertas: new Set(['comandos']),
     tarefaMinimizada: null,
     paginaComandos: 0,
+    youtubeLimite: 20,
     socialFiltro: 'tudo',
   };
 
@@ -613,7 +614,7 @@
     const reduzido = movimentoReduzido();
     if (!comTransicao || reduzido) {
       aplicarTemaCore(para);
-      mostrarAbertura(para);
+      revelarTema(para);
       fecharPopup(true);
       return;
     }
@@ -623,7 +624,7 @@
     setTimeout(() => {
       document.body.classList.remove(`saindo-${de}`);
       aplicarTemaCore(para);
-      mostrarAbertura(para);
+      revelarTema(para);
       document.body.classList.add(`entrando-${para}`);
       setTimeout(() => {
         document.body.classList.remove(`entrando-${para}`);
@@ -716,7 +717,6 @@
           <button class="visual-opcao" type="button" data-visual="${escapar(id)}" aria-pressed="${ativo}" data-tipo="${tema.tipo}">
             <span class="visual-epoca" aria-hidden="true">${tema.epoca}</span>
             <strong>${escapar(tema.nome)}</strong>
-            <small>${escapar(tema.desc)}</small>
           </button>
         `;
       }).join('');
@@ -1222,6 +1222,272 @@
   let catalogoComandos = [];
   let categoriasComandos = {};
 
+  // ── YouTube 2008: playlist real, letras e manual ───────────────────
+  let ytPlayer = null;
+  let ytApiPromise = null;
+  let ytFaixaAtual = null;
+  let ytComandoAtual = null;
+  let ytVolume = 28;
+  let ytViews = 1234567;
+  let ytUltimoFoco = null;
+  let ytMapaFaixas = null;
+  let ytMapaChave = '';
+
+  function trilhaYoutube() {
+    return Array.isArray(window.MILA_TRILHA?.faixas) ? window.MILA_TRILHA.faixas : [];
+  }
+
+  function linkPlaylistYoutube() {
+    return window.MILA_TRILHA?.playlist || 'https://music.youtube.com/playlist?list=PLq7b0Pmis9NND9PURBCUXQWQRGH2oLVOP';
+  }
+
+  function avisoPlaylistYoutube() {
+    return window.MILA_TRILHA?.aviso || 'Eu mesmo que fiz essa playlist! Músicas de verdade!';
+  }
+
+  function hashYoutube(texto) {
+    let h = 2166136261;
+    for (const c of String(texto || '')) {
+      h ^= c.charCodeAt(0);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+
+  // Cada comando recebe uma faixa própria. O sorteio é estável e evita
+  // repetir a mesma música enquanto houver faixas suficientes na playlist.
+  function mapaFaixasComandos() {
+    const faixas = trilhaYoutube();
+    const chave = faixas.length + ':' + catalogoComandos.length;
+    if (ytMapaFaixas && ytMapaChave === chave) return ytMapaFaixas;
+    const mapa = new Map();
+    if (faixas.length) {
+      const usadas = new Set();
+      const nomes = catalogoComandos.map((comando) => comando.nome)
+        .sort((a, b) => String(a).localeCompare(String(b), 'pt-BR'));
+      for (const nome of nomes) {
+        let indice = hashYoutube(nome) % faixas.length;
+        let voltas = 0;
+        while (usadas.has(indice) && voltas < faixas.length) {
+          indice = (indice + 1) % faixas.length;
+          voltas++;
+        }
+        if (voltas >= faixas.length) usadas.clear();
+        usadas.add(indice);
+        mapa.set(nome, faixas[indice]);
+      }
+    }
+    ytMapaFaixas = mapa;
+    ytMapaChave = chave;
+    return mapa;
+  }
+
+  function faixaDoComando(comando) {
+    const mapa = mapaFaixasComandos();
+    return mapa.get(comando?.nome) || trilhaYoutube()[0] || null;
+  }
+
+  function formatarViewsYoutube(n) {
+    return numero(n) + ' visualizações';
+  }
+
+  function pararYoutube() {
+    if (ytPlayer && typeof ytPlayer.destroy === 'function') {
+      try { ytPlayer.destroy(); } catch (_) { /* iframe já removido */ }
+    }
+    ytPlayer = null;
+    ytFaixaAtual = null;
+    ytComandoAtual = null;
+    const frame = $('#era-yt-frame');
+    if (frame) frame.innerHTML = '<div id="era-yt-player-alvo"></div>';
+    const tela = $('.era-yt-tela');
+    tela?.classList.remove('tocando');
+    const letras = $('#era-yt-letras');
+    if (letras) letras.innerHTML = '';
+  }
+
+  function carregarApiYoutube() {
+    if (window.YT?.Player) return Promise.resolve(window.YT);
+    if (ytApiPromise) return ytApiPromise;
+    ytApiPromise = new Promise((resolve) => {
+      const anterior = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => {
+        if (typeof anterior === 'function') anterior();
+        resolve(window.YT);
+      };
+      const script = document.createElement('script');
+      script.src = 'https://www.youtube.com/iframe_api';
+      script.async = true;
+      script.onerror = () => resolve(null);
+      document.head.appendChild(script);
+      setTimeout(() => resolve(window.YT?.Player ? window.YT : null), 6000);
+    });
+    return ytApiPromise;
+  }
+
+  function espalharLetrasYoutube(faixa) {
+    const caixa = $('#era-yt-letras');
+    if (!caixa) return;
+    caixa.innerHTML = '';
+    const linhas = (faixa?.letra || []).slice();
+    for (let i = linhas.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [linhas[i], linhas[j]] = [linhas[j], linhas[i]];
+    }
+    linhas.slice(0, 3).forEach((linha, i) => {
+      const span = document.createElement('span');
+      span.className = 'era-yt-letra';
+      span.textContent = linha;
+      span.style.top = (10 + Math.random() * 64).toFixed(1) + '%';
+      span.style.left = (4 + Math.random() * 30).toFixed(1) + '%';
+      span.style.setProperty('--rot', (Math.random() * 8 - 4).toFixed(1) + 'deg');
+      span.style.animationDelay = (i * 0.12).toFixed(2) + 's';
+      caixa.appendChild(span);
+    });
+  }
+
+  function atualizarVideoYoutube(comando, faixa) {
+    const player = $('.era-yt-player');
+    if (!player) return;
+    const titulo = player.querySelector('.era-yt-video-info h2');
+    if (titulo) titulo.textContent = comando ? '$' + comando.nome : 'Mila OS — manual de comandos';
+    ytViews = comando ? 100000 + (hashYoutube(comando.nome) % 9000000) : 1234567;
+    const contagem = player.querySelector('.era-yt-contagem');
+    if (contagem) contagem.textContent = formatarViewsYoutube(ytViews);
+    const desc = player.querySelector('.era-yt-descricao');
+    if (desc) {
+      const musica = faixa ? 'Música: ' + faixa.artista + ' — ' + faixa.titulo : '';
+      desc.innerHTML = comando
+        ? escapar(comando.descricao) + '<br><span class="era-yt-musica">' + escapar(musica) + '</span>'
+        : 'Comandos da Mila em vídeo. Clique em um vídeo relacionado para tocar o clipe e abrir o manual da função.'
+          + (musica ? '<br><span class="era-yt-musica">' + escapar(musica) + '</span>' : '');
+    }
+    player.querySelectorAll('[data-estrela]').forEach((estrela) => estrela.classList.remove('acesa'));
+  }
+
+  async function tocarFaixaYoutube(faixa, comando) {
+    if (!faixa) return;
+    ytFaixaAtual = faixa;
+    ytComandoAtual = comando || null;
+    atualizarVideoYoutube(ytComandoAtual, faixa);
+    espalharLetrasYoutube(faixa);
+    const player = $('.era-yt-player');
+    const tela = player?.querySelector('.era-yt-tela');
+    const frame = player?.querySelector('.era-yt-frame');
+    if (!tela || !frame) return;
+    tela.classList.add('tocando');
+
+    if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+      ytPlayer.loadVideoById(faixa.id);
+      ytPlayer.setVolume(ytVolume);
+      ytPlayer.playVideo();
+      return;
+    }
+
+    const YT = await carregarApiYoutube();
+    if (YT && YT.Player) {
+      frame.innerHTML = '<div id="era-yt-player-alvo"></div>';
+      const alvo = frame.querySelector('#era-yt-player-alvo');
+      ytPlayer = new YT.Player(alvo, {
+        videoId: faixa.id,
+        playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
+        events: {
+          onReady: (evento) => { evento.target.setVolume(ytVolume); evento.target.playVideo(); },
+          onStateChange: (evento) => { tela.classList.toggle('tocando', evento.data === 1); },
+        },
+      });
+      return;
+    }
+
+    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(faixa.id)
+      + '?autoplay=1&rel=0&modestbranding=1" title="' + escapar(faixa.titulo)
+      + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+  }
+
+  function abrirManualYoutube(comando, faixa) {
+    const painel = $('#era-yt-manual');
+    if (!painel || !comando) return;
+    const categoria = categoriasComandos[comando.categoria]?.nome || 'Mila';
+    const titulo = painel.querySelector('.era-yt-manual-titulo');
+    if (titulo) titulo.textContent = 'Manual de Comandos — $' + comando.nome;
+    const cat = painel.querySelector('.era-yt-manual-cat');
+    if (cat) cat.textContent = categoria;
+    const nome = painel.querySelector('.era-yt-manual-nome');
+    if (nome) nome.textContent = '$' + comando.nome;
+    const desc = painel.querySelector('.era-yt-manual-desc');
+    if (desc) desc.textContent = comando.descricao;
+    const uso = painel.querySelector('.era-yt-manual-uso');
+    if (uso) uso.textContent = comando.uso;
+    const exemplo = painel.querySelector('.era-yt-manual-exemplo');
+    if (exemplo) exemplo.textContent = comando.exemplo;
+    const musica = painel.querySelector('.era-yt-manual-musica');
+    if (musica) musica.textContent = 'Tocando agora: ' + faixa.artista + ' — ' + faixa.titulo;
+    ytUltimoFoco = document.activeElement;
+    painel.hidden = false;
+    painel.classList.add('aberto');
+    painel.focus({ preventScroll: true });
+    if (window.matchMedia?.('(max-width: 820px)').matches) {
+      painel.scrollIntoView({ behavior: movimentoReduzido() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
+  function fecharManualYoutube() {
+    const painel = $('#era-yt-manual');
+    if (!painel) return;
+    painel.hidden = true;
+    painel.classList.remove('aberto');
+    document.body.classList.remove('era-yt-manual-aberto');
+    if (ytUltimoFoco && typeof ytUltimoFoco.focus === 'function') ytUltimoFoco.focus();
+  }
+
+  function abrirVideoComando(comando, faixa) {
+    if (!comando || !faixa) return;
+    tocarFaixaYoutube(faixa, comando);
+    abrirManualYoutube(comando, faixa);
+    if (window.matchMedia?.('(max-width: 820px)').matches) {
+      $('.era-yt-player')?.scrollIntoView({ behavior: movimentoReduzido() ? 'auto' : 'smooth', block: 'start' });
+    }
+    Som.tocar('click');
+  }
+
+  function decorarCardsYoutube(visiveis) {
+    if (estado.tema !== 'youtube-2008') return;
+    const faixas = trilhaYoutube();
+    const grade = $('#lista-comandos');
+    if (!grade || !faixas.length) return;
+    grade.querySelectorAll('.comando-card').forEach((cartao, indice) => {
+      const comando = visiveis[indice];
+      if (!comando) return;
+      const faixa = faixaDoComando(comando);
+      if (!faixa) return;
+      const capa = cartao.querySelector('header > span:first-child');
+      if (capa) {
+        capa.textContent = '';
+        const img = document.createElement('img');
+        img.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(faixa.id) + '/hqdefault.jpg';
+        img.alt = '';
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        capa.appendChild(img);
+        capa.dataset.dur = faixa.dur || '0:00';
+      }
+      const meta = cartao.querySelector('header small');
+      if (meta) meta.textContent = faixa.artista;
+      cartao.dataset.video = faixa.id;
+      cartao.title = faixa.artista + ' — ' + faixa.titulo;
+      cartao.tabIndex = 0;
+      cartao.setAttribute('role', 'button');
+      cartao.setAttribute('aria-label', 'Abrir o vídeo do comando $' + comando.nome);
+      const abrir = () => abrirVideoComando(comando, faixa);
+      cartao.addEventListener('click', abrir);
+      cartao.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Enter' && evento.key !== ' ') return;
+        evento.preventDefault();
+        abrir();
+      });
+    });
+  }
+
   function renderizarComandos() {
     const grade = $('#lista-comandos');
     if (!grade) return;
@@ -1239,7 +1505,12 @@
     const totalPaginas = Math.max(1, Math.ceil(filtrados.length / (porPagina || 1)));
     estado.paginaComandos = Math.min(estado.paginaComandos, totalPaginas - 1);
     const inicio = estado.paginaComandos * porPagina;
-    const visiveis = porPagina === filtrados.length ? filtrados : filtrados.slice(inicio, inicio + porPagina);
+    const limiteYoutube = estado.tema === 'youtube-2008'
+      ? Math.max(20, estado.youtubeLimite)
+      : filtrados.length;
+    const visiveis = estado.tema === 'youtube-2008'
+      ? filtrados.slice(0, limiteYoutube)
+      : (porPagina === filtrados.length ? filtrados : filtrados.slice(inicio, inicio + porPagina));
 
     const temaAtual = estado.tema;
     const social = socialTemaAtivo(temaAtual);
@@ -1263,7 +1534,9 @@
           .replace(/[àáâãäåçèéêëìíîïñòóôõöùúûüýÿ]/g, '')
           .replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
         cartao.dataset.dur = String(1 + (indice % 9)) + ':' + String((indice * 7) % 60).padStart(2, '0');
+        cartao.dataset.notas = String(3 + ((indice * 7) % 48));
       });
+      if (temaAtual === 'youtube-2008') decorarCardsYoutube(visiveis);
     } else if (visiveis.length && !termo && !categoriaEscolhida) {
       inserirMemesNoFeed(grade, temaAtual);
     }
@@ -1298,6 +1571,21 @@
         window.scrollTo(0, 0);
       });
       grade.after(nav);
+    }
+    const maisAntigo = $('#era-yt-mais');
+    if (maisAntigo) maisAntigo.remove();
+    if (estado.tema === 'youtube-2008' && filtrados.length > visiveis.length) {
+      const mais = document.createElement('button');
+      mais.type = 'button';
+      mais.id = 'era-yt-mais';
+      mais.className = 'era-yt-mais';
+      mais.textContent = 'Mostrar mais vídeos (' + (filtrados.length - visiveis.length) + ')';
+      mais.addEventListener('click', () => {
+        estado.youtubeLimite = Math.min(filtrados.length, limiteYoutube + 20);
+        renderizarComandos();
+        Som.tocar('click');
+      });
+      grade.after(mais);
     }
     $('#contagem-comandos').textContent = `${filtrados.length} de ${catalogoComandos.length} comandos`;
 
@@ -1342,8 +1630,8 @@
   }
 
   function ligarManual() {
-    $('#busca-comandos')?.addEventListener('input', () => { estado.paginaComandos = 0; renderizarComandos(); });
-    $('#filtro-categoria')?.addEventListener('change', () => { estado.paginaComandos = 0; renderizarComandos(); });
+    $('#busca-comandos')?.addEventListener('input', () => { estado.paginaComandos = 0; estado.youtubeLimite = 20; renderizarComandos(); });
+    $('#filtro-categoria')?.addEventListener('change', () => { estado.paginaComandos = 0; estado.youtubeLimite = 20; renderizarComandos(); });
   }
 
   // ── Status ─────────────────────────────────────────────────────────
@@ -2384,6 +2672,15 @@
     'fourshared': ['4shared', 'Carregando...', ''],
   };
 
+  // Tumblr e Google 1999 não tinham abertura própria: entram com uma
+  // recriação (REA) de telas de loading de jogos do PlayStation 2.
+  const PS2_TEMAS = ['google-1999', 'tumblr'];
+  const PS2_JOGOS = [
+    { nome: 'MILA KART', genero: 'RACING', cor: '#ff9f1c', forma: 'roda', dica: 'Escolha o seu kart' },
+    { nome: 'DOCERIA FANTASY X', genero: 'ROLE-PLAYING GAME', cor: '#ffd75e', forma: 'cristal', dica: 'Carregando o mundo' },
+    { nome: 'SUGAR RAID', genero: 'ACTION', cor: '#54c6ff', forma: 'shuriken', dica: 'Prepare o controle' },
+  ];
+
   function criarLoaderEra() {
     if ($('#era-loader')) return;
     const loader = document.createElement('div');
@@ -2408,6 +2705,8 @@
   }
 
   function limparWidgetsEra() {
+    pararYoutube();
+    document.body.classList.remove('era-yt-manual-aberto');
     const grade = $('#lista-comandos');
     $$('[data-era-widget]').forEach((no) => no.remove());
     document.body.classList.remove('social-detalhe-aberto');
@@ -2420,6 +2719,7 @@
     if (!campo) return;
     campo.value = valor;
     estado.paginaComandos = 0;
+    estado.youtubeLimite = 20;
     estado.socialFiltro = 'tudo';
     renderizarComandos();
     Som.tocar('click');
@@ -2991,39 +3291,48 @@
 
       const corpo = $('#pagina-comandos .janela-corpo');
       const grade = $('#lista-comandos');
-      const player = marcarWidget(document.createElement('div'));
+      if (!corpo || !grade) return;
+
+      const faixas = trilhaYoutube();
+      const faixaInicial = faixas.length ? faixas[hashYoutube('mila-os') % faixas.length] : null;
+      ytFaixaAtual = faixaInicial;
+
+      const coluna = marcarWidget(document.createElement('div'));
+      coluna.className = 'era-yt-coluna';
+
+      const player = document.createElement('div');
       player.className = 'era-yt-player';
-      player.innerHTML = '<div class="era-yt-tela" role="button" tabindex="0" aria-label="Reproduzir o vídeo">'
+      player.innerHTML = '<div class="era-yt-tela" role="button" tabindex="0" aria-label="Reproduzir o vídeo do Mila OS">'
+        + '<div class="era-yt-frame" id="era-yt-frame"><div id="era-yt-player-alvo"></div></div>'
+        + '<div class="era-yt-letras" id="era-yt-letras" aria-hidden="true"></div>'
         + '<button class="era-yt-play" type="button" tabindex="-1" aria-hidden="true">▶</button></div>'
         + '<div class="era-yt-video-info"><h2>Mila OS — manual de comandos</h2>'
-        + '<span class="era-yt-contagem">1.234.567 visualizações</span>'
+        + '<span class="era-yt-contagem">' + formatarViewsYoutube(ytViews) + '</span>'
         + '<div class="era-yt-acoes"><span class="era-yt-estrelas">'
         + [1, 2, 3, 4, 5].map((n) => '<button type="button" data-estrela="' + n + '" aria-label="Avaliar com ' + n + ' estrelas">★</button>').join('')
         + '</span><button class="era-yt-sub" type="button" aria-pressed="false">Inscrever-se</button>'
-        + '</div></div>';
-      grade?.before(player);
-      const meta = marcarWidget(document.createElement('aside'));
-      meta.className = 'era-yt-meta';
-      meta.innerHTML = '<p><strong>Mila</strong></p>'
-        + '<p class="era-yt-desc">Comandos da Mila em vídeo. Use a busca para encontrar um comando e clique na estrela para avaliar.</p>';
-      player.after(meta);
-      if (grade) meta.appendChild(grade);
+        + '</div></div>'
+        + '<p class="era-yt-descricao">Comandos da Mila em vídeo. Clique em um vídeo relacionado para tocar o clipe e abrir o manual da função.</p>'
+        + '<p class="era-yt-playlist">' + escapar(avisoPlaylistYoutube())
+        + ' <a href="' + escapar(linkPlaylistYoutube()) + '" target="_blank" rel="noopener noreferrer">Abrir a playlist</a></p>';
+      coluna.appendChild(player);
 
       const tela = player.querySelector('.era-yt-tela');
-      const alternar = () => {
-        const tocando = player.classList.toggle('tocando');
-        const play = player.querySelector('.era-yt-play');
-        const contagem = player.querySelector('.era-yt-contagem');
-        if (play) play.textContent = tocando ? '❚❚' : '▶';
-        if (contagem) contagem.textContent = (tocando ? '1.234.568' : '1.234.567') + ' visualizações';
-        Som.tocar('click');
+      if (faixaInicial && tela) {
+        tela.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(faixaInicial.id) + '/hqdefault.jpg")';
+        tela.setAttribute('aria-label', 'Reproduzir ' + faixaInicial.artista + ' — ' + faixaInicial.titulo);
+      }
+      const tocarInicial = () => {
+        if (tela?.classList.contains('tocando')) return;
+        tocarFaixaYoutube(ytFaixaAtual || faixaInicial, null);
       };
-      tela?.addEventListener('click', alternar);
+      tela?.addEventListener('click', tocarInicial);
       tela?.addEventListener('keydown', (evento) => {
         if (evento.key !== 'Enter' && evento.key !== ' ') return;
         evento.preventDefault();
-        alternar();
+        tocarInicial();
       });
+
       player.querySelectorAll('[data-estrela]').forEach((estrela) => {
         estrela.addEventListener('click', () => {
           const nota = Number(estrela.dataset.estrela);
@@ -3038,6 +3347,38 @@
         inscrever.textContent = ativo ? 'Inscrito' : 'Inscrever-se';
         Som.tocar('click');
       });
+
+      const meta = marcarWidget(document.createElement('aside'));
+      meta.className = 'era-yt-meta';
+      grade.before(coluna);
+
+      const manual = marcarWidget(document.createElement('section'));
+      manual.id = 'era-yt-manual';
+      manual.className = 'era-yt-manual era-yt-manual-inline';
+      manual.hidden = true;
+      manual.tabIndex = -1;
+      manual.setAttribute('role', 'region');
+      manual.setAttribute('aria-labelledby', 'era-yt-manual-titulo');
+      manual.innerHTML = '<div class="era-yt-janela">'
+        + '<div class="era-yt-janela-barra"><span class="era-yt-manual-titulo" id="era-yt-manual-titulo">Manual de Comandos</span>'
+        + '<button type="button" aria-label="Fechar manual" data-fechar-manual>✕</button></div>'
+        + '<div class="era-yt-janela-corpo">'
+        + '<p class="era-yt-manual-cat"></p>'
+        + '<h2 class="era-yt-manual-nome"></h2>'
+        + '<p class="era-yt-manual-desc"></p>'
+        + '<div class="era-yt-manual-linha"><strong>Como usar</strong><code class="era-yt-manual-uso"></code></div>'
+        + '<div class="era-yt-manual-linha"><strong>Exemplo</strong><span class="era-yt-manual-exemplo"></span></div>'
+        + '<p class="era-yt-manual-musica"></p>'
+        + '</div></div>';
+      meta.appendChild(manual);
+      meta.appendChild(grade);
+      coluna.after(meta);
+      manual.addEventListener('click', (evento) => {
+        if (evento.target.closest('[data-fechar-manual]')) fecharManualYoutube();
+      });
+      manual.addEventListener('keydown', (evento) => {
+        if (evento.key === 'Escape') fecharManualYoutube();
+      });
     }
 
     if (tema === 'pinterest-2012') {
@@ -3046,6 +3387,19 @@
       busca.innerHTML = '<label class="sr-only" for="era-pi-q">Pesquisar pins</label>'
         + '<input id="era-pi-q" type="text" placeholder="Buscar pins">'
         + '<button type="submit">Pesquisar</button>';
+      topo.appendChild(busca);
+      busca.addEventListener('submit', (evento) => {
+        evento.preventDefault();
+        filtrarPelaEra(busca.querySelector('input').value);
+      });
+    }
+
+    if (tema === 'tumblr') {
+      const busca = marcarWidget(document.createElement('form'));
+      busca.className = 'era-tb-busca';
+      busca.innerHTML = '<label class="sr-only" for="era-tb-q">Buscar no dashboard</label>'
+        + '<input id="era-tb-q" type="search" placeholder="Buscar no dashboard">'
+        + '<button type="submit">Buscar</button>';
       topo.appendChild(busca);
       busca.addEventListener('submit', (evento) => {
         evento.preventDefault();
@@ -3125,7 +3479,16 @@
     document.removeEventListener('keydown', encerrarAbertura);
   }
 
+  // O site abre direto na era escolhida: as telas de abertura continuam
+  // cadastradas em ABERTURAS (e disponíveis para QA), mas não interrompem
+  // mais a navegação. Troque para true para reativá-las.
+  const MOSTRAR_ABERTURA = false;
+
   function mostrarAbertura(tema) {
+    if (!MOSTRAR_ABERTURA) {
+      encerrarAbertura();
+      return;
+    }
     const pares = ABERTURAS[tema];
     const overlay = $('#abertura-era');
     if (!pares || !overlay) return;
@@ -3161,7 +3524,118 @@
     estado.aberturaTimer = window.setTimeout(encerrarAbertura, movimentoReduzido() ? 0 : 900);
   }
 
+  // ── Loading PS2 (Tumblr e Google 1999) ─────────────────────────────
+  let ps2Timer = null;
+  let ps2Ciclo = null;
+  let ps2Finalizar = null;
+
+  function criarLoaderPs2() {
+    const existente = $('#era-ps2');
+    if (existente) return existente;
+    const overlay = document.createElement('div');
+    overlay.id = 'era-ps2';
+    overlay.className = 'era-ps2';
+    overlay.hidden = true;
+    overlay.setAttribute('role', 'status');
+    overlay.setAttribute('aria-live', 'polite');
+    overlay.setAttribute('aria-label', 'Carregando Mila no estilo PlayStation 2');
+    const cubo = '<div class="era-ps2-cubo"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
+    overlay.innerHTML = '<div class="era-ps2-tela" aria-hidden="true">'
+      + '<div class="era-ps2-topo"><span>PLAYSTATION 2</span><span class="era-ps2-mem">MEMORY CARD (8MB)</span></div>'
+      + '<div class="era-ps2-cena">' + cubo + cubo + cubo + '</div>'
+      + '<div class="era-ps2-jogo"><p class="era-ps2-genero"></p><h1 class="era-ps2-nome"></h1><p class="era-ps2-dica"></p></div>'
+      + '<div class="era-ps2-loading"><span class="era-ps2-disco"></span>'
+      + '<span class="era-ps2-texto">Now Loading</span>'
+      + '<span class="era-ps2-pontos"><i></i><i></i><i></i></span>'
+      + '<span class="era-ps2-barra"><i></i></span></div>'
+      + '<p class="era-ps2-rodape">Licensed by Mila Computer Entertainment</p>'
+      + '</div>';
+    document.body.appendChild(overlay);
+    return overlay;
+  }
+
+  function iniciarCarregamentoPs2(tema, silencioso = false) {
+    const overlay = criarLoaderPs2();
+    if (!overlay || movimentoReduzido()) {
+      mostrarAbertura(tema);
+      return;
+    }
+    window.clearInterval(ps2Ciclo);
+    window.clearTimeout(ps2Timer);
+    if (ps2Finalizar) {
+      document.removeEventListener('pointerdown', ps2Finalizar);
+      document.removeEventListener('keydown', ps2Finalizar);
+      ps2Finalizar = null;
+    }
+    let indice = 0;
+    let encerrado = false;
+    const barra = overlay.querySelector('.era-ps2-barra i');
+    const pintar = () => {
+      const jogo = PS2_JOGOS[indice % PS2_JOGOS.length];
+      overlay.dataset.forma = jogo.forma;
+      overlay.style.setProperty('--ps2-cor', jogo.cor);
+      overlay.querySelector('.era-ps2-nome').textContent = jogo.nome;
+      overlay.querySelector('.era-ps2-genero').textContent = jogo.genero;
+      overlay.querySelector('.era-ps2-dica').textContent = jogo.dica;
+      if (barra) {
+        barra.style.animation = 'none';
+        void barra.offsetWidth;
+        barra.style.animation = '';
+      }
+    };
+    const finalizar = () => {
+      if (encerrado) return;
+      encerrado = true;
+      window.clearInterval(ps2Ciclo);
+      window.clearTimeout(ps2Timer);
+      overlay.classList.add('saindo');
+      ps2Timer = window.setTimeout(() => {
+        overlay.hidden = true;
+        overlay.classList.remove('saindo');
+        document.body.classList.remove('era-carregando');
+        window.__milaCarregando = false;
+        document.removeEventListener('pointerdown', finalizar);
+        document.removeEventListener('keydown', finalizar);
+        if (ps2Finalizar === finalizar) ps2Finalizar = null;
+        mostrarAbertura(tema);
+      }, 240);
+    };
+    ps2Finalizar = finalizar;
+
+    overlay.hidden = false;
+    overlay.classList.remove('saindo');
+    document.body.classList.add('era-carregando');
+    window.__milaCarregando = true;
+    if (!silencioso) {
+      Som.ligar();
+      Som.tocar('startup');
+    }
+    pintar();
+
+    ps2Ciclo = window.setInterval(() => {
+      indice += 1;
+      pintar();
+      if (indice >= PS2_JOGOS.length) window.clearInterval(ps2Ciclo);
+    }, 760);
+
+    ps2Timer = window.setTimeout(finalizar, 2700);
+    document.addEventListener('pointerdown', finalizar);
+    document.addEventListener('keydown', finalizar);
+  }
+
+  function revelarTema(tema) {
+    if (PS2_TEMAS.includes(tema)) {
+      iniciarCarregamentoPs2(tema, true);
+      return;
+    }
+    mostrarAbertura(tema);
+  }
+
   function iniciarCarregamento(tema) {
+    if (PS2_TEMAS.includes(tema)) {
+      iniciarCarregamentoPs2(tema);
+      return;
+    }
     const loader = $('#era-loader');
     if (!loader) {
       mostrarAbertura(tema);

@@ -306,7 +306,7 @@ toda vez que a Mila fica online.
 
 - `http://localhost:3000` – site com Manual, ranking, loja, perfis, painel Pokémon, Criador e referências
 - O visual inicial é **Windows 98**. O seletor de visual fica no botão **Visual** da barra de tarefas e lista apenas as eras já aprovadas; as demais skins continuam no código e podem ser abertas por `?theme=<id>` durante a revisão
-- As eras aprovadas hoje estão no seletor: **Windows 98**, **Google 1999**, **Facebook 2012** e **Twitter 2012** (liberadas com o site completo das redes; Windows 7 e Vista foram removidas do projeto)
+- As eras aprovadas hoje estão no seletor: **Windows 98**, **Google 1999**, **YouTube 2008**, **Facebook 2012**, **Twitter 2012** e **Tumblr** (liberadas com o site completo de cada época; Windows 7 e Vista foram removidas do projeto)
 - API JSON: `/api/status`, `/api/temas`, `/api/comandos`, `/api/loja`, `/api/ranking`,
   `/api/perfil?username=...`, `/api/servidor/:id`, `/api/conquistas`,
   `/api/pokemon/servidores`, `/api/pokemon/loja`, `/api/pokemon/info`,
@@ -319,11 +319,14 @@ toda vez que a Mila fica online.
 | Windows 98 | Google 1999 | Facebook 2012 | Twitter 2012 |
 | --- | --- | --- | --- |
 | ![Área de trabalho do Windows 98 com o Manual de comandos aberto](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) | ![Página da Mila no Facebook 2012 com o mural de comandos](./assets/site/facebook-2012.png) | ![Timeline da Mila no Twitter 2012](./assets/site/twitter-2012.png) |
+| ![YouTube 2008 com a playlist da Mila no player e os comandos como vídeos relacionados](./assets/site/youtube-2008.png) | ![Dashboard do Tumblr com os comandos como posts](./assets/site/tumblr.png) | | |
 
-As eras aprovadas são **Windows 98**, **Google 1999**, **Facebook 2012** e
-**Twitter 2012**. A troca acontece no botão **Visual** da barra de tarefas; no
-Google 1999, o botão **Win98** faz o mesmo caminho. As capturas foram feitas em
-1440×900.
+As eras aprovadas são **Windows 98**, **Google 1999**, **YouTube 2008**,
+**Facebook 2012**, **Twitter 2012** e **Tumblr**. A troca acontece no botão
+**Visual** da barra de tarefas; no Google 1999, o botão **Win98** faz o mesmo
+caminho. As capturas foram feitas em 1440×900. Todas as páginas se adaptam de
+320px a telas largas: no celular o topo vira uma coluna, as abas rolam na
+horizontal e os cards ocupam a largura disponível.
 
 No Facebook 2012 e no Twitter 2012 o site vira a **página da Mila**: o topo com
 busca era trocado pelo perfil (capa, bio, ações, números) e o feed passou a
@@ -332,6 +335,21 @@ uma publicação abre o **permalink** da era com o uso, o exemplo, a imagem e os
 comentários/respostas. As abas (Linha do tempo / Comandos / Fotos / Sobre) e os
 trends filtram o que aparece no feed. Windows 7 e Vista saíram do seletor; as
 demais skins continuam no código como backlog.
+
+No YouTube 2008 o site vira a página de um vídeo. Cada comando é uma música da
+playlist pública da Mila, com miniatura, duração e o artista no lugar da
+categoria. Clicar no comando toca o clipe em volume ambiente e abre o **Manual
+de Comandos** ao lado do player, com a função, o uso e o exemplo. Os
+relacionados rolam dentro da própria coluna e o botão **Mostrar mais vídeos**
+traz o resto aos poucos, então a página não vira um rolo infinito. O player
+começa com o vídeo do **Mila OS**, o manual de comandos, que também vem da
+playlist, e a caixa amarela avisa: “Eu mesmo que fiz essa playlist! Músicas de
+verdade!”. No Tumblr o dashboard azul escuro mostra os comandos como posts
+brancos, com reblog, curtida, notas e busca própria; os destaques usam cartões
+brancos com texto escuro para manter a leitura confortável. Google 1999 e Tumblr
+não tinham abertura própria, então entram com uma recriação de tela de loading
+de PlayStation 2, com três jogos inventados da Mila e opção de pular com um
+clique.
 
 O painel Pokémon mostra a Pokédex, rankings, catálogo, perfil, coleção,
 inventário, favoritos e missões sem alterar contas. Para fazer capturas,
