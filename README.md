@@ -1,8 +1,20 @@
+<div align="center">
+
 # 🍰 Mila Cake Bot
 
-**Mila Cake** é um bot multifuncional para Discord criado por **acupcakecatsocial** ([GitHub](https://github.com/IMadeACupcakeCode)). Reúne música, utilidades de comunidade, economia, jogos e coleção Pokémon em uma identidade própria.
+Bot multifuncional para Discord com música, economia, minigames, coleção Pokémon, watch party no MilaTube e o site **Mila OS**. O site roda no mesmo processo do bot e recria seis eras da web (Windows 98, Google 1999, YouTube 2008, Facebook 2012, Twitter 2012 e Tumblr) como janelas jogáveis no desktop do 98.
 
-> A Mila é a anfitriã do servidor: presença amigável, utilidades de comunidade, personalização, música, economia, jogos e coleção Pokémon.
+![Desktop do Windows 98 com o Manual aberto e janelas do Internet Explorer mostrando o Google 1999 e o YouTube 2008](./assets/site/win98.png)
+
+[![Node.js](https://img.shields.io/badge/Node.js-22%2B-339933?logo=node.js&logoColor=white)](#instalacao)
+[![Licença MIT](https://img.shields.io/badge/Licen%C3%A7a-MIT-2ea44f)](./LICENSE)
+[![Discord](https://img.shields.io/badge/Discord-bot%20multifuncional-5865F2?logo=discord&logoColor=white)](#recursos)
+
+Criado por **acupcakecatsocial** · [GitHub](https://github.com/IMadeACupcakeCode) · [Licença MIT](./LICENSE)
+
+</div>
+
+O bot sobe com `npm start` e já publica o site na porta 3000. Economia, Pokémon e site leem as mesmas regras (`utils/economyService.js` e `utils/pokemon.js`), então o saldo ganho no Discord é o mesmo na carteira do site.
 
 ## Open source e autoria
 
@@ -10,7 +22,21 @@ O projeto foi criado por **acupcakecatsocial** — [GitHub: IMadeACupcakeCode](h
 
 A MIT é permissiva: ela não obriga projetos derivados a publicar suas alterações. A licença cobre o código e os materiais originais do projeto, não concede direitos sobre marcas, personagens, sprites ou outros materiais de terceiros. Pokémon é uma propriedade de seus respectivos titulares; Mila Cake é um projeto independente, sem afiliação oficial.
 
+## 🧭 Índice
+
+- [Instalação](#instalacao)
+- [Rodar com `npm start`: música, cache e cookies](#musica)
+- [MilaTube (watch party)](#milatube)
+- [Recursos do bot](#recursos)
+- [O site hoje (Mila OS)](#o-site-hoje)
+- [Lista de comandos](#comandos)
+- [Estrutura do repositório](#estrutura)
+- [Manutenção e atualizações](#manutencao)
+- [Créditos e inspirações](#creditos)
+
 ---
+
+<a id="instalacao"></a>
 
 ## 📦 Instalação
 
@@ -46,6 +72,8 @@ A MIT é permissiva: ela não obriga projetos derivados a publicar suas alteraç
    ```
 
 ---
+
+<a id="musica"></a>
 
 ## ☁️ Rodar apenas com `npm start` (local ou nuvem)
 
@@ -191,6 +219,8 @@ Ao entrar na call e tocar, aparecem linhas como:
 - A Web API do Spotify não entrega áudio — só metadados e previews de 30 s. O bot usa o Spotify para buscar e identificar a faixa e reproduz a versão equivalente do YouTube/SoundCloud.
 - APIs públicas de terceiros (Piped/Invidious/Cobalt) foram testadas e se mostraram instáveis (instâncias fora do ar ou sem streams de áudio), por isso não são usadas como caminho principal.
 
+<a id="milatube"></a>
+
 ### 🎬 MilaTube (Activity de watch party)
 
 O `/assistir <link>` abre uma sala do **MilaTube** dentro do Discord: o vídeo
@@ -240,6 +270,8 @@ detalhados em [`activity/DEPLOY.md`](activity/DEPLOY.md). O frontend fica em
 
 ---
 
+<a id="recursos"></a>
+
 ### 🎵 Mila Music
 - `/tocar <nome ou link>` – Toca música no canal de voz  
 - `/join` (ou `/entrar`) – Entra no seu canal de voz e toca a saudação, sem precisar de música  
@@ -266,19 +298,18 @@ detalhados em [`activity/DEPLOY.md`](activity/DEPLOY.md). O frontend fica em
 - `/ranking` – Maiores confeiteiros do servidor (açúcares ou nível)  
 - `/perfil` – Perfil completo com nível, XP, sequência e conquistas  
 
-#### 🪟 Temas visuais (2009–2012)
-Toda a economia é desenhada como uma "janela" de programa antigo. A equipe troca o
-visual do servidor com `/tema` (ou pelos botões do painel):
+#### 🎨 Temas visuais
+Cada servidor guarda um tema de economia (`temaEconomia` em `data/servidores.json`), trocado com `/tema` ou pelos botões do painel. Os temas dos painéis usam estes ids (`utils/economyThemeData.js`):
 
 | id | Tema |
 | --- | --- |
-| `win98` | Windows 98 (área de trabalho) |
-| `google-1999` | Google 1999 (busca) |
+| `win7` | Windows 7 Aero (padrão) |
+| `hangouts` | Google Hangouts |
+| `gplus` | Google+ 2012 |
+| `skype` | Skype 2012 |
 | `facebook` | Facebook 2012 |
-| `twitter-2012` | Twitter 2012 |
 
-O tema fica salvo por servidor em `data/servidores.json` (`temaEconomia`), então
-todos os comandos da economia, os botões e o site usam o mesmo visual.
+No site, os temas de época são outro sistema, descrito mais abaixo na seção do site: o desktop Windows 98 recebe as skins em janelas do Internet Explorer, e o seletor Visual libera seis eras aprovadas (`win98`, `google-1999`, `youtube-2008`, `facebook`, `twitter-2012`, `tumblr`). Pinterest 2012, Cartoon Network 2006, Friv, MediaFire e 4shared continuam no código e na pasta Sites, como backlog.
 
 #### 🌐 Site da Mila (Mila OS)
 O site roda no **mesmo processo do bot** e consulta as mesmas regras da economia
@@ -309,9 +340,9 @@ O link do site aparece em `/economia`, `/perfil` e `/sobre`, e também é
 gravado na descrição pública do bot no Discord (aba "Sobre" da aplicação)
 toda vez que a Mila fica online.
 
-- `http://localhost:3000` – site com Manual, ranking, loja, perfis, painel Pokémon, Criador e referências
-- O visual inicial é **Windows 98**. O seletor de visual fica no botão **Visual** da barra de tarefas e lista apenas as eras já aprovadas; as demais skins continuam no código e podem ser abertas por `?theme=<id>` durante a revisão
-- As eras aprovadas hoje estão no seletor: **Windows 98**, **Google 1999**, **YouTube 2008**, **Facebook 2012**, **Twitter 2012** e **Tumblr** (liberadas com o site completo de cada época; Windows 7 e Vista foram removidas do projeto)
+- `http://localhost:3000` – abre direto no desktop do Windows 98, com Manual, ranking, loja, perfis, painel Pokémon, Criador e referências
+- O ícone **Visual** do desktop abre o seletor de eras. No desktop 98, cada skin abre numa janela do Internet Explorer; com `?theme=<id>`, a skin abre sozinha, sem o shell
+- Eras no seletor: **Windows 98**, **Google 1999**, **YouTube 2008**, **Facebook 2012**, **Twitter 2012** e **Tumblr**. Pinterest 2012, Cartoon Network 2006, Friv, MediaFire e 4shared continuam no código e na pasta Sites, como backlog
 - API JSON: `/api/status`, `/api/temas`, `/api/comandos`, `/api/loja`, `/api/ranking`,
   `/api/perfil?username=...`, `/api/servidor/:id`, `/api/conquistas`,
   `/api/pokemon/servidores`, `/api/pokemon/loja`, `/api/pokemon/info`,
@@ -319,12 +350,23 @@ toda vez que a Mila fica online.
 - Ícone e mascote da Mila (MiSide) em `assets/mila-icone.png` e
   `assets/mila-economia.png` (também copiados para `web/public/assets/`)  
 
+<a id="o-site-hoje"></a>
+
 #### 🖼️ O site hoje
 
-| Windows 98 | Google 1999 | Facebook 2012 | Twitter 2012 |
-| --- | --- | --- | --- |
-| ![Área de trabalho do Windows 98 com o Manual de comandos aberto](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) | ![Página da Mila no Facebook 2012 com o mural de comandos](./assets/site/facebook-2012.png) | ![Timeline da Mila no Twitter 2012](./assets/site/twitter-2012.png) |
-| ![YouTube 2008 com a playlist da Mila no player e os comandos como vídeos relacionados](./assets/site/youtube-2008.png) | ![Dashboard do Tumblr com os comandos como posts](./assets/site/tumblr.png) | | |
+| Windows 98 (shell do site) | Google 1999 |
+| --- | --- |
+| ![Desktop do Windows 98 com o Manual aberto e janelas do Internet Explorer mostrando o Google 1999 e o YouTube 2008](./assets/site/win98.png) | ![Página inicial do Google 1999 da Mila](./assets/site/google-1999.png) |
+| Desktop 98 como shell: Manual ao fundo e as skins em janelas do IE | Busca de 1999: logo colorido, campo central e resultados em texto |
+| YouTube 2008 | Facebook 2012 |
+| ![YouTube 2008 com a playlist da Mila no player e os comandos como vídeos relacionados](./assets/site/youtube-2008.png) | ![Página da Mila no Facebook 2012 com capa, bio e comandos no mural](./assets/site/facebook-2012.png) |
+| Página de vídeo: playlist da Mila tocando e comandos como relacionados | Página da Mila: capa, bio, números e comandos como publicações |
+| Twitter 2012 | Tumblr |
+| ![Timeline da Mila no Twitter 2012](./assets/site/twitter-2012.png) | ![Dashboard do Tumblr com os comandos como posts](./assets/site/tumblr.png) |
+| Timeline azul com os comandos como tuítes | Dashboard escuro com os comandos como posts, notas e reblog |
+| MilaTube | Painel Pokémon |
+| ![Janela do MilaTube em modo local, com sala sincronizada e fila de vídeos](./assets/site/milatube.png) | ![Painel Pokémon do site, com encontros, capturas, itens e evolução](./assets/site/pokemon.png) |
+| Watch party em janela Aero: fila, participantes e player sincronizados (imagem em modo local, fora do Discord) | Pokédex, capturas, loja e missões com os mesmos dados dos comandos do Discord |
 
 As eras aprovadas são **Windows 98**, **Google 1999**, **YouTube 2008**,
 **Facebook 2012**, **Twitter 2012** e **Tumblr**. O site abre na **área de
@@ -392,11 +434,6 @@ conhecidas/cacheadas pelo bot; apelidos de servidor e IDs não são solicitados.
 > O criador `acupcakecatsocial` é reconhecido em **todos** os servidores, aparece
 > com 👑 no ranking e tem saldo infinito exibido como `+999999`.
 
-O nome e os links acima identificam a autoria do projeto. Antes de reutilizar,
-redistribuir ou publicar uma versão derivada, confira a licença que será
-adicionada ao repositório; deixar o GitHub público, por si só, não concede
-permissão de uso do código.
-
 ### 🎮 Mila Games (Mini-games e Colecionismo)
 - `/coletar` – Gira uma "roleta de doces" para coletar personagens (ex: "Cupcake", "Donut", "Brownie")  
 - `/coleção` – Mostra seus personagens coletados  
@@ -441,6 +478,8 @@ permissão de uso do código.
 - `/config` – Painel de configuração do servidor (canais de música, economia, etc.)
 
 ---
+
+<a id="comandos"></a>
 
 ## 📋 Lista de Comandos Slash
 
@@ -520,6 +559,42 @@ Inicia uma "festa" no canal de texto:
 
 ---
 
+<a id="estrutura"></a>
+
+## 🗂️ Estrutura do repositório
+
+```
+index.js          entrada do bot: Discord e site no mesmo processo
+commands/         comandos slash e de prefixo
+utils/            economia, Pokémon, arcade, música e temas
+web/
+  server.js       servidor HTTP do site e da API JSON
+  standalone.js   roda só o site, sem Discord (npm run web)
+  public/         Mila OS: shell98, temas de época e app.js
+activity/         MilaTube (frontend); deploy em activity/DEPLOY.md
+assets/site/      capturas usadas neste README
+scripts/          testes e auxiliares (deploy, cookies, simulator)
+static/           assets estáticos servidos pelo site
+data/             dados em runtime (SQLite e configs; fora do Git)
+work/             estado do projeto e capturas de QA
+```
+
+### Scripts úteis
+
+| Comando | Para que serve |
+| --- | --- |
+| `npm start` | Bot completo com o site na porta 3000 |
+| `npm run web` | Só o site, sem conectar no Discord |
+| `npm run cookies` | Diagnóstico dos cookies do YouTube (qual navegador o yt-dlp escolheu) |
+| `npm test` | Suíte completa: slash, YouTube, dados, economia, Pokémon e web |
+| `npm run validate:commands` | Valida os comandos slash registrados |
+| `npm run deploy:commands` | Registra os comandos slash no Discord |
+| `npm run deploy:pokemon` | Publica só o comando `/pokemon` |
+
+---
+
+<a id="manutencao"></a>
+
 ## 🛠️ Manutenção e Atualizações
 
 - O banco de dados SQLite é salvo em `data/mila.db`. Não exclua ou modifique manualmente enquanto o bot estiver em execução.  
@@ -530,6 +605,8 @@ Inicia uma "festa" no canal de texto:
 - Podem ser apagados com o bot **parado** e são recriados sozinhos: `data/sons/` (baixa de novo), `data/cache-audio/` (baixa de novo) e `data/ytdlp-cookies-navegador.txt` (detecta de novo). Apagar um arquivo que está sendo tocado derruba a reprodução.
 
 ---
+
+<a id="creditos"></a>
 
 ## 💖 Créditos e Inspirações
 
