@@ -1,0 +1,901 @@
+/* shell98.css — desktop do Windows 98 hospedando as skins em janelas.
+   Só vale quando o shell está ativo (html[data-shell98="ativo"]).
+   Cromo quadrado, bevel de 2 px, MS Sans Serif e sombra dura: nada de
+   raio, blur ou sombra moderna. */
+
+html[data-shell98="ativo"] {
+  --w98-face: #c0c0c0;
+  --w98-luz: #ffffff;
+  --w98-luz2: #dfdfdf;
+  --w98-sombra: #808080;
+  --w98-escuro: #000000;
+  --w98-azul: #000080;
+  --w98-azul2: #1084d0;
+  --w98-fonte: "MS Sans Serif Local", "MS Sans Serif", Tahoma, sans-serif;
+}
+
+/* ── Modo embutido: a skin ocupa a janela do 98, sem cromo do shell ── */
+html[data-embed] .desktop-icones,
+html[data-embed] .rodape,
+html[data-embed] .popup-visual,
+html[data-embed] .menu-iniciar,
+html[data-embed] .menu-barra,
+html[data-embed] .topo-status,
+html[data-embed] .botao-secreto,
+html[data-embed] .tarefas-sites,
+html[data-embed] .w98-launcher { display: none !important; }
+html[data-embed] body {
+  min-height: 100vh;
+  padding-bottom: 0 !important;
+  overflow-x: hidden;
+}
+html[data-embed] .area-trabalho { min-height: 0; }
+
+/* ── Atalho da pasta Sites no desktop ─────────────────────────────── */
+html[data-shell98="ativo"] .icone-atalho[data-icone="sites"] > :first-child {
+  background-image: url("./assets/img/icons/directory_closed-3.png");
+}
+html[data-shell98="ativo"] .icone-atalho[data-icone="sites"] {
+  cursor: default;
+}
+
+/* ── Raiz do gerenciador de janelas ───────────────────────────────── */
+#shell98-root {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+#shell98-root[hidden] { display: none !important; }
+#shell98-root > * { pointer-events: auto; }
+
+/* ── Janela de programa / Internet Explorer ───────────────────────── */
+.w98-janela {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 320px;
+  min-height: 220px;
+  padding: 2px;
+  background: var(--w98-face);
+  border: 2px solid;
+  border-color: var(--w98-luz2) var(--w98-escuro) var(--w98-escuro) var(--w98-luz2);
+  box-shadow: inset 1px 1px 0 var(--w98-luz), inset -1px -1px 0 var(--w98-sombra);
+  color: #000;
+  font: 12px/1.2 var(--w98-fonte);
+  cursor: default;
+  animation: w98-abrir 100ms steps(4, end) both;
+}
+.w98-janela.fechando { animation: w98-fechar 110ms steps(3, end) both; }
+.w98-janela.minimizando { animation: w98-minimizar 170ms steps(6, end) both; transform-origin: top left; pointer-events: none; }
+.w98-janela.restaurando { animation: w98-restaurar 170ms steps(6, end) both; transform-origin: top left; }
+.w98-janela.minimizada { display: none !important; }
+.w98-janela.maximizada { inset: 2px 2px 30px 2px !important; width: auto !important; height: auto !important; }
+.w98-janela.arrastando, .w98-janela.redimensionando { animation: none; }
+.w98-janela.redimensionando iframe { pointer-events: none !important; }
+
+@keyframes w98-abrir {
+  from { opacity: .55; clip-path: inset(0 0 94% 0); }
+  to { opacity: 1; clip-path: inset(0 0 0 0); }
+}
+@keyframes w98-fechar {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes w98-minimizar {
+  to {
+    opacity: .15;
+    transform: translate(var(--wm-x, 0), var(--wm-y, 0)) scale(var(--wm-sx, .2), var(--wm-sy, .1));
+  }
+}
+@keyframes w98-restaurar {
+  from {
+    opacity: .15;
+    transform: translate(var(--wm-x, 0), var(--wm-y, 0)) scale(var(--wm-sx, .2), var(--wm-sy, .1));
+  }
+  to { opacity: 1; transform: none; }
+}
+
+/* ── Barra de título ─────────────────────────────────────────────── */
+.w98-barra {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 20px;
+  height: 20px;
+  padding: 0 2px 0 3px;
+  background: linear-gradient(90deg, var(--w98-azul), var(--w98-azul2));
+  color: #fff;
+  font-weight: 700;
+  user-select: none;
+  touch-action: none;
+}
+.w98-janela:not(.ativa) .w98-barra {
+  background: linear-gradient(90deg, #808080, #b5b5b5);
+  color: #d8d8d8;
+}
+.w98-janela-icone { display: block; width: 16px; height: 16px; image-rendering: pixelated; }
+.w98-titulo {
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+.w98-controles { display: flex; flex: 0 0 auto; gap: 2px; }
+.w98-controles button {
+  width: 16px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 700 9px/12px var(--w98-fonte);
+  cursor: pointer;
+}
+.w98-controles button:active {
+  border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro);
+  box-shadow: inset 1px 1px 0 var(--w98-sombra), inset -1px -1px 0 var(--w98-luz2);
+  padding: 1px 0 0 1px;
+}
+
+/* ── Menu, barra de ferramentas e endereço ───────────────────────── */
+.w98-menu {
+  position: relative;
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 2px 5px 3px;
+  border-bottom: 1px solid var(--w98-sombra);
+  box-shadow: 0 1px 0 var(--w98-luz);
+}
+.w98-menu > button {
+  border: 0;
+  padding: 1px 3px;
+  background: transparent;
+  color: #000;
+  font: 12px var(--w98-fonte);
+  cursor: pointer;
+}
+.w98-menu > button:hover,
+.w98-menu > button[aria-expanded="true"] { background: var(--w98-azul); color: #fff; }
+
+.w98-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 8;
+  min-width: 190px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 2px;
+  background: var(--w98-face);
+  border: 1px solid var(--w98-escuro);
+  box-shadow: 1px 1px 0 #000;
+}
+.w98-dropdown button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: 100%;
+  padding: 3px 16px 3px 20px;
+  border: 0;
+  background: transparent;
+  color: #000;
+  text-align: left;
+  font: 11px var(--w98-fonte);
+  white-space: nowrap;
+  cursor: pointer;
+}
+.w98-dropdown button:hover,
+.w98-dropdown button:focus { background: var(--w98-azul); color: #fff; outline: 0; }
+.w98-dropdown .w98-atalho { color: var(--w98-sombra); font-size: 10px; }
+.w98-dropdown button:hover .w98-atalho { color: #d8d8d8; }
+.w98-dropdown-sep { height: 1px; margin: 3px 2px; background: var(--w98-sombra); box-shadow: 0 1px 0 var(--w98-luz); }
+
+.w98-barra-ferramentas {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px 3px;
+  border-bottom: 1px solid var(--w98-sombra);
+  box-shadow: 0 1px 0 var(--w98-luz);
+}
+.w98-barra-ferramentas button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #000;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+.w98-barra-ferramentas button:hover {
+  border-color: var(--w98-luz) var(--w98-sombra) var(--w98-sombra) var(--w98-luz);
+  background: var(--w98-face);
+}
+.w98-barra-ferramentas button:active {
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+}
+.w98-barra-ferramentas b { font-size: 10px; font-weight: 400; }
+
+.w98-endereco {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 5px;
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--w98-sombra);
+  box-shadow: 0 1px 0 var(--w98-luz);
+}
+.w98-endereco label { flex: 0 0 auto; font-size: 11px; }
+.w98-endereco input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 20px;
+  padding: 1px 4px;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  box-shadow: inset 1px 1px 0 var(--w98-escuro);
+  background: #fff;
+  color: #000;
+  font: 11px var(--w98-fonte);
+}
+.w98-endereco button {
+  flex: 0 0 auto;
+  min-width: 26px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+.w98-endereco button:active { border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro); }
+
+/* ── Conteúdo ────────────────────────────────────────────────────── */
+.w98-conteudo {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #fff;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  box-shadow: inset 1px 1px 0 var(--w98-escuro);
+  overflow: hidden;
+}
+.w98-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.w98-carregando {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 10px;
+  padding: 18px;
+  background: #fff;
+  color: #000;
+  text-align: center;
+  font: 12px var(--w98-fonte);
+  z-index: 2;
+}
+.w98-carregando[hidden] { display: none !important; }
+.w98-carregando-barra {
+  width: 190px;
+  height: 14px;
+  padding: 1px;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  background: var(--w98-face);
+}
+.w98-carregando-barra i {
+  display: block;
+  width: 34%;
+  height: 100%;
+  background: var(--w98-azul);
+  animation: w98-progresso 1.2s steps(8, end) infinite;
+}
+@keyframes w98-progresso {
+  from { margin-left: 0; }
+  to { margin-left: 66%; }
+}
+.w98-carregando-erro { display: grid; gap: 8px; justify-items: center; max-width: 360px; }
+.w98-carregando-erro p { margin: 0; }
+.w98-botao {
+  min-width: 76px;
+  height: 22px;
+  padding: 0 10px;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+.w98-botao:active {
+  border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro);
+  box-shadow: inset 1px 1px 0 var(--w98-sombra), inset -1px -1px 0 var(--w98-luz2);
+  padding: 1px 9px 0 11px;
+}
+.w98-botao:focus { outline: 1px dotted #000; outline-offset: -4px; }
+
+/* ── Barra de status e redimensionador ───────────────────────────── */
+.w98-status {
+  display: flex;
+  flex: 0 0 20px;
+  gap: 2px;
+  height: 20px;
+  padding: 2px 0 0;
+  font-size: 11px;
+}
+.w98-status span {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 0 6px;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.w98-status span:first-child { flex: 1 1 auto; }
+.w98-status span:last-child { flex: 0 0 auto; }
+.w98-janela.sem-status .w98-status { display: none; }
+.w98-redimensionar {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 15px;
+  height: 15px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background:
+    linear-gradient(135deg, transparent 0 45%, #808080 45% 55%, transparent 55% 70%, #808080 70% 80%, transparent 80% 90%, #808080 90% 100%);
+}
+.w98-janela.maximizada .w98-redimensionar { display: none; }
+
+/* ── Barras de rolagem de época ──────────────────────────────────── */
+.w98-pasta,
+.w98-dropdown,
+#w98-submenu,
+.w98-dialogo {
+  scrollbar-width: auto;
+  scrollbar-color: var(--w98-face) var(--w98-luz2);
+}
+.w98-pasta::-webkit-scrollbar,
+.w98-dropdown::-webkit-scrollbar,
+#w98-submenu::-webkit-scrollbar,
+.w98-dialogo::-webkit-scrollbar { width: 16px; height: 16px; }
+.w98-pasta::-webkit-scrollbar-track,
+.w98-dropdown::-webkit-scrollbar-track,
+#w98-submenu::-webkit-scrollbar-track,
+.w98-dialogo::-webkit-scrollbar-track {
+  background: var(--w98-luz2);
+  border-left: 1px solid var(--w98-sombra);
+}
+.w98-pasta::-webkit-scrollbar-thumb,
+.w98-dropdown::-webkit-scrollbar-thumb,
+#w98-submenu::-webkit-scrollbar-thumb,
+.w98-dialogo::-webkit-scrollbar-thumb {
+  background: var(--w98-face);
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+}
+.w98-pasta::-webkit-scrollbar-button,
+.w98-dropdown::-webkit-scrollbar-button,
+#w98-submenu::-webkit-scrollbar-button,
+.w98-dialogo::-webkit-scrollbar-button { display: none; }
+.w98-pasta::-webkit-scrollbar-corner,
+.w98-dropdown::-webkit-scrollbar-corner,
+#w98-submenu::-webkit-scrollbar-corner,
+.w98-dialogo::-webkit-scrollbar-corner { background: var(--w98-face); }
+
+/* A área de trabalho não rola por baixo das janelas abertas. */
+html[data-shell98="ativo"].w98-com-janela { overflow: hidden; scrollbar-gutter: auto; }
+html[data-shell98="ativo"].w98-com-janela body { overflow: hidden; }
+
+/* ── Pasta Sites ─────────────────────────────────────────────────── */
+.w98-pasta {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-content: start;
+  gap: 1px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  overflow: auto;
+  background: #fff;
+}
+.w98-pasta-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px;
+  border: 1px solid transparent;
+  background: #fff;
+  color: #000;
+  text-align: left;
+  font: 11px/1.3 var(--w98-fonte);
+  cursor: default;
+}
+.w98-pasta-item:hover { background: #e8e8e8; }
+.w98-pasta-item:focus { outline: 1px dotted #000; outline-offset: -2px; }
+.w98-pasta-item img { flex: 0 0 auto; width: 32px; height: 32px; image-rendering: pixelated; }
+.w98-pasta-item span { display: grid; min-width: 0; }
+.w98-pasta-item strong { font-size: 12px; }
+.w98-pasta-item small { color: #404040; font-size: 10px; }
+.w98-pasta-vazio { padding: 20px; font: 12px var(--w98-fonte); }
+
+/* ── Diálogo do sistema ──────────────────────────────────────────── */
+.w98-dialogo-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  background: transparent;
+}
+.w98-dialogo {
+  width: min(420px, 92vw);
+  padding: 2px;
+  background: var(--w98-face);
+  border: 2px solid;
+  border-color: var(--w98-luz2) var(--w98-escuro) var(--w98-escuro) var(--w98-luz2);
+  box-shadow: inset 1px 1px 0 var(--w98-luz), inset -1px -1px 0 var(--w98-sombra);
+  font: 12px/1.4 var(--w98-fonte);
+}
+.w98-dialogo .w98-barra { cursor: default; }
+.w98-dialogo-corpo { display: flex; gap: 12px; padding: 16px 14px; }
+.w98-dialogo-icone {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  image-rendering: pixelated;
+}
+.w98-dialogo-corpo p { margin: 0 0 6px; }
+.w98-dialogo-corpo p:last-child { margin-bottom: 0; }
+.w98-dialogo-botoes { display: flex; justify-content: center; gap: 8px; padding: 0 14px 14px; }
+
+/* ── Taskbar e menu Iniciar ──────────────────────────────────────── */
+html[data-shell98="ativo"] .rodape .tarefa-ativa { display: none; }
+html[data-shell98="ativo"] .rodape .tarefas { min-width: 0; }
+html[data-shell98="ativo"] .tarefas-sites {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+html[data-shell98="ativo"] .tarefa-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 1 auto;
+  height: 22px;
+  max-width: 168px;
+  min-width: 44px;
+  padding: 0 6px;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-sombra) var(--w98-sombra) var(--w98-luz);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+html[data-shell98="ativo"] .tarefa-site.ativa {
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  font-weight: 700;
+}
+html[data-shell98="ativo"] .tarefa-site img { width: 16px; height: 16px; flex: 0 0 auto; image-rendering: pixelated; }
+html[data-shell98="ativo"] .tarefa-site span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+
+/* A taskbar cede espaço para o relógio em vez de passar por baixo dele. */
+html[data-shell98="ativo"] .rodape .tarefas { flex: 1 1 0%; overflow: hidden; }
+html[data-shell98="ativo"] .rodape-direita { flex: 0 0 auto; }
+
+html[data-shell98="ativo"] #menu-iniciar {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+}
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-grupo {
+  margin: 4px 3px 2px;
+  padding: 3px 4px 2px;
+  border-top: 1px solid var(--w98-sombra);
+  box-shadow: 0 -1px 0 var(--w98-luz);
+  color: #000;
+  font-weight: 700;
+}
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-programas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  border: 0;
+  padding: 3px 18px 3px 6px;
+  background: transparent;
+  color: #000;
+  text-align: left;
+  font: 12px var(--w98-fonte);
+  cursor: pointer;
+}
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-programas:hover,
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-programas[aria-expanded="true"] { background: var(--w98-azul); color: #fff; }
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-atalho {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  padding: 3px 6px;
+  background: transparent;
+  color: #000;
+  text-align: left;
+  font: 12px var(--w98-fonte);
+  cursor: pointer;
+}
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-atalho:hover { background: var(--w98-azul); color: #fff; }
+html[data-shell98="ativo"] #menu-iniciar .w98-menu-atalho img { width: 16px; height: 16px; image-rendering: pixelated; }
+
+#w98-submenu[hidden] { display: none !important; }
+#w98-submenu {
+  position: fixed;
+  z-index: 70;
+  width: 216px;
+  max-height: 60vh;
+  overflow: auto;
+  padding: 2px;
+  background: var(--w98-face);
+  border: 2px solid;
+  border-color: var(--w98-luz2) var(--w98-escuro) var(--w98-escuro) var(--w98-luz2);
+  box-shadow: inset 1px 1px 0 var(--w98-luz), 1px 1px 0 #000;
+}
+#w98-submenu button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  border: 0;
+  padding: 4px 6px;
+  background: transparent;
+  color: #000;
+  text-align: left;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+#w98-submenu button:hover { background: var(--w98-azul); color: #fff; }
+#w98-submenu img { width: 16px; height: 16px; image-rendering: pixelated; }
+
+/* ── Atalhos de categoria e de página ────────────────────────────── */
+html[data-shell98="ativo"] .w98-atalhos-categoria {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin: 8px 0 4px;
+  padding: 6px;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  background: var(--w98-face);
+  font-size: 11px;
+}
+html[data-shell98="ativo"] .w98-atalhos-categoria > span { margin-right: 4px; font-weight: 700; }
+html[data-shell98="ativo"] .w98-atalhos-categoria button {
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+html[data-shell98="ativo"] .w98-atalhos-categoria button:active {
+  border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro);
+  padding: 1px 6px 0 8px;
+}
+html[data-shell98="ativo"] .w98-atalho-pagina {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  background: #ffffe1;
+  font-size: 11px;
+}
+html[data-shell98="ativo"] .w98-atalho-pagina strong { font-size: 12px; }
+html[data-shell98="ativo"] .w98-atalho-pagina button {
+  height: 22px;
+  padding: 0 9px;
+  border: 1px solid;
+  border-color: var(--w98-luz) var(--w98-escuro) var(--w98-escuro) var(--w98-luz);
+  box-shadow: inset 1px 1px 0 var(--w98-luz2), inset -1px -1px 0 var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  cursor: pointer;
+}
+html[data-shell98="ativo"] .w98-atalho-pagina button:active {
+  border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro);
+  padding: 1px 8px 0 10px;
+}
+
+/* ── Atalhos só existem dentro do shell ──────────────────────────── */
+html:not([data-shell98="ativo"]) .w98-atalhos-categoria,
+html:not([data-shell98="ativo"]) .w98-atalho-pagina,
+html:not([data-shell98="ativo"]) .w98-launcher { display: none !important; }
+
+/* ── Sobreposições do desktop nativo ─────────────────────────────── */
+/* Ícones na camada do desktop: as janelas pintam por cima deles, como no
+   98. Sem isso, a segunda coluna de ícones vazava sobre a janela nativa. */
+html[data-shell98="ativo"] .desktop-icones { z-index: 1; flex-wrap: nowrap; }
+html[data-shell98="ativo"] .area-trabalho { z-index: 2; }
+
+@media (min-width: 761px) {
+  /* A janela nativa termina acima da taskbar, nunca embaixo dela. */
+  html[data-shell98="ativo"] .janela { bottom: 28px; }
+  html[data-shell98="ativo"] .janela.maximizada { bottom: 26px; }
+}
+
+/* Alturas pequenas: os sete ícones seguem numa coluna só, em miniatura,
+   sem estourar para cima da janela nem para baixo da taskbar. */
+@media (min-width: 761px) and (max-height: 560px) {
+  html[data-shell98="ativo"] .desktop-icones {
+    gap: 3px;
+    max-height: calc(100vh - 36px);
+    overflow: hidden;
+  }
+  html[data-shell98="ativo"] .icone-atalho { width: 68px; padding: 2px 1px 3px; gap: 2px; }
+  html[data-shell98="ativo"] .icone-atalho > :first-child {
+    width: 24px;
+    height: 24px;
+    background-size: 24px 24px;
+  }
+  html[data-shell98="ativo"] .icone-atalho small { font-size: 10px; line-height: 1.1; }
+}
+@media (min-width: 761px) and (max-height: 400px) {
+  html[data-shell98="ativo"] .icone-atalho { width: 60px; }
+  html[data-shell98="ativo"] .icone-atalho > :first-child {
+    width: 18px;
+    height: 18px;
+    background-size: 18px 18px;
+  }
+  html[data-shell98="ativo"] .icone-atalho small {
+    max-width: 58px;
+    font-size: 9px;
+    line-height: 1.1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+/* ── Relógio da bandeja e calendário ───────────────────────────────── */
+/* O relógio respira dentro da taskbar (nada de borda colada na tela) e
+   abre o calendário logo acima dele, alinhado à direita. */
+html[data-shell98="ativo"] .rodape .bandeja {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 20px;
+  min-width: 48px;
+  box-sizing: border-box;
+  padding: 0 6px;
+  border: 2px inset var(--w98-sombra);
+  background: var(--w98-face);
+  color: #000;
+  font: 11px var(--w98-fonte);
+  white-space: nowrap;
+  cursor: pointer;
+}
+html[data-shell98="ativo"] .rodape .bandeja[aria-expanded="true"] { border-color: var(--w98-escuro) var(--w98-luz) var(--w98-luz) var(--w98-escuro); }
+html[data-shell98="ativo"] .rodape .bandeja:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+
+#w98-calendario {
+  position: fixed;
+  right: 2px;
+  bottom: 32px;
+  z-index: 90;
+  width: 172px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 2px;
+  background: var(--w98-face);
+  border: 2px solid;
+  border-color: var(--w98-luz2) var(--w98-escuro) var(--w98-escuro) var(--w98-luz2);
+  box-shadow: inset 1px 1px 0 var(--w98-luz), 1px 1px 0 #000;
+  color: #000;
+  font: 11px var(--w98-fonte);
+}
+#w98-calendario[hidden] { display: none !important; }
+.w98-cal-titulo {
+  padding: 2px 4px 3px;
+  background: linear-gradient(90deg, var(--w98-azul), var(--w98-azul2));
+  color: #fff;
+  font-weight: 700;
+  text-transform: capitalize;
+}
+.w98-cal-semana,
+.w98-cal-grade { display: grid; grid-template-columns: repeat(7, 1fr); }
+.w98-cal-semana span {
+  padding: 3px 0 1px;
+  border-bottom: 1px solid var(--w98-sombra);
+  text-align: center;
+  font-weight: 700;
+}
+.w98-cal-grade span { padding: 2px 0; text-align: center; }
+.w98-cal-grade span.hoje { background: var(--w98-azul); color: #fff; font-weight: 700; }
+.w98-cal-grade span.w98-cal-vazio { visibility: hidden; }
+.w98-cal-hora {
+  margin-top: 3px;
+  padding: 3px 4px;
+  background: #fff;
+  border: 1px solid;
+  border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+  box-shadow: inset 1px 1px 0 var(--w98-escuro);
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ── Lançador compacto do celular ────────────────────────────────── */
+.w98-launcher { display: none; }
+.w98-launcher[hidden] { display: none !important; }
+
+/* ── Barra de janelas do celular ─────────────────────────────────── */
+#w98-tarefas-mobile { display: none; }
+
+@media (max-width: 760px) {
+  /* Altura da barra de janelas, com a área segura do iPhone embaixo. */
+  html[data-shell98="ativo"] {
+    --w98-barra-mobile: calc(34px + env(safe-area-inset-bottom, 0px));
+  }
+  #shell98-root { z-index: 120; }
+  html[data-shell98="ativo"] #w98-calendario { display: none !important; }
+  .w98-janela {
+    inset: 0 0 var(--w98-barra-mobile, 34px) 0 !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0;
+    min-height: 0;
+    border-width: 1px;
+    animation: none;
+  }
+  .w98-janela.maximizada { inset: 0 0 var(--w98-barra-mobile, 34px) 0 !important; }
+  .w98-menu,
+  .w98-status { display: none !important; }
+  /* No celular sobra só o essencial da barra do IE: voltar, avançar e início. */
+  .w98-barra-ferramentas {
+    display: flex;
+    height: 28px;
+    gap: 2px;
+    padding: 2px 3px;
+  }
+  .w98-barra-ferramentas button {
+    display: none;
+    justify-content: center;
+    width: 28px;
+    height: 22px;
+    padding: 0;
+    font-size: 0;
+  }
+  .w98-barra-ferramentas button[data-w98-tool="voltar"],
+  .w98-barra-ferramentas button[data-w98-tool="avancar"],
+  .w98-barra-ferramentas button[data-w98-tool="inicio"] { display: inline-flex; }
+  .w98-barra-ferramentas button b { font-size: 12px; }
+  .w98-barra { flex-basis: 24px; height: 24px; }
+  .w98-controles button { width: 22px; height: 18px; }
+  .w98-endereco { padding: 4px; }
+  .w98-endereco input { height: 24px; }
+  .w98-endereco button { height: 24px; }
+  .w98-pasta { grid-template-columns: 1fr; padding: 6px; }
+  .w98-pasta-item { min-height: 48px; }
+  .w98-redimensionar { display: none; }
+
+  html[data-shell98="ativo"] .w98-launcher:not([hidden]) {
+    position: fixed;
+    right: 8px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 110;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 32px;
+    padding: 0 10px;
+    border: 2px solid;
+    border-color: var(--w98-luz2) var(--w98-escuro) var(--w98-escuro) var(--w98-luz2);
+    box-shadow: inset 1px 1px 0 var(--w98-luz), 1px 1px 0 #000;
+    background: var(--w98-face);
+    color: #000;
+    font: 700 12px var(--w98-fonte);
+    cursor: pointer;
+  }
+  .w98-launcher img { width: 20px; height: 20px; image-rendering: pixelated; }
+  html[data-shell98="ativo"] body.w98-janela-aberta .w98-launcher,
+  html[data-shell98="ativo"].w98-com-janela .w98-launcher { display: none !important; }
+
+  #w98-tarefas-mobile {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 130;
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: var(--w98-barra-mobile, 34px);
+    padding: 2px 2px calc(2px + env(safe-area-inset-bottom, 0px));
+    background: var(--w98-face);
+    border-top: 1px solid var(--w98-luz);
+    box-shadow: inset 0 1px 0 var(--w98-luz2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
+  }
+  #w98-tarefas-mobile::-webkit-scrollbar { display: none; }
+  #w98-tarefas-mobile[hidden] { display: none !important; }
+  .tarefa-mobile {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex: 0 0 auto;
+    max-width: 52vw;
+    height: 28px;
+    min-width: 0;
+    padding: 0 7px;
+    border: 1px solid;
+    border-color: var(--w98-luz) var(--w98-sombra) var(--w98-sombra) var(--w98-luz);
+    box-shadow: inset 1px 1px 0 var(--w98-luz2);
+    background: var(--w98-face);
+    color: #000;
+    font: 11px var(--w98-fonte);
+    white-space: nowrap;
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .tarefa-mobile.ativa {
+    border-color: var(--w98-sombra) var(--w98-luz) var(--w98-luz) var(--w98-sombra);
+    box-shadow: inset 1px 1px 0 var(--w98-escuro);
+    font-weight: 700;
+  }
+  .tarefa-mobile img {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    image-rendering: pixelated;
+  }
+  .tarefa-mobile span { overflow: hidden; text-overflow: ellipsis; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .w98-janela,
+  .w98-janela.fechando,
+  .w98-carregando-barra i { animation: none !important; }
+}

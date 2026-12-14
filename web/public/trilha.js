@@ -179,10 +179,10 @@ window.MILA_TRILHA = {
     "artista": "Pitbull",
     "dur": "3:25",
     "letra": [
-      "I'll be the one, you won't forget",
-      "That's the way we like the war, timber",
-      "One more shot, another round",
-      "Club jumpin like lebron now voli"
+      "It's going down, I'm yelling timber",
+      "You better move, you better dance",
+      "Let's make a night you won't remember",
+      "I'll be the one you won't forget"
     ]
   },
   {
@@ -383,10 +383,10 @@ window.MILA_TRILHA = {
     "artista": "Major Lazer Official",
     "dur": "2:57",
     "letra": [
-      "All we did was care for each other",
-      "We would only hold on to let go",
-      "Will we walk down the same road",
-      "When the nights are long"
+      "Blow a kiss, fire a gun",
+      "We need someone to lean on",
+      "Blow a kiss, fire a gun",
+      "All we need is somebody to lean on"
     ]
   },
   {
@@ -721,10 +721,10 @@ window.MILA_TRILHA = {
     "artista": "Grover Washington, Jr.",
     "dur": "3:58",
     "letra": [
-      "When I think of you some time",
-      "Wasted waters's all that is",
-      "On the window down the hall",
-      "Building big castles way on high"
+      "I see the crystal raindrops fall",
+      "And the beauty of it all",
+      "Is when the sun comes shining through",
+      "To make those rainbows in my mind"
     ]
   },
   {
@@ -967,10 +967,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "4:19",
     "letra": [
-      "So Beat It, But You Wanna Be Bad",
-      "You Have To Show Them That You're Really Not Scared",
-      "Lead Guitar : Steve Lukather",
-      "Keyboards : Bill Wolfer"
+      "They told him don't you ever come around here",
+      "Don't wanna see your face, you better disappear",
+      "Just beat it, beat it, beat it, beat it",
+      "No one wants to be defeated"
     ]
   },
   {
@@ -1027,10 +1027,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "5:58",
     "letra": [
-      "You're fighting for your life inside a killer thriller tonight",
-      "This is the end of your life",
-      "The midnite hour is close at hand",
-      "Ma Jiali 1999/08/01"
+      "It's close to midnight, something evil's lurking in the dark",
+      "Under the moonlight, you see a sight that almost stops your heart",
+      "You try to scream, but terror takes the sound before you make it",
+      "'Cause this is thriller, thriller night"
     ]
   },
   {
@@ -1039,10 +1039,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "4:55",
     "letra": [
-      "And don't go around breaking young girls'hearts",
-      "'Cause we danced on the floor in the round",
-      "Vocal, Rhythm, Synthesizer & String Arrangements : Michael Jackson",
-      "Synthesizer : Greg Phillinganes / Greg Smith / Bill Wolfer"
+      "She was more like a beauty queen from a movie scene",
+      "I said don't mind, but what do you mean I am the one",
+      "Billie Jean is not my lover",
+      "She's just a girl who claims that I am the one"
     ]
   },
   {
@@ -1051,10 +1051,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "4:18",
     "letra": [
-      "So, Annie Are You Ok",
-      "Are You Ok Annie",
-      "a smooth criminal",
-      "(Will You Tell Us, That"
+      "Annie, are you okay? Are you okay, Annie?",
+      "You've been hit by, you've been struck by a smooth criminal",
+      "So Annie, are you okay? Are you okay, Annie?",
+      "You've been hit by, you've been struck by a smooth criminal"
     ]
   },
   {
@@ -1087,10 +1087,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "4:54",
     "letra": [
-      "And don't go around breaking young girls'hearts",
-      "'Cause we danced on the floor in the round",
-      "Vocal, Rhythm, Synthesizer & String Arrangements : Michael Jackson",
-      "Synthesizer : Greg Phillinganes / Greg Smith / Bill Wolfer"
+      "She was more like a beauty queen from a movie scene",
+      "I said don't mind, but what do you mean I am the one",
+      "Billie Jean is not my lover",
+      "She's just a girl who claims that I am the one"
     ]
   },
   {
@@ -1159,10 +1159,10 @@ window.MILA_TRILHA = {
     "artista": "Michael Jackson",
     "dur": "4:41",
     "letra": [
-      "Ain＇t No Mountain That I",
-      "(Leave Me Alone)",
-      "Beggin＇ I Ain＇t Lovin＇ You",
-      "Don＇t Come Beggin＇ Me"
+      "I don't want to run around, I'm on my own",
+      "Leave me alone, leave me alone",
+      "The world is faking, I'm not taking",
+      "Leave me alone, leave me alone"
     ]
   },
   {

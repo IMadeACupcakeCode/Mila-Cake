@@ -218,6 +218,12 @@
   box-shadow: none;
 }
 
+/* Onde os atalhos do desktop aparecem, o "Visual" da bandeja deixa de
+   existir para não duplicar o seletor. */
+@media (min-width: 761px) {
+  [data-theme="win98"] .rodape .botao-secreto { display: none !important; }
+}
+
 [data-theme="win98"] .tarefas { display: flex; }
 
 [data-theme="win98"] .iniciar {

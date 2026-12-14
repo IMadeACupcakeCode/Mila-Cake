@@ -371,8 +371,16 @@
   // Tema padrão: Windows 98
   const TEMA_PADRAO = 'win98';
 
+  // O shell do Windows 98 embute cada skin num iframe com ?embed=win98.
+  const EMBED_SHELL = document.documentElement.getAttribute('data-embed') || '';
+
   // Exposto para testes offline e para depuração no console.
   window.__milaTemas = TEMAS;
+  window.__milaShellApi = {
+    abrirPagina,
+    abrirPopup,
+    temaAtual: () => estado.tema,
+  };
   const VALOR_CRIADOR = `+${'9'.repeat(30)}`;
   const PAGINAS = {
     comandos: '/',
@@ -575,7 +583,9 @@
       console.warn(`[Mila] Skin "${id}" não existe em TEMAS — usando fallback "${TEMA_PADRAO}"`);
     }
     estado.tema = tema;
-    try { localStorage.setItem('mila-tema', tema); } catch (_) { /* modo privado */ }
+    if (!EMBED_SHELL) {
+      try { localStorage.setItem('mila-tema', tema); } catch (_) { /* modo privado */ }
+    }
     document.documentElement.setAttribute('data-theme', tema);
     Som.definirTema(tema);
     atualizarOffline();
@@ -607,6 +617,16 @@
 
   function trocarTema(novoId, comTransicao = true) {
     if (!temaValido(novoId)) return;
+    if (EMBED_SHELL) {
+      if (novoId === estado.tema) return;
+      try {
+        window.parent?.postMessage(
+          { tipo: 'mila-shell', acao: 'abrir-tema', tema: novoId },
+          window.location.origin,
+        );
+      } catch (_) { /* aberto fora do shell */ }
+      return;
+    }
     if (novoId === estado.tema) { fecharPopup(true); return; }
     if (estado.trocando) return;
     const de = estado.tema;
@@ -1181,6 +1201,15 @@
       window.history.pushState({ pagina: nome }, '', PAGINAS[nome]);
     }
     atualizarTituloPagina();
+    if (EMBED_SHELL) {
+      // Avisa a janela do 98 sobre a nova rota para atualizar endereço e título.
+      try {
+        window.parent?.postMessage(
+          { tipo: 'mila-shell', acao: 'navegou', caminho: window.location.pathname, titulo: document.title },
+          window.location.origin,
+        );
+      } catch (_) { /* aberto fora do shell */ }
+    }
     if (nome === 'ranking') carregarRanking();
     if (nome === 'loja') carregarLoja();
     if (nome === 'comandos') carregarComandos();
@@ -1225,6 +1254,9 @@
   // ── YouTube 2008: playlist real, letras e manual ───────────────────
   let ytPlayer = null;
   let ytApiPromise = null;
+  let ytApiFalhou = false;
+  let ytPronto = false;
+  let ytFaixaPendente = null;
   let ytFaixaAtual = null;
   let ytComandoAtual = null;
   let ytVolume = 28;
@@ -1232,6 +1264,8 @@
   let ytUltimoFoco = null;
   let ytMapaFaixas = null;
   let ytMapaChave = '';
+  let ytWatchdog = null;
+  let ytTentativas = null;
 
   function trilhaYoutube() {
     return Array.isArray(window.MILA_TRILHA?.faixas) ? window.MILA_TRILHA.faixas : [];
@@ -1292,37 +1326,208 @@
   }
 
   function pararYoutube() {
+    limparTimersYoutube();
     if (ytPlayer && typeof ytPlayer.destroy === 'function') {
       try { ytPlayer.destroy(); } catch (_) { /* iframe já removido */ }
     }
     ytPlayer = null;
+    ytPronto = false;
+    ytFaixaPendente = null;
     ytFaixaAtual = null;
     ytComandoAtual = null;
     const frame = $('#era-yt-frame');
     if (frame) frame.innerHTML = '<div id="era-yt-player-alvo"></div>';
     const tela = $('.era-yt-tela');
-    tela?.classList.remove('tocando');
+    tela?.classList.remove('tocando', 'carregando', 'falhou', 'sem-api');
     const letras = $('#era-yt-letras');
     if (letras) letras.innerHTML = '';
+    const aviso = $('#era-yt-aviso');
+    if (aviso) aviso.innerHTML = '';
+  }
+
+  function telaYoutube() {
+    return $('.era-yt-tela');
+  }
+
+  function avisoYoutube(html) {
+    const aviso = $('#era-yt-aviso');
+    if (aviso) aviso.innerHTML = html || '';
+  }
+
+  function limparTimersYoutube() {
+    if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+    if (ytTentativas) { clearInterval(ytTentativas); ytTentativas = null; }
+  }
+
+  function estadoYoutube() {
+    try {
+      return typeof ytPlayer?.getPlayerState === 'function' ? ytPlayer.getPlayerState() : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function linkVideoYoutube(faixa) {
+    if (!faixa) return '';
+    return '<a class="era-yt-fora" href="https://www.youtube.com/watch?v=' + encodeURIComponent(faixa.id)
+      + '" target="_blank" rel="noopener noreferrer">Abrir no YouTube</a>';
+  }
+
+  // O clique não é prova de que o clipe tocou. O player só ganha a classe
+  // "tocando" quando o YouTube confirma o estado 1; até lá o pôster e o botão
+  // continuam na tela, e um aviso aparece se o navegador bloquear o clipe.
+  function armarWatchdogYoutube(faixa) {
+    if (ytWatchdog) { clearTimeout(ytWatchdog); ytWatchdog = null; }
+    const tela = telaYoutube();
+    if (!tela || tela.classList.contains('sem-api')) return;
+    tela.classList.add('carregando');
+    tela.classList.remove('falhou');
+    avisoYoutube('Carregando o clipe…');
+    ytWatchdog = setTimeout(() => {
+      ytWatchdog = null;
+      const atual = telaYoutube();
+      if (!atual || atual.classList.contains('sem-api')) return;
+      if (estadoYoutube() === 1) return;
+      atual.classList.remove('carregando', 'tocando');
+      atual.classList.add('falhou');
+      avisoYoutube('O clipe não começou aqui. ' + linkVideoYoutube(faixa)
+        + ' ou clique para tentar de novo.');
+    }, 4500);
+  }
+
+  function iniciarPlayYoutube(faixa, carregado) {
+    if (!ytPlayer || !ytPronto) return false;
+    if (carregado !== faixa.id) {
+      try { ytPlayer.loadVideoById(faixa.id); } catch (_) { /* player recém-criado */ }
+    }
+    const tentar = () => {
+      if (!ytPlayer || typeof ytPlayer.playVideo !== 'function') return;
+      try {
+        ytPlayer.setVolume(ytVolume);
+        ytPlayer.unMute?.();
+        ytPlayer.playVideo();
+      } catch (_) { /* iframe ainda subindo */ }
+    };
+    tentar();
+    let tentativas = 0;
+    ytTentativas = setInterval(() => {
+      const estado = estadoYoutube();
+      if (estado === 1 || estado === 3) {
+        clearInterval(ytTentativas);
+        ytTentativas = null;
+        return;
+      }
+      tentativas += 1;
+      if (tentativas > 8) {
+        clearInterval(ytTentativas);
+        ytTentativas = null;
+        return;
+      }
+      tentar();
+    }, 500);
+    return true;
   }
 
   function carregarApiYoutube() {
     if (window.YT?.Player) return Promise.resolve(window.YT);
     if (ytApiPromise) return ytApiPromise;
     ytApiPromise = new Promise((resolve) => {
+      let resolvido = false;
+      const concluir = (valor) => {
+        if (resolvido) return;
+        resolvido = true;
+        resolve(valor);
+      };
+      const pronto = () => {
+        if (!window.YT?.Player) return false;
+        concluir(window.YT);
+        return true;
+      };
       const anterior = window.onYouTubeIframeAPIReady;
       window.onYouTubeIframeAPIReady = () => {
         if (typeof anterior === 'function') anterior();
-        resolve(window.YT);
+        pronto();
       };
       const script = document.createElement('script');
       script.src = 'https://www.youtube.com/iframe_api';
       script.async = true;
-      script.onerror = () => resolve(null);
+      script.onerror = () => { ytApiFalhou = true; concluir(null); };
+      script.onload = () => pronto();
       document.head.appendChild(script);
-      setTimeout(() => resolve(window.YT?.Player ? window.YT : null), 6000);
+      const sonda = setInterval(() => { if (pronto()) clearInterval(sonda); }, 120);
+      setTimeout(() => {
+        clearInterval(sonda);
+        if (!window.YT?.Player) ytApiFalhou = true;
+        concluir(window.YT?.Player ? window.YT : null);
+      }, 6000);
     });
     return ytApiPromise;
+  }
+
+  function montarIframeYoutube(faixa, autoplay) {
+    const frame = $('#era-yt-frame');
+    if (!frame || !faixa) return;
+    const query = '?rel=0&modestbranding=1' + (autoplay ? '&autoplay=1' : '');
+    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(faixa.id)
+      + query + '" title="' + escapar(faixa.titulo)
+      + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    limparTimersYoutube();
+    const tela = telaYoutube();
+    tela?.classList.remove('tocando', 'carregando', 'falhou');
+    tela?.classList.add('sem-api');
+    avisoYoutube('');
+  }
+
+  // Monta o player assim que a skin abre. Assim o primeiro clique já encontra
+  // a API pronta e o playVideo roda dentro do gesto do usuário.
+  async function prepararPlayerYoutube(faixa) {
+    const frame = $('#era-yt-frame');
+    if (!frame || !faixa || ytPlayer) return;
+    const YT = await carregarApiYoutube();
+    if (estado.tema !== 'youtube-2008' || ytPlayer) return;
+    if (!YT || !YT.Player) { montarIframeYoutube(faixa, false); return; }
+
+    frame.innerHTML = '<div id="era-yt-player-alvo"></div>';
+    const alvo = frame.querySelector('#era-yt-player-alvo');
+    ytPlayer = new YT.Player(alvo, {
+      videoId: faixa.id,
+      playerVars: { autoplay: 0, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
+      events: {
+        onReady: (evento) => {
+          ytPronto = true;
+          evento.target.setVolume(ytVolume);
+          const pendente = ytFaixaPendente;
+          ytFaixaPendente = null;
+          if (pendente) tocarFaixaYoutube(pendente, ytComandoAtual);
+        },
+        onStateChange: (evento) => {
+          const telaAtual = telaYoutube();
+          if (telaAtual) telaAtual.dataset.estado = String(evento.data);
+          if (evento.data === 1) {
+            telaAtual?.classList.add('tocando');
+            telaAtual?.classList.remove('carregando', 'falhou');
+            avisoYoutube('');
+            limparTimersYoutube();
+          } else if (evento.data === 3) {
+            telaAtual?.classList.add('carregando');
+          } else if (evento.data === 0 || evento.data === 2 || evento.data === 5 || evento.data === -1) {
+            telaAtual?.classList.remove('tocando', 'carregando');
+          }
+        },
+        onError: () => {
+          const telaAtual = telaYoutube();
+          telaAtual?.classList.remove('tocando', 'carregando');
+          telaAtual?.classList.add('falhou');
+          limparTimersYoutube();
+          avisoYoutube('Esse clipe não deixa reproduzir aqui. ' + linkVideoYoutube(ytFaixaAtual) + '.');
+          const desc = $('.era-yt-descricao');
+          if (desc && ytFaixaAtual) {
+            desc.innerHTML = escapar(ytFaixaAtual.artista + ' — ' + ytFaixaAtual.titulo)
+              + ' ' + linkVideoYoutube(ytFaixaAtual);
+          }
+        },
+      },
+    });
   }
 
   function espalharLetrasYoutube(faixa) {
@@ -1357,16 +1562,20 @@
     const desc = player.querySelector('.era-yt-descricao');
     if (desc) {
       const musica = faixa ? 'Música: ' + faixa.artista + ' — ' + faixa.titulo : '';
-      desc.innerHTML = comando
+      const fora = ' ' + linkVideoYoutube(faixa);
+      desc.innerHTML = (comando
         ? escapar(comando.descricao) + '<br><span class="era-yt-musica">' + escapar(musica) + '</span>'
         : 'Comandos da Mila em vídeo. Clique em um vídeo relacionado para tocar o clipe e abrir o manual da função.'
-          + (musica ? '<br><span class="era-yt-musica">' + escapar(musica) + '</span>' : '');
+          + (musica ? '<br><span class="era-yt-musica">' + escapar(musica) + '</span>' : ''))
+        + (faixa ? '<br>' + fora : '');
     }
     player.querySelectorAll('[data-estrela]').forEach((estrela) => estrela.classList.remove('acesa'));
   }
 
-  async function tocarFaixaYoutube(faixa, comando) {
+  function tocarFaixaYoutube(faixa, comando) {
     if (!faixa) return;
+    let carregado = null;
+    try { carregado = ytPlayer?.getVideoData?.()?.video_id || null; } catch (_) { /* player recém-criado */ }
     ytFaixaAtual = faixa;
     ytComandoAtual = comando || null;
     atualizarVideoYoutube(ytComandoAtual, faixa);
@@ -1375,33 +1584,24 @@
     const tela = player?.querySelector('.era-yt-tela');
     const frame = player?.querySelector('.era-yt-frame');
     if (!tela || !frame) return;
-    tela.classList.add('tocando');
+    const poster = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(faixa.id) + '/hqdefault.jpg")';
+    tela.style.backgroundImage = poster;
+    tela.style.setProperty('--yt-poster', poster);
+    tela.setAttribute('aria-label', 'Reproduzir ' + faixa.artista + ' — ' + faixa.titulo);
+    tela.dataset.faixa = faixa.id;
+    tela.classList.remove('tocando', 'falhou', 'sem-api');
 
-    if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
-      ytPlayer.loadVideoById(faixa.id);
-      ytPlayer.setVolume(ytVolume);
-      ytPlayer.playVideo();
+    if (iniciarPlayYoutube(faixa, carregado)) {
+      armarWatchdogYoutube(faixa);
       return;
     }
 
-    const YT = await carregarApiYoutube();
-    if (YT && YT.Player) {
-      frame.innerHTML = '<div id="era-yt-player-alvo"></div>';
-      const alvo = frame.querySelector('#era-yt-player-alvo');
-      ytPlayer = new YT.Player(alvo, {
-        videoId: faixa.id,
-        playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1, playsinline: 1, origin: location.origin },
-        events: {
-          onReady: (evento) => { evento.target.setVolume(ytVolume); evento.target.playVideo(); },
-          onStateChange: (evento) => { tela.classList.toggle('tocando', evento.data === 1); },
-        },
-      });
-      return;
-    }
+    if (ytApiFalhou) { montarIframeYoutube(faixa, true); return; }
 
-    frame.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(faixa.id)
-      + '?autoplay=1&rel=0&modestbranding=1" title="' + escapar(faixa.titulo)
-      + '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>';
+    // Player ainda carregando: guarda a faixa e inicia no onReady.
+    ytFaixaPendente = faixa;
+    prepararPlayerYoutube(faixa);
+    armarWatchdogYoutube(faixa);
   }
 
   function abrirManualYoutube(comando, faixa) {
@@ -2624,12 +2824,8 @@
     $$('.icone-atalho').forEach((icone) => {
       if (icone.dataset.ligado) return;
       icone.dataset.ligado = '1';
-      icone.setAttribute('tabindex', '-1');
-      icone.addEventListener('click', () => {
-        $$('.icone-atalho').forEach((i) => i.classList.remove('selecionado'));
-        icone.classList.add('selecionado');
-      });
-      icone.addEventListener('dblclick', () => {
+      if (!icone.hasAttribute('tabindex')) icone.setAttribute('tabindex', '-1');
+      const abrir = () => {
         const tipo = icone.dataset.icone;
         if (tipo === 'visual') {
           abrirPopup();
@@ -2638,6 +2834,16 @@
         }
         abrirPagina(ICONES_PAGINA[tipo] || 'comandos');
         Som.tocar('click');
+      };
+      icone.addEventListener('click', () => {
+        $$('.icone-atalho').forEach((i) => i.classList.remove('selecionado'));
+        icone.classList.add('selecionado');
+      });
+      icone.addEventListener('dblclick', abrir);
+      icone.addEventListener('keydown', (evento) => {
+        if (evento.key !== 'Enter' && evento.key !== ' ') return;
+        evento.preventDefault();
+        abrir();
       });
     });
 
@@ -2645,7 +2851,14 @@
     if (relogio && !relogio.dataset.relogio) {
       relogio.dataset.relogio = '1';
       const atualizar = () => {
-        relogio.textContent = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const agora = new Date();
+        relogio.textContent = agora.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const completo = agora.toLocaleString('pt-BR', {
+          weekday: 'long', day: '2-digit', month: 'long', year: 'numeric',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+        });
+        relogio.title = completo;
+        relogio.setAttribute('aria-label', 'Calendário e hora. Agora: ' + completo + '.');
       };
       atualizar();
       setInterval(atualizar, 30000);
@@ -2828,16 +3041,16 @@
     estado.socialFiltro = 'tudo';
 
     const pessoas = [
-      { nome: 'ACupcakeCat', inicial: 'AC' },
-      { nome: 'Loritta', inicial: 'Lo' },
-      { nome: 'Pokétwo', inicial: 'Pk' },
-      { nome: 'Doceria', inicial: 'Do' },
+      { nome: 'ACupcakeCat', foto: './assets/img/amigos/acupcakecat.jpg' },
+      { nome: 'Loritta', foto: './assets/img/amigos/loritta.png' },
+      { nome: 'Pokétwo', foto: './assets/img/amigos/poketwo.png' },
+      { nome: 'Doceria', foto: './assets/img/amigos/doceria.jpg' },
     ];
     const fotos = SOCIAL_MEMES.slice(0, 6).map((meme) =>
       `<button type="button" class="social-foto" data-meme="${meme.id}" aria-label="Abrir foto"><img src="${meme.img}" alt="" loading="lazy"></button>`
     ).join('');
     const amigos = pessoas.map((pessoa) =>
-      `<span class="social-amigo"><i>${pessoa.inicial}</i><small>${pessoa.nome}</small></span>`
+      `<span class="social-amigo"><img src="${pessoa.foto}" alt="" width="40" height="40" loading="lazy"><small>${pessoa.nome}</small></span>`
     ).join('');
     const trends = [
       { tag: 'economia', cat: 'economia' },
@@ -3305,6 +3518,7 @@
       player.innerHTML = '<div class="era-yt-tela" role="button" tabindex="0" aria-label="Reproduzir o vídeo do Mila OS">'
         + '<div class="era-yt-frame" id="era-yt-frame"><div id="era-yt-player-alvo"></div></div>'
         + '<div class="era-yt-letras" id="era-yt-letras" aria-hidden="true"></div>'
+        + '<div class="era-yt-aviso" id="era-yt-aviso" role="status" aria-live="polite"></div>'
         + '<button class="era-yt-play" type="button" tabindex="-1" aria-hidden="true">▶</button></div>'
         + '<div class="era-yt-video-info"><h2>Mila OS — manual de comandos</h2>'
         + '<span class="era-yt-contagem">' + formatarViewsYoutube(ytViews) + '</span>'
@@ -3319,11 +3533,14 @@
 
       const tela = player.querySelector('.era-yt-tela');
       if (faixaInicial && tela) {
-        tela.style.backgroundImage = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(faixaInicial.id) + '/hqdefault.jpg")';
+        const poster = 'url("https://i.ytimg.com/vi/' + encodeURIComponent(faixaInicial.id) + '/hqdefault.jpg")';
+        tela.style.backgroundImage = poster;
+        tela.style.setProperty('--yt-poster', poster);
         tela.setAttribute('aria-label', 'Reproduzir ' + faixaInicial.artista + ' — ' + faixaInicial.titulo);
       }
+      player.querySelector('#era-yt-aviso')?.addEventListener('click', (evento) => evento.stopPropagation());
       const tocarInicial = () => {
-        if (tela?.classList.contains('tocando')) return;
+        if (tela?.classList.contains('tocando') || tela?.classList.contains('sem-api')) return;
         tocarFaixaYoutube(ytFaixaAtual || faixaInicial, null);
       };
       tela?.addEventListener('click', tocarInicial);
@@ -3373,6 +3590,13 @@
       meta.appendChild(manual);
       meta.appendChild(grade);
       coluna.after(meta);
+
+      if (faixaInicial) {
+        // Só depois de entrar no DOM: estas funções buscam o player no documento.
+        atualizarVideoYoutube(null, faixaInicial);
+        espalharLetrasYoutube(faixaInicial);
+        prepararPlayerYoutube(faixaInicial);
+      }
       manual.addEventListener('click', (evento) => {
         if (evento.target.closest('[data-fechar-manual]')) fecharManualYoutube();
       });
@@ -3631,9 +3855,9 @@
     mostrarAbertura(tema);
   }
 
-  function iniciarCarregamento(tema) {
+  function iniciarCarregamento(tema, silencioso = false) {
     if (PS2_TEMAS.includes(tema)) {
-      iniciarCarregamentoPs2(tema);
+      iniciarCarregamentoPs2(tema, silencioso);
       return;
     }
     const loader = $('#era-loader');
@@ -3668,8 +3892,10 @@
     loader.hidden = false;
     document.body.classList.add('era-carregando');
     window.__milaCarregando = true;
-    Som.ligar();
-    Som.tocar('startup');
+    if (!silencioso) {
+      Som.ligar();
+      Som.tocar('startup');
+    }
     document.addEventListener('pointerdown', finalizar);
     document.addEventListener('keydown', finalizar);
 
@@ -3698,20 +3924,18 @@
   // ── Inicialização ──────────────────────────────────────────────────
 
   function iniciar() {
+    if (EMBED_SHELL) document.body.classList.add('embed-win98');
     let inicial = TEMA_PADRAO;
-    // Permite sobrepor tema pela URL: ?theme=facebook, ?theme=youtube-2008, etc.
+    // O desktop é a porta de entrada do site. Skins isoladas só abrem por
+    // ?theme=<id> (ou dentro das janelas do shell, com ?embed=win98).
     try {
       const urlTheme = new URLSearchParams(window.location.search).get('theme');
       if (temaValido(urlTheme)) inicial = urlTheme;
-      else {
-        const salvo = localStorage.getItem('mila-tema');
-        if (temaValido(salvo)) inicial = salvo;
-      }
     } catch (_) { /* modo privado */ }
     criarHudEra();
     criarLoaderEra();
     aplicarTemaCore(inicial);
-    iniciarCarregamento(inicial);
+    iniciarCarregamento(inicial, Boolean(EMBED_SHELL));
 
     ligarNavegacao();
     ligarManual();

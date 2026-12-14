@@ -300,6 +300,11 @@ WEB_PUBLIC_URL=     # opcional; URL pública HTTPS usada nos links
 
 Para rodar **só o site** (sem Discord): `npm run web`.
 
+Se a porta 3000 estiver com um `npm run web` esquecido, o `npm start` reconhece
+que é o servidor de QA da própria Mila, encerra esse processo e assume a porta.
+Se estiver com outro programa, o bot publica o site na próxima porta livre entre
+3001 e 3010 e mostra o endereço no console.
+
 O link do site aparece em `/economia`, `/perfil` e `/sobre`, e também é
 gravado na descrição pública do bot no Discord (aba "Sobre" da aplicação)
 toda vez que a Mila fica online.
@@ -322,11 +327,18 @@ toda vez que a Mila fica online.
 | ![YouTube 2008 com a playlist da Mila no player e os comandos como vídeos relacionados](./assets/site/youtube-2008.png) | ![Dashboard do Tumblr com os comandos como posts](./assets/site/tumblr.png) | | |
 
 As eras aprovadas são **Windows 98**, **Google 1999**, **YouTube 2008**,
-**Facebook 2012**, **Twitter 2012** e **Tumblr**. A troca acontece no botão
-**Visual** da barra de tarefas; no Google 1999, o botão **Win98** faz o mesmo
-caminho. As capturas foram feitas em 1440×900. Todas as páginas se adaptam de
-320px a telas largas: no celular o topo vira uma coluna, as abas rolam na
-horizontal e os cards ocupam a largura disponível.
+**Facebook 2012**, **Twitter 2012** e **Tumblr**. O site abre na **área de
+trabalho do Windows 98**, e as outras skins viram janelas do **Internet
+Explorer** dentro dela: barra de título com minimizar, maximizar e fechar, menus,
+barra de ferramentas, endereço, status e alça de redimensionamento. Várias
+janelas ficam abertas ao mesmo tempo, cada uma com seu botão na barra de
+tarefas. O ícone **Sites** do desktop e a pasta **Programas** do menu Iniciar
+listam as dez recriações; o popup do ícone **Visual** também abre cada skin em
+janela, sem trocar o tema do desktop. Link direto (`/?theme=facebook`) continua
+abrindo uma skin sozinha. As capturas foram feitas em 1440×900. No celular o
+desktop some, um botão **Sites** abre as janelas em tela cheia e uma barra no
+rodapé alterna entre as janelas abertas; a barra do IE fica só com voltar,
+avançar e início, e o endereço continua visível.
 
 No Facebook 2012 e no Twitter 2012 o site vira a **página da Mila**: o topo com
 busca era trocado pelo perfil (capa, bio, ações, números) e o feed passou a
@@ -338,8 +350,13 @@ demais skins continuam no código como backlog.
 
 No YouTube 2008 o site vira a página de um vídeo. Cada comando é uma música da
 playlist pública da Mila, com miniatura, duração e o artista no lugar da
-categoria. Clicar no comando toca o clipe em volume ambiente e abre o **Manual
-de Comandos** ao lado do player, com a função, o uso e o exemplo. Os
+categoria. Clicar no comando toca o clipe de verdade, em volume ambiente, e abre
+o **Manual de Comandos** ao lado do player, com a função, o uso e o exemplo. O
+player já vem montado com a skin: o pôster com as letras cobre o play nativo até
+o vídeo começar, e o clique inicia a reprodução dentro do gesto do usuário. O
+player só se declara tocando quando o YouTube confirma a reprodução; se o
+navegador ou uma extensão bloquear o clipe, o pôster volta com o aviso “O clipe
+não começou aqui” e o link **Abrir no YouTube**, em vez de uma tela preta. Os
 relacionados rolam dentro da própria coluna e o botão **Mostrar mais vídeos**
 traz o resto aos poucos, então a página não vira um rolo infinito. O player
 começa com o vídeo do **Mila OS**, o manual de comandos, que também vem da
@@ -350,6 +367,21 @@ brancos com texto escuro para manter a leitura confortável. Google 1999 e Tumbl
 não tinham abertura própria, então entram com uma recriação de tela de loading
 de PlayStation 2, com três jogos inventados da Mila e opção de pular com um
 clique.
+
+Cada janela carrega a skin num iframe da própria origem, com
+`?theme=<id>&embed=win98`: o site roda inteiro ali dentro, com som, rolagem,
+links e o player do YouTube. No modo embutido, o desktop e a barra de tarefas do
+98 somem, o som de abertura fica mudo e a navegação avisa a janela para atualizar
+endereço e título. As janelas abrem com um wipe de quatro quadros, minimizam até
+o botão da barra de tarefas e fecham sem zoom moderno; arrastar, redimensionar,
+`Alt+F4`, `F5` e os menus funcionam como no 98. Ao mudar o tamanho do navegador,
+as janelas se reencaixam dentro da tela e a taskbar comprime os botões com
+reticências em vez de invadir o relógio. No celular as janelas ocupam a tela
+acima da barra de janelas, que também serve para restaurar uma janela minimizada;
+o botão **Sites** reaparece quando não há nenhuma aberta. A barra e a janela
+respeitam a área segura do iPhone. Os ícones do desktop ficam numa coluna só e
+abaixo das janelas, mesmo em janelas baixas do navegador; o relógio da bandeja
+abre o calendário do mês com a hora, ancorado acima da taskbar.
 
 O painel Pokémon mostra a Pokédex, rankings, catálogo, perfil, coleção,
 inventário, favoritos e missões sem alterar contas. Para fazer capturas,

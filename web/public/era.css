@@ -1211,6 +1211,47 @@ html[data-theme="youtube-2008"] .era-yt-tela::after {
   background: linear-gradient(#444, #111);
   border-top: 1px solid #777;
 }
+/* O player já fica montado por baixo; o pôster cobre o play nativo até tocar. */
+html[data-theme="youtube-2008"] .era-yt-tela::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background-color: #000;
+  background-image: var(--yt-poster, none);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+/* Enquanto o clipe não toca, o iframe não pode engolir o clique do play. */
+html[data-theme="youtube-2008"] .era-yt-frame { pointer-events: none; }
+html[data-theme="youtube-2008"] .era-yt-tela.tocando .era-yt-frame,
+html[data-theme="youtube-2008"] .era-yt-tela.sem-api .era-yt-frame { pointer-events: auto; }
+html[data-theme="youtube-2008"] .era-yt-aviso {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 30px;
+  z-index: 4;
+  display: none;
+  padding: 5px 8px;
+  background: rgba(0,0,0,.82);
+  border: 1px solid #777;
+  color: #fff;
+  font: 11px/1.35 Tahoma, Verdana, sans-serif;
+  text-align: center;
+  pointer-events: none;
+}
+html[data-theme="youtube-2008"] .era-yt-aviso a {
+  color: #9cf;
+  text-decoration: underline;
+  pointer-events: auto;
+}
+html[data-theme="youtube-2008"] .era-yt-tela.carregando .era-yt-aviso,
+html[data-theme="youtube-2008"] .era-yt-tela.falhou .era-yt-aviso { display: block; }
+html[data-theme="youtube-2008"] .era-yt-tela.sem-api::before,
+html[data-theme="youtube-2008"] .era-yt-tela.sem-api .era-yt-play,
+html[data-theme="youtube-2008"] .era-yt-tela.sem-api .era-yt-letras { display: none; }
 html[data-theme="youtube-2008"] .era-yt-play {
   width: 64px; height: 44px;
   border: 1px solid #fff;
@@ -1257,6 +1298,8 @@ html[data-theme="youtube-2008"] .era-yt-letra {
 }
 html[data-theme="youtube-2008"] .era-yt-tela.tocando .era-yt-play { display: none; }
 html[data-theme="youtube-2008"] .era-yt-tela.tocando::after { display: none; }
+html[data-theme="youtube-2008"] .era-yt-tela.tocando .era-yt-letras { display: none; }
+html[data-theme="youtube-2008"] .era-yt-tela.tocando::before { display: none; }
 html[data-theme="youtube-2008"] .era-yt-video-info {
   padding: 6px 8px 8px;
   background: #fff;
@@ -3067,7 +3110,8 @@ html[data-theme="twitter-2012"] #pagina-comandos .barra-janela { display: none !
 .social-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .social-amigos { display: flex; flex-wrap: wrap; gap: 8px; }
 .social-amigo { display: flex; flex-direction: column; align-items: center; gap: 3px; width: 58px; font-size: 10px; text-align: center; }
-.social-amigo i {
+.social-amigo i,
+.social-amigo img {
   display: grid;
   place-items: center;
   width: 40px;
@@ -3078,6 +3122,7 @@ html[data-theme="twitter-2012"] #pagina-comandos .barra-janela { display: none !
   font-weight: 700;
   border-radius: 2px;
 }
+.social-amigo img { object-fit: cover; }
 .social-trends { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .social-trends li { display: flex; flex-direction: column; }
 .social-trends button { border: 0; background: none; padding: 0; text-align: left; color: #3b5998; font-weight: 700; cursor: pointer; }
@@ -3238,7 +3283,8 @@ html[data-theme="twitter-2012"] .social-cartao { border-color: #e1e8ed; border-r
 html[data-theme="twitter-2012"] .social-cartao h2 { color: #333; }
 html[data-theme="twitter-2012"] .social-link,
 html[data-theme="twitter-2012"] .social-trends button { color: #0084b4; }
-html[data-theme="twitter-2012"] .social-amigo i { border-radius: 4px; background: #0084b4; }
+html[data-theme="twitter-2012"] .social-amigo i,
+html[data-theme="twitter-2012"] .social-amigo img { border-radius: 4px; background: #0084b4; }
 html[data-theme="twitter-2012"] .era-social-busca input { border-color: #0079a6; border-radius: 3px; }
 html[data-theme="twitter-2012"] .era-social-busca button {
   border-color: #0079a6;

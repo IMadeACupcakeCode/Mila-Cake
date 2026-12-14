@@ -76,3 +76,60 @@ QA desta rodada: `node --check` em `app.js` e `trilha.js`, 164 asserções em
 `test-temas.js`, economia OK, Playwright em cinco skins e quatro larguras sem
 overflow, console sem erro de página (só o 404 esperado de `/api/divulgar/*`) e
 `semgrep.exe scan --config auto web/public` sem achados.
+
+Na mesma data, `web/porta.js` passou a resolver a briga pela porta 3000: o bot
+identifica o dono da porta, confirma pelo `/era.css` que é o site da Mila e
+encerra só um `web/standalone.js` de QA. Se for outro programa, publica o site
+na próxima porta livre (3001 a 3010) e loga o endereço. `web/standalone.js`
+também reusa a porta ou cai para a próxima em vez de sair com erro.
+
+Na skin Windows 98 o seletor de visual ficou só no atalho do desktop: o botão
+"Visual" da bandeja some a partir de 761 px (onde os atalhos aparecem) e o
+atalho ganhou o ícone `palette-0.png`, 32×32, no estilo do 98, além de
+`role="button"`, `tabindex="0"` e abertura por Enter/Espaço. No celular, onde o
+rodapé do 98 já ficava oculto, o comportamento continua o mesmo de antes.
+
+## Fotos e player (2026-12-07)
+
+O cartão de amigos do Facebook/Twitter trocou as iniciais por quatro fotos
+locais de 40×40 (`assets/img/amigos/`), com créditos no `CREDITS.md` da pasta.
+No YouTube 2008 o player passou a ser pré-carregado junto com a skin; o clique
+toca a faixa dentro do gesto do usuário, o pôster cobre o play nativo até o vídeo
+começar e as letras somem durante a reprodução. O estado "tocando" só entra
+quando o YouTube confirma o play; se o clipe for bloqueado (autoplay, extensão ou
+rede), o pôster volta com aviso e link para abrir no YouTube, sem tela preta. As
+letras do Timber, Thriller, Leave Me Alone, Just the Two of Us, Lean On, Beat It,
+Billie Jean e Smooth Criminal foram corrigidas. Evidência em
+`work/qa/amigos-youtube.md`.
+
+## Shell do Windows 98 (2026-12-13)
+
+`web/public/shell98.js` e `web/public/shell98.css` fazem do 98 o shell do site. Cada skin de site abre numa janela de Internet Explorer com iframe da própria origem em `/?theme=<id>&embed=win98`: barra de título com minimizar/maximizar/fechar, menus Arquivo/Editar/Exibir/Favoritos/Ajuda, barra de ferramentas (voltar, avançar, parar, atualizar, início, favoritos), endereço, status e alça de redimensionamento. Várias janelas convivem com z-order, arraste, taskbar por janela e menu Iniciar com submenu **Programas** (10 sites).
+
+Atalhos: ícone **Sites** no desktop e launcher no celular, Música → YouTube, Documentos → MediaFire, painel **Categorias** na página Manual e caixas em Destaques (YouTube) e Sobre (Google). O popup **Visual** no 98 abre a skin em janela em vez de trocar o tema global; `?theme=` continua abrindo uma skin sozinha e `/` sempre abre no desktop.
+
+No modo `embed=win98`, `app.js` marca `data-embed`, esconde desktop/taskbar/popup, não grava `localStorage`, não toca o som de abertura e avisa a janela por `postMessage` quando a rota muda ou quando o usuário pede outro tema. Animações em `steps()`: wipe curto na abertura, minimizar até o botão da barra de tarefas e fechar sem zoom moderno.
+
+QA: Playwright em 1440×900, 768×900 e 390×844 sem overflow; clipe do YouTube tocando dentro da janela (`.tocando`, letra da faixa); minimizar, maximizar, fechar, taskbar, arraste e redimensionamento medidos; `test-temas` 164/164; `test-economia` OK; `node --check` limpo; `semgrep --config auto` sem achados (uma supressão documentada no listener de `message`, que exige origem própria e iframe do próprio shell). Prints em `work/qa/shell98/`. Versões: `app.js?v=47`, `shell98.js?v=4`, `shell98.css?v=4`. Nada commitado.
+
+## Responsivo do shell (2026-12-14)
+
+Varredura de 320 a 1920 com janelas abertas: sem overflow horizontal em nenhuma largura; janelas sempre dentro da tela acima da taskbar/barra. Janelas se reencaixam ao redimensionar o navegador (`reencaixarJanelas`, debounce de 120 ms) e voltam ao tamanho de desktop quando a tela cresce.
+
+Celular (até 760 px): barra de janelas fixa de 34 px com um botão por janela (o ativo rola para o centro), janela ocupa a tela menos a barra, menus e status somem, barra do IE fica só com voltar/avançar/início em botões de 28 px, endereço visível. `viewport-fit=cover` e `env(safe-area-inset-bottom)` na barra e no launcher.
+
+Taskbar: `.tarefas` com `flex: 1 1 0%` e `.rodape-direita` fixa; `.tarefa-site` encolhe até 44 px com reticências. Com 11 janelas em 761 px os botões param antes do relógio; em 1024 e 1440 cabem inteiros.
+
+Medições: 320×568 (janela 320×534, iframe 443), 390×844 (390×810), 568×320 (568×286), 761×900 (741×640), 768, 800×600, 1024×768, 1280×720, 1366×768, 1440×900, 1920×1080. Pasta em 320 rola 32 px até o último item. Skins dentro do iframe sem overflow em 320 (Google, YouTube, Facebook, Tumblr, Twitter).
+
+Voltar do IE testado no celular: Google → `/ranking` → Voltar → `/`. Fechar a última janela devolve o launcher e limpa `w98-com-janela`.
+
+Versões: `shell98.css?v=9`, `shell98.js?v=7`, `app.js?v=47`, `embed-init.js?v=1`. Prints 14–23 em `work/qa/shell98/`. `test-temas` 164/164, `test-economia` OK, `node --check` limpo, semgrep sem achados. Nada commitado.
+
+## Sobreposições do desktop (2026-12-14)
+
+Fotos do usuário mostraram ícones vazando sobre a janela nativa e o relógio da bandeja colado/clipado em alturas poucas. Corrigido em `shell98.css` (v12) dentro de `html[data-shell98="ativo"]`: `.desktop-icones` em coluna única (`nowrap`) e `z-index: 1`, `.area-trabalho` em `2` (janelas por cima dos ícones, como no 98); abaixo de 560 px e de 400 px de altura os ícones encolhem para 24 px e 18 px com rótulo menor, cabendo os sete numa coluna até 320 px. `.janela` nativa com `bottom: 28px` (26 px maximizada) em ≥ 761 px: termina 4 px acima da taskbar em vez de 20 px embaixo dela.
+
+Relógio: `.bandeja` virou `<button id="bandeja-relogio">` (`index.html`), 20 px com 2 px de respiro embaixo e borda inset de 2 px (especificidade `.rodape .bandeja` para vencer o `v2.css`); `app.js` (v48) grava data completa em `title`/`aria-label` a cada atualização. Clique abre o calendário `#w98-calendario` (`shell98.js` v8): mês atual com hoje em azul-marinho e hora com segundos, ancorado `right: 2px; bottom: 32px`, `z-index: 90`, teto `calc(100vh - 40px)`; fecha por segundo clique, Escape (foco volta) e clique fora; some no tema de site e no celular.
+
+Medido com Playwright em 1440×900, 1280×500, 1024×420, 800×360 e 1024×320: ícones todos em x=8 sem tocar janela/título, último ícone acima da taskbar, janela nativa com folga de 4 px, relógio legível (`scrollWidth <= clientWidth`), calendário com hoje correto (dia 14) por cima de janela maximizada. `test-temas` 164/164, `test-economia` OK, `node --check` limpo, semgrep sem achados. Prints 26–30 em `work/qa/shell98/` (26 = vazamento antes, 30 = mesmo tamanho depois) e seção nova em `auditoria.md`. Nada commitado.

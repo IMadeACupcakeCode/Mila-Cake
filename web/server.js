@@ -15,6 +15,7 @@ const path = require('path');
 const { URL } = require('url');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const { liberarPortaSeForQa, acharPorta } = require('./porta');
 const { listarTemas, normalizarTema } = require('../utils/economyThemeData');
 const { obterConfig } = require('../utils/servidorStore');
 const service = require('../utils/economyService');
@@ -401,6 +402,8 @@ async function api(req, res, url, client) {
 }
 
 function criarServidor(client) {
+  // HTTP local por design; TLS fica no proxy quando o site é publicado.
+  // nosemgrep: problem-based-packs.insecure-transport.js-node.using-http-server.using-http-server
   const servidor = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
@@ -439,23 +442,72 @@ function iniciarServidorWeb(client) {
   const ativo = String(process.env.WEB_ATIVO ?? 'true').toLowerCase() !== 'false';
   if (!ativo) return null;
 
-  const porta = Math.max(1, Number(process.env.WEB_PORT) || 3000);
+  const base = Math.max(1, Number(process.env.WEB_PORT) || 3000);
   const host = process.env.WEB_HOST || '0.0.0.0';
   const servidor = criarServidor(client);
+  let porta = base;
+  let limpouQa = false;
+  let subindo = false;
+  let agendado = false;
+  let portaPublicada = null;
 
-  servidor.on('error', (erro) => {
-    if (erro?.code === 'EADDRINUSE') {
-      console.warn(`⚠️ A porta ${porta} já está em uso — o site deve estar rodando em outro processo.`);
+  const publicar = () => {
+    if (portaPublicada === porta) return;
+    portaPublicada = porta;
+    const publico = process.env.WEB_PUBLIC_URL || `http://localhost:${porta}`;
+    if (porta !== base && !process.env.MILA_SITE_URL) process.env.MILA_SITE_URL = publico;
+    console.log(`🌐 Site da Mila no ar em ${publico} (host ${host}:${porta})`);
+  };
+
+  const subir = () => {
+    if (subindo || servidor.listening) return;
+    subindo = true;
+    servidor.listen(porta, host, () => {
+      subindo = false;
+      publicar();
+    });
+  };
+
+  const tentarDeNovo = (ms) => {
+    if (agendado) return;
+    agendado = true;
+    setTimeout(() => {
+      agendado = false;
+      subir();
+    }, ms);
+  };
+
+  servidor.on('error', async (erro) => {
+    subindo = false;
+    if (erro?.code !== 'EADDRINUSE') {
+      const motivo = erro?.message || String(erro);
+      console.error(`❌ Site da Mila não subiu na porta ${porta}: ${motivo}`);
       return;
     }
-    console.error(`❌ Site da Mila não subiu na porta ${porta}:`, erro?.message || erro);
+
+    if (!limpouQa) {
+      limpouQa = true;
+      const dono = await liberarPortaSeForQa(porta);
+      if (dono.liberou) {
+        console.warn(`⚠️ Encerrei o servidor de QA (PID ${dono.pid}) que segurava a porta ${porta}.`);
+        tentarDeNovo(350);
+        return;
+      }
+      const quem = dono.pid ? `PID ${dono.pid}` : 'outro processo';
+      console.warn(`⚠️ A porta ${porta} está ocupada por ${quem}. Vou procurar a próxima livre.`);
+    }
+
+    const proxima = await acharPorta(porta + 1, base + 10, host);
+    if (!proxima) {
+      console.error(`❌ Nenhuma porta livre entre ${base} e ${base + 10}; o site não subiu.`);
+      return;
+    }
+    porta = proxima;
+    console.warn(`⚠️ Publicando o site na porta ${porta} para não ficar sem ele.`);
+    tentarDeNovo(250);
   });
 
-  servidor.listen(porta, host, () => {
-    const publico = process.env.WEB_PUBLIC_URL || `http://localhost:${porta}`;
-    console.log(`🌐 Site da Mila no ar em ${publico} (host ${host}:${porta})`);
-  });
-
+  subir();
   return servidor;
 }
 

@@ -1,18 +1,20 @@
 <!doctype html>
-<html lang="pt-BR" data-theme="google-1999">
+<html lang="pt-BR" data-theme="win98">
 <head>
  <meta charset="utf-8">
- <meta name="viewport" content="width=device-width, initial-scale=1">
+ <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
  <meta name="theme-color" content="#000080" id="theme-color">
  <meta name="color-scheme" content="light dark">
  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' http://localhost:8400 'wasm-unsafe-eval' https://www.youtube.com https://www.youtube-nocookie.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://cdn.discordapp.com https://media.discordapp.net https://raw.githubusercontent.com https://i.ytimg.com https://yt3.ggpht.com blob:; media-src 'self'; connect-src 'self' http://localhost:8400 https://www.youtube.com; frame-src 'self' https://www.youtube.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'self'">
  <meta name="description" content="Conheça a Mila, consulte o manual de comandos, veja o ranking e explore sua comunidade.">
  <title>Mila | Windows 98</title>
  <link rel="icon" href="./assets/mila-icone.png" type="image/png">
- <link rel="stylesheet" href="./styles.css?v=20">
- <link rel="stylesheet" href="./v2.css?v=16">
-  <link rel="stylesheet" href="./era.css?v=30">
+ <link rel="stylesheet" href="./styles.css?v=22">
+ <link rel="stylesheet" href="./v2.css?v=17">
+  <link rel="stylesheet" href="./era.css?v=34">
   <link rel="stylesheet" href="./mobile.css?v=9">
+  <link rel="stylesheet" href="./shell98.css?v=12">
+  <script src="./embed-init.js?v=1"></script>
  <script src="./snd.js?v=29"></script>
  <script src="./boot-sound.js?v=3"></script>
 </head>
@@ -50,10 +52,10 @@
  </header>
 
  <!-- Atalhos de desktop (temas de sistema: Windows 98/7) -->
- <div class="desktop-icones" aria-hidden="true">
+ <div class="desktop-icones">
  <span class="icone-atalho" data-icone="computador"><i class="glyph-icone"></i><small>Meu computador</small></span>
  <span class="icone-atalho" data-icone="mila"><i class="glyph-icone"></i><small>Mila-Cake</small></span>
-<span class="icone-atalho skin-icone" data-icone="visual"><i class="glyph-icone"></i><small>Visual</small></span>
+<span class="icone-atalho skin-icone" data-icone="visual" role="button" tabindex="0" aria-label="Abrir o seletor de visual"><i class="glyph-icone"></i><small>Visual</small></span>
  <span class="icone-atalho" data-icone="musica"><i class="glyph-icone"></i><small>Música</small></span>
  <span class="icone-atalho" data-icone="documentos"><i class="glyph-icone"></i><small>Documentos</small></span>
  <span class="icone-atalho" data-icone="lixeira"><i class="glyph-icone"></i><small>Lixeira</small></span>
@@ -650,7 +652,7 @@
  <footer class="rodape">
  <span class="tarefas"><button class="iniciar" type="button" aria-expanded="false" aria-controls="menu-iniciar">Iniciar</button><span class="tarefa-ativa" aria-hidden="true">Mila OS — Área de trabalho</span></span>
  <span class="rodape-meio">Mila · economia de <strong>açúcares</strong></span>
-  <span class="rodape-direita"><span class="bandeja" aria-hidden="true">v2.0 · 2026</span><span id="rodape-contexto">Mila · conectando</span><button class="botao-secreto" id="botao-secreto" aria-label="Escolher o visual da Mila" title="Escolher visual">🎨 Visual</button></span>
+  <span class="rodape-direita"><button type="button" class="bandeja" id="bandeja-relogio" aria-haspopup="true" aria-expanded="false" aria-label="Abrir o calendário e ver a hora" title="">v2.0 · 2026</button><span id="rodape-contexto">Mila · conectando</span><button class="botao-secreto" id="botao-secreto" aria-label="Escolher o visual da Mila" title="Escolher visual">🎨 Visual</button></span>
  </footer>
   <!-- Popup de troca de visual -->
   <div class="popup-visual oculto" id="popup-visual" role="dialog" aria-modal="true" aria-labelledby="popup-titulo" aria-hidden="true">
@@ -685,7 +687,8 @@
  <span class="sr-only" id="abertura-legenda">Abrindo o visual.</span>
  </div>
 
- <script src="./trilha.js?v=1"></script>
- <script src="./app.js?v=40"></script>
+ <script src="./trilha.js?v=2"></script>
+ <script src="./app.js?v=48"></script>
+ <script src="./shell98.js?v=8"></script>
 </body>
 </html>

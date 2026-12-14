@@ -182,7 +182,7 @@ html[data-theme="win98"] .icone-atalho > :first-child {
 /* Ícones por data-icone: não dependem da ordem no HTML. */
 html[data-theme="win98"] .icone-atalho[data-icone="computador"] > :first-child { background-image: url("./assets/img/icons/computer-3.png"); }
 html[data-theme="win98"] .icone-atalho[data-icone="mila"] > :first-child { background-image: url("./assets/img/icons/document-0.png"); }
-html[data-theme="win98"] .icone-atalho[data-icone="visual"] > :first-child { background-image: url("./assets/img/icons/mila-icone.png"); }
+html[data-theme="win98"] .icone-atalho[data-icone="visual"] > :first-child { background-image: url("./assets/img/icons/palette-0.png"); }
 html[data-theme="win98"] .icone-atalho[data-icone="musica"] > :first-child { background-image: url("./assets/img/icons/executable_sound-0.png"); }
 html[data-theme="win98"] .icone-atalho[data-icone="documentos"] > :first-child { background-image: url("./assets/img/icons/directory_closed-3.png"); }
 html[data-theme="win98"] .icone-atalho[data-icone="lixeira"] > :first-child { background-image: url("./assets/img/icons/recycle_bin_empty-3.png"); }
